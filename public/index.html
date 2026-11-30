@@ -276,7 +276,9 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 @media (max-width:480px){.cfm{align-items:flex-end;padding:0}.cfm-box{border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.cfm-b{flex-direction:column-reverse}.cfm-b .btn{width:100%}}
 .needs.grupos{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:700px){.needs.grupos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.grupo{margin-top:34px}.grupo:first-of-type{margin-top:24px}.grupo-h{display:flex;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:4px}.grupo-h h2{margin:0;font-size:26px;font-weight:300;letter-spacing:-.01em}.grupo-h span{font-size:13px;color:var(--ink-3)}
+.grupo{margin-top:34px}.grupo:first-of-type{margin-top:24px}.grupo-h{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px}.grupo-h h2{margin:0;font-size:24px;font-weight:300;letter-spacing:-.01em}.grupo-h>span:last-child{font-size:13px;color:var(--ink-3)}
+.grupo-h .ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--surface-2);color:var(--ink-2)}.grupo-h .ic .ico{width:17px;height:17px}
+.card-tipo{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin:12px 0 -6px}
 .fclear{display:inline-flex;align-items:center;gap:6px;border:1px solid #E3C3C8;background:#FBF1F2;color:#8E1427;border-radius:999px;padding:6px 12px 6px 10px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 .fclear:hover{background:#F6E2E5;border-color:#D9A9B0}.fclear .ico{width:14px;height:14px}.fclear .n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#AB1930;color:#fff;font-size:11px;font-weight:600}
 .fclear[hidden]{display:none}
@@ -1051,7 +1053,7 @@ function vSoluciones(){
   ${list.length ? GRUPOS.map(g => g[0]).map(G => { const orden = (GRUPOS.find(x => x[0] === G) || [, []])[1], pos = c => { const i = orden.indexOf(c); return i < 0 ? 99 : i; };
       const cs = cats.filter(c => groups[c] && grupoDe(c) === G).sort((a, b) => pos(a) - pos(b)); if (!cs.length) return "";
       const n = cs.reduce((a, c) => a + groups[c].length, 0);
-      return `<section class="grupo"><div class="grupo-h"><h2>${esc(G)}</h2><span>${n} ${n === 1 ? "producto" : "productos"}</span></div>${cs.map(c => `<section class="group"><div class="group-h"><span class="ic">${ico(c)}</span><h2>${esc(c)}</h2><span>${groups[c].length}</span></div><div class="grid">${groups[c].map(card).join("")}</div></section>`).join("")}</section>`; }).join("") : `<div class="empty" style="margin-top:20px">No hay productos con esos filtros. <button class="btn ghost" data-act="clearF">Limpiar filtros</button></div>`}`;
+      return `<section class="grupo"><div class="grupo-h"><span class="ic">${ico(GRUPO_ICO[G])}</span><h2>${esc(G)}</h2><span>${n} ${n === 1 ? "producto" : "productos"}</span></div><div class="grid">${cs.flatMap(c => groups[c]).map(p => card(p, true)).join("")}</div></section>`; }).join("") : `<div class="empty" style="margin-top:20px">No hay productos con esos filtros. <button class="btn ghost" data-act="clearF">Limpiar filtros</button></div>`}`;
 }
 /* ── Favoritos (en el navegador de cada asesor) ── */
 const FAV_KEY = "neix-hub-fav";
@@ -1059,10 +1061,10 @@ S.fav = (() => { try { const v = JSON.parse(localStorage.getItem(FAV_KEY) || "[]
 const esFav = id => S.fav.includes(id);
 function favToggle(id){ const i = S.fav.indexOf(id); if (i >= 0) S.fav.splice(i, 1); else S.fav.unshift(id); try { localStorage.setItem(FAV_KEY, JSON.stringify(S.fav)); } catch(_) {} toast(i >= 0 ? "Sacado de favoritos" : "Agregado a favoritos"); render(); }
 const favBtn = (id, grande) => `<button class="fav${grande ? " fav-g" : ""}" type="button" data-act="fav" data-id="${id}" aria-pressed="${esFav(id)}" aria-label="${esFav(id) ? "Sacar de favoritos" : "Agregar a favoritos"}" title="${esFav(id) ? "Sacar de favoritos" : "Agregar a favoritos"}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>${grande ? (esFav(id) ? "En favoritos" : "Favorito") : ""}</button>`;
-function card(p){
+function card(p, conTipo){
   const e = estadoDe(p);
   return `<a class="card" href="#p-${p.id}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="units">${units(p)}</span><span class="btn-row" style="gap:6px">${favBtn(p.id)}</span></div>
-  <h3>${esc(p.nombre)}</h3><p class="tit">${esc(p.cliente.titular)}</p>
+  ${conTipo ? `<span class="card-tipo">${esc(p.categoria)}</span>` : ""}<h3>${esc(p.nombre)}</h3><p class="tit">${esc(p.cliente.titular)}</p>
   <div class="foot"><span class="btn-row" style="gap:6px">${p.onePager?`<span class="optag">One pager</span>`:""}<span class="tiny muted">${p.simulador?"Con simulador":""}</span></span>${risk(p.riesgoNivel)}</div></a>`;
 }
 
