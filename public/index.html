@@ -274,6 +274,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .btn.danger{background:#AB1930;color:#fff;border-color:#AB1930}.btn.danger:hover{background:#8E1427;border-color:#8E1427}
 @keyframes cfmIn{from{opacity:0}}@keyframes cfmUp{from{opacity:0;transform:translateY(10px) scale(.98)}}
 @media (max-width:480px){.cfm{align-items:flex-end;padding:0}.cfm-box{border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.cfm-b{flex-direction:column-reverse}.cfm-b .btn{width:100%}}
+.search+.filters,.otros+.filters{margin-top:20px}
 .grupo{margin-top:34px}.grupo:first-of-type{margin-top:24px}.grupo-h{display:flex;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:4px}.grupo-h h2{margin:0;font-size:26px;font-weight:300;letter-spacing:-.01em}.grupo-h span{font-size:13px;color:var(--ink-3)}
 .fclear{display:inline-flex;align-items:center;gap:6px;border:1px solid #E3C3C8;background:#FBF1F2;color:#8E1427;border-radius:999px;padding:6px 12px 6px 10px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 .fclear:hover{background:#F6E2E5;border-color:#D9A9B0}.fclear .ico{width:14px;height:14px}.fclear .n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#AB1930;color:#fff;font-size:11px;font-weight:600}
@@ -1038,8 +1039,6 @@ function vSoluciones(){
    </div>
   <div class="search">${ico("_search")}<input class="input" id="q" type="search" placeholder="Buscá productos, instructivos o simuladores" value="${esc(S.q)}" aria-label="Buscar productos, instructivos o simuladores" autocomplete="off"></div>
   ${otrosResultadosHTML()}
-  <p class="tiny muted" style="margin:14px 0 -4px">Podés elegir más de un objetivo.</p>
-  <div class="needs" role="group" aria-label="Qué necesita tu cliente">${NEEDS.map(n=>`<button class="need" data-act="fNeed" data-v="${n.k}" aria-pressed="${S.fNeeds.includes(n.k)}"><span class="ic">${ico(n.icon)}</span><b>${n.label}</b><span class="n">${nCount(n)} ${nCount(n) === 1 ? "producto" : "productos"}</span></button>`).join("")}</div>
   <div class="filters">
    <div class="frow"><span class="lbl">Grupo</span><div class="chips scroll">${[["","Todos"]].concat(GRUPOS.map(g => [g[0], g[0]])).map(([g, t]) => `<button class="chip" data-act="fGrupo" data-v="${esc(g)}" aria-pressed="${(S.fGrupo || "") === g}">${esc(t)}${g ? ` <span class="tiny muted">${sinGrupo.filter(p => grupoDe(p.categoria) === g).length}</span>` : ""}</button>`).join("")}</div></div>
    <div class="frow"><span class="lbl">Unidad</span><div class="chips scroll">${[["","Todas"]].concat(Object.keys(UNI).map(u=>[u, u==="Mercado de Capitales"?"Mesa · Mercado de Capitales":u])).map(([u,t])=>`<button class="chip${u?" uchip":""}" style="--u:${UNI_COLOR[u]||"#999"}" data-act="fUnidad" data-v="${esc(u)}" aria-pressed="${S.fUnidad===u}">${esc(t)}</button>`).join("")}<button class="chip favchip" data-act="fFav" aria-pressed="${!!S.fFav}" title="${S.fav.length ? "Ver solo tus favoritos" : "Marcá productos con la estrella para verlos acá"}">${ico("_star")}Favoritos${S.fav.length ? ` · ${S.fav.filter(id => S.byId[id]).length}` : ""}</button></div></div>
