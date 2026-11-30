@@ -274,6 +274,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .btn.danger{background:#AB1930;color:#fff;border-color:#AB1930}.btn.danger:hover{background:#8E1427;border-color:#8E1427}
 @keyframes cfmIn{from{opacity:0}}@keyframes cfmUp{from{opacity:0;transform:translateY(10px) scale(.98)}}
 @media (max-width:480px){.cfm{align-items:flex-end;padding:0}.cfm-box{border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.cfm-b{flex-direction:column-reverse}.cfm-b .btn{width:100%}}
+.grupo{margin-top:34px}.grupo:first-of-type{margin-top:24px}.grupo-h{display:flex;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:4px}.grupo-h h2{margin:0;font-size:26px;font-weight:300;letter-spacing:-.01em}.grupo-h span{font-size:13px;color:var(--ink-3)}
 .fclear{display:inline-flex;align-items:center;gap:6px;border:1px solid #E3C3C8;background:#FBF1F2;color:#8E1427;border-radius:999px;padding:6px 12px 6px 10px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 .fclear:hover{background:#F6E2E5;border-color:#D9A9B0}.fclear .ico{width:14px;height:14px}.fclear .n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#AB1930;color:#fff;font-size:11px;font-weight:600}
 .fclear[hidden]{display:none}
@@ -804,6 +805,11 @@ const NEEDS = [
   {k:"cob", label:"Cubrirse", icon:"Cobertura", objs:["cobertura_inflacion","cobertura_devaluacion","cobertura_precios"]},
   {k:"pat", label:"Ordenar el patrimonio", icon:"Planificación patrimonial", objs:["sucesion","eficiencia_impositiva"]}
 ];
+/* Grandes grupos de productos (Productos): cada tipo de producto pertenece a uno. */
+const GRUPOS = [["Inversiones", ["Liquidez y tesorería","Renta fija","Renta variable","Internacional","Inversión a medida","Planificación patrimonial","Eficiencia impositiva","Ejecución y acceso a mercado"]],
+  ["Financiamiento", ["Financiamiento","Productos bancarios"]], ["Comercio exterior y coberturas", ["Comercio exterior y FX","Cobertura"]], ["Tecnología", ["Información"]]];
+const grupoDe = c => (GRUPOS.find(g => g[1].includes(c)) || ["Inversiones"])[0];
+const GRUPO_ICO = {"Inversiones":"Renta fija", "Financiamiento":"Financiamiento", "Comercio exterior y coberturas":"Comercio exterior y FX", "Tecnología":"Información"};
 const CAT_ORDER = ["Financiamiento","Productos bancarios","Liquidez y tesorería","Eficiencia impositiva","Comercio exterior y FX","Renta fija","Renta variable","Cobertura","Internacional","Ejecución y acceso a mercado","Información","Inversión a medida","Planificación patrimonial"];
 const PATRI = [["", "Sin dato"], ["50000", "Hasta USD 100 mil"], ["300000", "USD 100 mil a 1 M"], ["1500000", "USD 1 M a 3 M"], ["5000000", "Más de USD 3 M"]];
 const RISK_TXT = ["", "Muy bajo", "Bajo", "Medio", "Medio alto", "Alto"];
@@ -995,6 +1001,7 @@ function filtrar(sinNecesidades){   // sinNecesidades: para contar cuántos hay 
   return S.productos.filter(p => {
     if (S.fUnidad && !p.unidades.includes(S.fUnidad)) return false;
     if (S.fCat && p.categoria !== S.fCat) return false;
+    if (S.fGrupo && grupoDe(p.categoria) !== S.fGrupo) return false;
     if (S.fEstado && estadoDe(p).k !== S.fEstado) return false;
     if (S.fFav && !S.fav.includes(p.id)) return false;
     if (needs.length && !needs.some(n=>p.match.objetivos.some(o=>n.objs.includes(o)))) return false;
@@ -1022,7 +1029,8 @@ function vSoluciones(){
   const list = filtrar();
   const cats = CAT_ORDER.filter(c=>S.productos.some(p=>p.categoria===c)).concat([...new Set(S.productos.map(p=>p.categoria))].filter(c=>!CAT_ORDER.includes(c)));
   const groups = {}; list.forEach(p => (groups[p.categoria] = groups[p.categoria] || []).push(p));
-  const any = S.q || S.fUnidad || S.fCat || S.fEstado || S.fNeeds.length || S.fFav;
+  const any = S.q || S.fUnidad || S.fCat || S.fGrupo || S.fEstado || S.fNeeds.length || S.fFav;
+  const sinGrupo = (() => { const g = S.fGrupo; S.fGrupo = ""; const l = filtrar(); S.fGrupo = g; return l; })();   // para contar cuántos hay en cada grupo
   const base = filtrar(true), nCount = n => base.filter(p=>p.match.objetivos.some(o=>n.objs.includes(o))).length;   // el número respeta la búsqueda y los otros filtros
   return `
   <div class="page-head"><div><div class="eyebrow">Hub de Productos</div><h1>Productos Neix</h1>
@@ -1033,12 +1041,16 @@ function vSoluciones(){
   <p class="tiny muted" style="margin:14px 0 -4px">Podés elegir más de un objetivo.</p>
   <div class="needs" role="group" aria-label="Qué necesita tu cliente">${NEEDS.map(n=>`<button class="need" data-act="fNeed" data-v="${n.k}" aria-pressed="${S.fNeeds.includes(n.k)}"><span class="ic">${ico(n.icon)}</span><b>${n.label}</b><span class="n">${nCount(n)} ${nCount(n) === 1 ? "producto" : "productos"}</span></button>`).join("")}</div>
   <div class="filters">
+   <div class="frow"><span class="lbl">Grupo</span><div class="chips scroll">${[["","Todos"]].concat(GRUPOS.map(g => [g[0], g[0]])).map(([g, t]) => `<button class="chip" data-act="fGrupo" data-v="${esc(g)}" aria-pressed="${(S.fGrupo || "") === g}">${esc(t)}${g ? ` <span class="tiny muted">${sinGrupo.filter(p => grupoDe(p.categoria) === g).length}</span>` : ""}</button>`).join("")}</div></div>
    <div class="frow"><span class="lbl">Unidad</span><div class="chips scroll">${[["","Todas"]].concat(Object.keys(UNI).map(u=>[u, u==="Mercado de Capitales"?"Mesa · Mercado de Capitales":u])).map(([u,t])=>`<button class="chip${u?" uchip":""}" style="--u:${UNI_COLOR[u]||"#999"}" data-act="fUnidad" data-v="${esc(u)}" aria-pressed="${S.fUnidad===u}">${esc(t)}</button>`).join("")}<button class="chip favchip" data-act="fFav" aria-pressed="${!!S.fFav}" title="${S.fav.length ? "Ver solo tus favoritos" : "Marcá productos con la estrella para verlos acá"}">${ico("_star")}Favoritos${S.fav.length ? ` · ${S.fav.filter(id => S.byId[id]).length}` : ""}</button></div></div>
    <div class="rescount"><span>${list.length} ${list.length===1?"resultado":"resultados"}${S.q.trim() ? ` para <b>“${esc(S.q.trim())}”</b> <button class="qchip" data-act="qClear" aria-label="Borrar la búsqueda">✕ Borrar búsqueda</button>` : ""}</span><span class="btn-row">
 
-    ${any?(() => { const n = (S.q.trim()?1:0) + (S.fUnidad?1:0) + (S.fCat?1:0) + (S.fEstado?1:0) + S.fNeeds.length + (S.fFav?1:0); return `<button class="fclear" data-act="clearF">${ico("_x")}Borrar filtros<span class="n">${n}</span></button>`; })():""}</span></div>
+    ${any?(() => { const n = (S.q.trim()?1:0) + (S.fUnidad?1:0) + (S.fCat?1:0) + (S.fGrupo?1:0) + (S.fEstado?1:0) + S.fNeeds.length + (S.fFav?1:0); return `<button class="fclear" data-act="clearF">${ico("_x")}Borrar filtros<span class="n">${n}</span></button>`; })():""}</span></div>
   </div>
-  ${list.length ? cats.filter(c=>groups[c]).map(c => `<section class="group"><div class="group-h"><span class="ic">${ico(c)}</span><h2>${esc(c)}</h2><span>${groups[c].length}</span></div><div class="grid">${groups[c].map(card).join("")}</div></section>`).join("") : `<div class="empty" style="margin-top:20px">No hay productos con esos filtros. <button class="btn ghost" data-act="clearF">Limpiar filtros</button></div>`}`;
+  ${list.length ? GRUPOS.map(g => g[0]).map(G => { const orden = (GRUPOS.find(x => x[0] === G) || [, []])[1], pos = c => { const i = orden.indexOf(c); return i < 0 ? 99 : i; };
+      const cs = cats.filter(c => groups[c] && grupoDe(c) === G).sort((a, b) => pos(a) - pos(b)); if (!cs.length) return "";
+      const n = cs.reduce((a, c) => a + groups[c].length, 0);
+      return `<section class="grupo"><div class="grupo-h"><h2>${esc(G)}</h2><span>${n} ${n === 1 ? "producto" : "productos"}</span></div>${cs.map(c => `<section class="group"><div class="group-h"><span class="ic">${ico(c)}</span><h2>${esc(c)}</h2><span>${groups[c].length}</span></div><div class="grid">${groups[c].map(card).join("")}</div></section>`).join("")}</section>`; }).join("") : `<div class="empty" style="margin-top:20px">No hay productos con esos filtros. <button class="btn ghost" data-act="clearF">Limpiar filtros</button></div>`}`;
 }
 /* ── Favoritos (en el navegador de cada asesor) ── */
 const FAV_KEY = "neix-hub-fav";
@@ -3001,7 +3013,8 @@ document.addEventListener("click", e => {
   else if (a==="qClear") { S.q = ""; render(); }
   else if (a==="fdOrden") { S.fdOrden = v; S.fdAbiertos = [...document.querySelectorAll(".fds-g[open]")].map(g => g.dataset.tipo); render(); }
   else if (a==="fdTipo") { S.fdTipo = v; document.querySelectorAll('[data-act="fdTipo"]').forEach(x => x.setAttribute("aria-pressed", String((x.dataset.v || "") === v))); fondosFiltrar(); }
-  else if (a==="clearF") { S.q=""; S.fUnidad=""; S.fCat=""; S.fEstado=""; S.fNeeds=[]; S.fFav=false; render(); }
+  else if (a==="clearF") { S.q=""; S.fUnidad=""; S.fCat=""; S.fGrupo=""; S.fEstado=""; S.fNeeds=[]; S.fFav=false; render(); }
+  else if (a==="fGrupo") { S.fGrupo = S.fGrupo === v && v ? "" : v; render(); }
   else if (a==="fFav") { if (!S.fav.length) { toast("Marcá productos con la estrella para verlos acá"); return; } S.fFav = !S.fFav; render(); }
   else if (a==="view") { S.view = v; render(); }
   else if (a==="persona") { S.persona = v; persist(); render(); }
