@@ -308,6 +308,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .impchk input:checked+span{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}.impchk input:focus-visible+span{outline:2px solid var(--sel);outline-offset:2px}
 @media (max-width:700px){.hc-it{flex-direction:column;align-items:stretch}.hc-it .btn-row{justify-content:flex-end}
   .eq-t thead{display:none}.eq-t,.eq-t tbody{display:block}.eq-t tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:1px solid var(--line)}.eq-t tr[hidden]{display:none}.eq-t td{display:block;padding:0!important}.eq-t td:last-child{grid-column:1/-1;text-align:right}.eq-t td:first-child{grid-column:1/-1}}
+.needs.inst-tabs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}.inst-sec-d{margin:0 0 14px;max-width:72ch}
 .inst-sec+.inst-sec{margin-top:36px}.inst-sec-h{margin-bottom:14px}.inst-sec-h h2{margin:0;font-size:22px;font-weight:400}.inst-sec-h p{margin:4px 0 0;max-width:70ch}
 .ie-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.ie-in .ie-sec{min-height:30px;padding:3px 8px;font-size:12px;width:auto}
 .ie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -2910,7 +2911,7 @@ const INST_BASE = [
   {titulo:"Citibank USA · desde el exterior", url:"instructivos/bancos/citibank-usa.pdf", seccion:"bancos"},
   {titulo:"Ocean Bank · desde el exterior", url:"instructivos/bancos/ocean-bank.pdf", seccion:"bancos"},
 ];
-const INST_SECCIONES = [["plataformas", "Instructivos de plataformas", "Videos y guías para acompañar al cliente: abrir la cuenta, operar, ver su resumen y sus movimientos, recuperar la contraseña y dar de alta su empresa."],
+const INST_SECCIONES = [["plataformas", "Instructivos para operar", "Videos y guías para acompañar al cliente: abrir la cuenta, operar, ver su resumen y sus movimientos, recuperar la contraseña y dar de alta su empresa."],
   ["bancos", "Instructivos bancarios", "Datos para que el cliente transfiera pesos o dólares a su cuenta comitente en Neix, desde bancos locales o del exterior."]];
 const seccionInst = x => x && x.seccion === "bancos" ? "bancos" : "plataformas";
 const esPdfHub = u => /^instructivos\/[\w./-]+\.pdf$/.test(String(u || ""));
@@ -2971,7 +2972,10 @@ function vInstructivos(){
     if (!u) return `<div class="inst-card off">${cuerpo}</div>`;
     const abrir = vid || pdf ? `<a class="inst-open" href="${esc(u)}" data-act="instVer" data-v="${i}">${cuerpo}</a>` : `<a class="inst-open" href="${esc(u)}" target="_blank" rel="noopener">${cuerpo}</a>`;
     return `<div class="inst-card">${abrir}<div class="inst-acc"><button class="btn" type="button" data-act="instEnviar" data-v="${i}">${ico("_send")}Enviar al cliente</button></div></div>`; };
-  const secs = INST_SECCIONES.map(([k, t, d]) => { const xs = l.filter(o => seccionInst(o.x) === k); return xs.length ? `<section class="inst-sec"><div class="inst-sec-h"><h2>${esc(t)}</h2><p class="small muted">${esc(d)}</p></div><div class="inst-grid">${xs.map(tarjeta).join("")}</div></section>` : ""; }).join("");
+  const sec = INST_SECCIONES.some(x => x[0] === S.instSec) ? S.instSec : "plataformas", actual = INST_SECCIONES.find(x => x[0] === sec), xs = l.filter(o => seccionInst(o.x) === sec);
+  const botones = `<div class="needs inst-tabs" role="tablist" aria-label="Tipo de instructivo">${INST_SECCIONES.map(([k, t]) => { const n = l.filter(o => seccionInst(o.x) === k).length;
+    return `<button class="need" role="tab" data-act="instSec" data-v="${k}" aria-pressed="${sec === k}"><span class="ic">${ico(k === "bancos" ? "Productos bancarios" : "_inst")}</span><b>${esc(t)}</b><span class="n">${n} ${n === 1 ? "instructivo" : "instructivos"}</span></button>`; }).join("")}</div>`;
+  const secs = botones + `<section class="inst-sec"><p class="small muted inst-sec-d">${esc(actual[2])}</p>${xs.length ? `<div class="inst-grid">${xs.map(tarjeta).join("")}</div>` : `<div class="empty">Todavía no hay instructivos en esta sección.</div>`}</section>`;
   return `<div class="page-head"><div><div class="eyebrow">Instructivos</div><h1>Instructivos</h1>
    <p class="muted">Guías de las plataformas de Neix y datos bancarios para transferir, listos para mandar al cliente.</p></div></div>
    ${l.length ? secs : `<div class="empty">Todavía no hay instructivos cargados.${puedeGestionar() ? ` Cargalos desde <a href="#gestion">Gestión</a>.` : ""}</div>`}
@@ -3004,7 +3008,7 @@ function instEditorHTML(){
     const tipo = vid ? "Video del Hub" + (m.dur ? " · " + m.dur : "") : pdfHub ? "PDF del Hub" : pdf ? "PDF cargado" : u ? "Link" : "Sin contenido todavía";
     return `<div class="ie-card"><div class="ie-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</div><div class="ie-in">
       <input class="input" data-inst="${i}" data-f="titulo" value="${esc(x.titulo || "")}" placeholder="Título del instructivo" aria-label="Título">
-      <span class="ie-meta"><span class="tiny muted">${tipo}</span><select class="input ie-sec" data-inst="${i}" data-f="seccion" aria-label="Sección">${INST_SECCIONES.map(([k, t]) => `<option value="${k}" ${seccionInst(x) === k ? "selected" : ""}>${k === "bancos" ? "Bancarios" : "Plataformas"}</option>`).join("")}</select></span>
+      <span class="ie-meta"><span class="tiny muted">${tipo}</span><select class="input ie-sec" data-inst="${i}" data-f="seccion" aria-label="Sección">${INST_SECCIONES.map(([k, t]) => `<option value="${k}" ${seccionInst(x) === k ? "selected" : ""}>${k === "bancos" ? "Bancarios" : "Para operar"}</option>`).join("")}</select></span>
       ${vid || pdf || pdfHub ? "" : `<input class="input" data-inst="${i}" data-f="url" value="${esc(x.url || "")}" placeholder="https://… (link al instructivo)" aria-label="Link">`}
       <div class="ie-acc">${vid || pdfHub ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">${vid ? "Ver video" : "Ver PDF"}</button>`
         : pdf ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">Ver PDF</button><button class="mini" type="button" data-act="instSinPdf" data-v="${i}">Quitar PDF</button>`
@@ -3148,6 +3152,7 @@ document.addEventListener("click", e => {
   else if (a==="impDl") dlImpPDF(b);
   else if (a==="gesTab") { S.gesTab = v; render(); }
   else if (a==="gesSub") { S.gesSub = v; render(); }
+  else if (a==="instSec") { S.instSec = v; render(); }
   else if (a==="asAdd") { (S.asesEd = S.asesEd || []).push({nombre:"", area:"", mail:"", tel:""}); render(); setTimeout(() => { const l = document.querySelectorAll('[data-as][data-f="nombre"]'); if (l.length) l[l.length - 1].focus(); }, 30); }
   else if (a==="asDel") { S.asesEd.splice(+v, 1); render(); }
   else if (a==="asSave") asGuardar(b);
