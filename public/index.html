@@ -308,6 +308,8 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .impchk input:checked+span{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}.impchk input:focus-visible+span{outline:2px solid var(--sel);outline-offset:2px}
 @media (max-width:700px){.hc-it{flex-direction:column;align-items:stretch}.hc-it .btn-row{justify-content:flex-end}
   .eq-t thead{display:none}.eq-t,.eq-t tbody{display:block}.eq-t tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:1px solid var(--line)}.eq-t tr[hidden]{display:none}.eq-t td{display:block;padding:0!important}.eq-t td:last-child{grid-column:1/-1;text-align:right}.eq-t td:first-child{grid-column:1/-1}}
+.inst-sec+.inst-sec{margin-top:36px}.inst-sec-h{margin-bottom:14px}.inst-sec-h h2{margin:0;font-size:22px;font-weight:400}.inst-sec-h p{margin:4px 0 0;max-width:70ch}
+.ie-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.ie-in .ie-sec{min-height:30px;padding:3px 8px;font-size:12px;width:auto}
 .ie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ie-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
 .ie-img{position:relative;aspect-ratio:16/9;background:var(--surface-2);display:flex;align-items:center;justify-content:center;overflow:hidden}.ie-img img{width:100%;height:100%;object-fit:cover}.ie-img .inst-ph .ico{width:28px;height:28px;color:var(--ink-3)}
@@ -2833,21 +2835,33 @@ const INST_BASE = [
   {titulo:"Resumen de cuenta", url:"instructivos/resumen-de-cuenta.mp4", dur:"0:30"},
   {titulo:"Detalle de movimientos", url:"instructivos/detalle-de-movimientos.mp4", dur:"0:40"},
   {titulo:"Recuperar contraseña", url:"instructivos/recuperar-contrasena.mp4", dur:"0:36"},
+  // Instructivos bancarios (transferencias a la cuenta comitente en Neix)
+  {titulo:"Banco Galicia · pesos y dólares", url:"instructivos/bancos/banco-galicia.pdf", seccion:"bancos"},
+  {titulo:"Banco de Valores · pesos y dólares", url:"instructivos/bancos/banco-de-valores.pdf", seccion:"bancos"},
+  {titulo:"Banco de la Nación Argentina · desde el exterior", url:"instructivos/bancos/banco-nacion-exterior.pdf", seccion:"bancos"},
+  {titulo:"Citibank USA · desde el exterior", url:"instructivos/bancos/citibank-usa.pdf", seccion:"bancos"},
+  {titulo:"Ocean Bank · desde el exterior", url:"instructivos/bancos/ocean-bank.pdf", seccion:"bancos"},
 ];
+const INST_SECCIONES = [["plataformas", "Instructivos de plataformas", "Videos y guías para acompañar al cliente: abrir la cuenta, operar, ver su resumen y sus movimientos, recuperar la contraseña y dar de alta su empresa."],
+  ["bancos", "Instructivos bancarios", "Datos para que el cliente transfiera pesos o dólares a su cuenta comitente en Neix, desde bancos locales o del exterior."]];
+const seccionInst = x => x && x.seccion === "bancos" ? "bancos" : "plataformas";
+const esPdfHub = u => /^instructivos\/[\w./-]+\.pdf$/.test(String(u || ""));
 const claveInst = t => sinAcento(String(t || "").trim());
 const INST_VIDEO = Object.fromEntries(INST_BASE.map(x => [claveInst(x.titulo), x.url]));
 const esVideoHub = u => /^instructivos\/[\w.-]+\.(mp4|webm|mov)$/.test(String(u || ""));
+const esDelHub = u => esVideoHub(u) || esPdfHub(u);   // videos y PDF que vienen con el Hub (no se editan sus links)
 function instMezcla(lista){
-  const l = (lista || []).slice(), ya = new Set(l.map(x => claveInst(x.titulo))), urls = new Set(l.map(x => x.url).filter(Boolean));
-  INST_BASE.forEach(b => { if (!ya.has(claveInst(b.titulo)) && !urls.has(b.url)) l.push({titulo: b.titulo, url: b.url}); });   // un video renombrado no se vuelve a sumar
+  const l = (lista || []).map(x => { const b = INST_BASE.find(y => y.url === x.url || claveInst(y.titulo) === claveInst(x.titulo)); return b && b.seccion && !x.seccion ? Object.assign({}, x, {seccion: b.seccion}) : x; });
+  const ya = new Set(l.map(x => claveInst(x.titulo))), urls = new Set(l.map(x => x.url).filter(Boolean));
+  INST_BASE.forEach(b => { if (!ya.has(claveInst(b.titulo)) && !urls.has(b.url)) l.push(Object.assign({titulo: b.titulo, url: b.url}, b.seccion ? {seccion: b.seccion} : {})); });   // un video renombrado no se vuelve a sumar
   return l;
 }
-const INST_META = Object.fromEntries(INST_BASE.map(x => [x.url, {poster: x.url.replace(/\.mp4$/, ".jpg"), dur: x.dur}]));
+const INST_META = Object.fromEntries(INST_BASE.map(x => [x.url, {poster: x.url.replace(/\.(mp4|pdf)$/, ".jpg"), dur: x.dur}]));
 /* Mandar un instructivo al cliente: en el celular (y en Chrome o Edge) se abre el menú de compartir con el video o el PDF adjunto;
    si el navegador no puede adjuntar, se descarga para arrastrarlo al mensaje. Los links se comparten como link. */
 function instEnviar(i){
   const x = (S.instructivos || [])[i], u = instUrl(x); if (!u) return;
-  const titulo = x.titulo || "Instructivo", archivo = esVideo(u) || esArchivoHub(u);
+  const titulo = x.titulo || "Instructivo", archivo = esVideo(u) || esArchivoHub(u) || esPdfHub(u);
   const E = S.envio = {inst: true, titulo, u, archivo: null};
   if (archivo) fetch(u, {credentials: "same-origin"}).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(blob => {
     const ext = esVideo(u) ? (u.match(/\.(mp4|webm|mov)/i) || [, "mp4"])[1].toLowerCase() : "pdf";
@@ -2883,23 +2897,24 @@ async function instEnviarGo(){
 }
 function vInstructivos(){
   const l = (S.instructivos || []).map((x, i) => ({x, i, u: instUrl(x)})).filter(o => !o.x.oculto);
-  const tarjeta = ({x, i, u}) => { const vid = esVideo(u), m = INST_META[u] || {}, tipo = vid ? "Video" + (m.dur ? " · " + m.dur : "") : esArchivoHub(u) ? "PDF" : u ? "Link" : "Próximamente";
-    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : `<span class="inst-ph">${ico(vid ? "_inst" : esArchivoHub(u) ? "_doc" : "_link")}</span>`;
+  const tarjeta = ({x, i, u}) => { const vid = esVideo(u), pdf = esArchivoHub(u) || esPdfHub(u), m = INST_META[u] || {}, tipo = vid ? "Video" + (m.dur ? " · " + m.dur : "") : pdf ? "PDF" : u ? "Link" : "Próximamente";
+    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : `<span class="inst-ph">${ico(vid ? "_inst" : pdf ? "_doc" : "_link")}</span>`;
     const cuerpo = `<span class="inst-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</span><span class="inst-tx"><b>${esc(x.titulo || "Instructivo")}</b><span class="tiny muted">${tipo}</span></span>`;
     if (!u) return `<div class="inst-card off">${cuerpo}</div>`;
-    const abrir = vid || esArchivoHub(u) ? `<a class="inst-open" href="${esc(u)}" data-act="instVer" data-v="${i}">${cuerpo}</a>` : `<a class="inst-open" href="${esc(u)}" target="_blank" rel="noopener">${cuerpo}</a>`;
+    const abrir = vid || pdf ? `<a class="inst-open" href="${esc(u)}" data-act="instVer" data-v="${i}">${cuerpo}</a>` : `<a class="inst-open" href="${esc(u)}" target="_blank" rel="noopener">${cuerpo}</a>`;
     return `<div class="inst-card">${abrir}<div class="inst-acc"><button class="btn" type="button" data-act="instEnviar" data-v="${i}">${ico("_send")}Enviar al cliente</button></div></div>`; };
-  return `<div class="page-head"><div><div class="eyebrow">Instructivos</div><h1>Instructivos generales</h1>
-   <p class="muted">Videos y guías para acompañar al cliente: abrir la cuenta, operar, ver su resumen y sus movimientos, recuperar la contraseña y dar de alta su empresa.</p></div></div>
-   ${l.length ? `<div class="inst-grid">${l.map(tarjeta).join("")}</div>` : `<div class="empty">Todavía no hay instructivos cargados.${puedeGestionar() ? ` Cargalos desde <a href="#gestion">Gestión</a>.` : ""}</div>`}
-   ${puedeGestionar() ? `<p class="tiny muted" style="margin-top:14px">Los títulos, links y PDF se editan en <a href="#gestion">Gestión</a>.</p>` : ""}`;
+  const secs = INST_SECCIONES.map(([k, t, d]) => { const xs = l.filter(o => seccionInst(o.x) === k); return xs.length ? `<section class="inst-sec"><div class="inst-sec-h"><h2>${esc(t)}</h2><p class="small muted">${esc(d)}</p></div><div class="inst-grid">${xs.map(tarjeta).join("")}</div></section>` : ""; }).join("");
+  return `<div class="page-head"><div><div class="eyebrow">Instructivos</div><h1>Instructivos</h1>
+   <p class="muted">Guías de las plataformas de Neix y datos bancarios para transferir, listos para mandar al cliente.</p></div></div>
+   ${l.length ? secs : `<div class="empty">Todavía no hay instructivos cargados.${puedeGestionar() ? ` Cargalos desde <a href="#gestion">Gestión</a>.` : ""}</div>`}
+   ${puedeGestionar() ? `<p class="tiny muted" style="margin-top:14px">Los títulos, links, PDF y la sección de cada uno se editan en <a href="#gestion">Gestión</a>.</p>` : ""}`;
 }
 const instUrl = x => x && x.oculto ? "" : (x && x.url) || INST_VIDEO[claveInst(x && x.titulo)] || "";
 function instructivosHTML(){
   const l = S.instructivos || [];
   if (!l.length) return `<p class="small muted">Todavía no hay instructivos cargados.${puedeGestionar() ? ` Cargalos desde <a href="#gestion">Gestión</a>.` : ""}</p>`;
   return `<ul class="clean small inst-list">${l.map((x, i) => { const u = instUrl(x); return u
-    ? `<li><a href="${esc(u)}" ${esArchivoHub(u) || esVideo(u) ? `data-act="instVer" data-v="${i}"` : `target="_blank" rel="noopener"`}>${esc(x.titulo || "Instructivo")}</a> <span class="tiny muted">${esVideo(u) ? "Video" : esArchivoHub(u) ? "PDF" : "↗"}</span></li>`
+    ? `<li><a href="${esc(u)}" ${esArchivoHub(u) || esPdfHub(u) || esVideo(u) ? `data-act="instVer" data-v="${i}"` : `target="_blank" rel="noopener"`}>${esc(x.titulo || "Instructivo")}</a> <span class="tiny muted">${esVideo(u) ? "Video" : esArchivoHub(u) || esPdfHub(u) ? "PDF" : "↗"}</span></li>`
     : `<li class="muted">${esc(x.titulo || "Instructivo")} <span class="tiny">· próximamente</span></li>`; }).join("")}</ul>`;
 }
 function verArchivo(url, titulo){
@@ -2916,14 +2931,14 @@ function instEditorHTML(){
   if (!S.instEd) S.instEd = JSON.parse(JSON.stringify(S.instructivos || [])).map((x, i) => Object.assign(x, {_o: i}));
   const l = S.instEd;
   const tarjeta = (x, i) => {
-    const u = instUrl(x), vid = esVideoHub(u), pdf = esArchivoHub(x.url), m = INST_META[u] || {};
+    const u = instUrl(x), vid = esVideoHub(u), pdfHub = esPdfHub(u), pdf = esArchivoHub(x.url), m = INST_META[u] || {};
     const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : `<span class="inst-ph">${ico(pdf ? "_doc" : u ? "_link" : "_inst")}</span>`;
-    const tipo = vid ? "Video del Hub" + (m.dur ? " · " + m.dur : "") : pdf ? "PDF cargado" : u ? "Link" : "Sin contenido todavía";
+    const tipo = vid ? "Video del Hub" + (m.dur ? " · " + m.dur : "") : pdfHub ? "PDF del Hub" : pdf ? "PDF cargado" : u ? "Link" : "Sin contenido todavía";
     return `<div class="ie-card"><div class="ie-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</div><div class="ie-in">
       <input class="input" data-inst="${i}" data-f="titulo" value="${esc(x.titulo || "")}" placeholder="Título del instructivo" aria-label="Título">
-      <span class="tiny muted">${tipo}</span>
-      ${vid || pdf ? "" : `<input class="input" data-inst="${i}" data-f="url" value="${esc(x.url || "")}" placeholder="https://… (link al instructivo)" aria-label="Link">`}
-      <div class="ie-acc">${vid ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">Ver video</button>`
+      <span class="ie-meta"><span class="tiny muted">${tipo}</span><select class="input ie-sec" data-inst="${i}" data-f="seccion" aria-label="Sección">${INST_SECCIONES.map(([k, t]) => `<option value="${k}" ${seccionInst(x) === k ? "selected" : ""}>${k === "bancos" ? "Bancarios" : "Plataformas"}</option>`).join("")}</select></span>
+      ${vid || pdf || pdfHub ? "" : `<input class="input" data-inst="${i}" data-f="url" value="${esc(x.url || "")}" placeholder="https://… (link al instructivo)" aria-label="Link">`}
+      <div class="ie-acc">${vid || pdfHub ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">${vid ? "Ver video" : "Ver PDF"}</button>`
         : pdf ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">Ver PDF</button><button class="mini" type="button" data-act="instSinPdf" data-v="${i}">Quitar PDF</button>`
         : `<label class="mini">${ico("_up")}Subir PDF<input type="file" accept="application/pdf" data-instpdf="${i}" hidden></label>`}
         <button class="mini ie-del" type="button" data-act="instDel" data-v="${i}" aria-label="Eliminar ${esc(x.titulo || "instructivo")}">${ico("_trash")}Eliminar</button></div></div></div>`;
@@ -2934,12 +2949,12 @@ function instEditorHTML(){
     <div class="eq-pie"><span class="tiny muted">Los cambios se ven en Instructivos cuando tocás Guardar.</span><button class="btn primary" type="button" data-act="instSave">Guardar instructivos</button></div></div>`;
 }
 async function instGuardar(b){
-  const lista = (S.instEd || []).map(x => x.oculto ? {titulo: String(x.titulo || "").trim(), url: "", oculto: true} : {titulo: String(x.titulo || "").trim(), url: String(x.url || "").trim()}).filter(x => x.titulo || x.url);
-  const mala = lista.find(x => x.url && !esArchivoHub(x.url) && !esVideoHub(x.url) && !/^https?:\/\//i.test(x.url));
+  const lista = (S.instEd || []).map(x => Object.assign(x.oculto ? {titulo: String(x.titulo || "").trim(), url: "", oculto: true} : {titulo: String(x.titulo || "").trim(), url: String(x.url || "").trim()}, x.seccion === "bancos" ? {seccion: "bancos"} : {})).filter(x => x.titulo || x.url);
+  const mala = lista.find(x => x.url && !esArchivoHub(x.url) && !esDelHub(x.url) && !/^https?:\/\//i.test(x.url));
   if (mala) { toast(`El link de "${mala.titulo || "un instructivo"}" tiene que empezar con https://`); return; }
   if (!S.db) return;
   const vivos = (S.instEd || []).filter(x => !x.oculto && (String(x.titulo || "").trim() || String(x.url || "").trim()));
-  const cInst = listaCambios(S.instructivos || [], vivos, x => String(x.titulo || "").trim(), [["titulo","Título"],["url","Link o PDF"]]).map(c => Object.assign(c, {nota: c.nota && c.nota.replace(/api\/archivo[^ ·]*/g, "PDF cargado")}));
+  const cInst = listaCambios(S.instructivos || [], vivos, x => String(x.titulo || "").trim(), [["titulo","Título"],["url","Link o PDF"],["seccion","Sección"]]).map(c => Object.assign(c, {nota: c.nota && c.nota.replace(/api\/archivo[^ ·]*/g, "PDF cargado")}));
   if (!await confirmarCambios(cInst, "de los instructivos")) return;
   b.disabled = true; b.textContent = "Guardando…";
   try { window.neixQue = "editó los instructivos"; await S.db.doc("config/instructivos").set({lista}); S.instructivos = instMezcla(lista); S.instEd = null; toast("Instructivos guardados"); render(); }
