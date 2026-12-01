@@ -885,6 +885,54 @@ const UNI_COLOR = {"Banca Corporativa":"#003F61" /* Azul profundo */, "Banca Pri
 const units = p => p.unidades.map(u=>`<span class="utag" style="--u:${UNI_COLOR[u]||"#999"}" title="${esc(u)}">${UNI[u]||esc(u)}</span>`).join("");
 
 const blobUrl = id => /^(https?:|blob:|\/|onepagers\/|api\/archivo)/.test(String(id)) ? id : "/_blob/" + id;
+/* One pager oficial con el contacto del área de quien lo usa: se tapa el bloque "CONTACTO" del pie oscuro
+   (todos los oficiales tienen el mismo diseño) y se escribe el del área (Banca Privada, Banca Corporativa o FAs).
+   Solo si el PDF tiene contacto de un área comercial y quien lo usa es de otra. Si algo falla, queda el original. */
+const OP_CACHE = {};
+async function opPersonalizado(p, buf){
+  const A = AREA_CONTACTO.find(([re]) => re.test(areaUsuario())); if (!A || A[1].startsWith("Mesa")) return null;
+  const key = p.id + "|" + p.onePager.pdf + "|" + A[1]; if (key in OP_CACHE) return OP_CACHE[key];
+  const res = await (async () => {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js");
+    const pdfjs = window.pdfjsLib; pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    if (!buf) { const r = await fetch(blobUrl(p.onePager.pdf), {credentials: "same-origin", cache: "no-store"}); if (!r.ok) return null; buf = await r.arrayBuffer(); }
+    const bytes = new Uint8Array(buf), src = await pdfjs.getDocument({data: bytes.slice()}).promise;
+    const {PDFDocument, StandardFonts, rgb, PDFName, PDFString} = window.PDFLib;
+    for (let n = 1; n <= src.numPages; n++) {
+      const pg = await src.getPage(n), items = (await pg.getTextContent()).items.filter(it => (it.str || "").trim());
+      const tel = items.find(it => /4859/.test(it.str) && /@neix\.com\.ar/.test(it.str)); if (!tel) continue;
+      const viejo = (tel.str.match(/[\w.]+@neix\.com\.ar/) || [""])[0].toLowerCase();
+      if (!/^(bancaprivada|bancacorporativa|fas)@/.test(viejo) || viejo === A[2]) return null;
+      const h = it => Math.hypot(it.transform[2], it.transform[3]) || it.height || 8, X = it => it.transform[4], Y = it => it.transform[5];
+      const lab = items.filter(it => /^CONTACTO/i.test(it.str.trim()) && Y(it) > Y(tel) && Y(it) - Y(tel) < h(tel) * 5).sort((a, b) => Y(a) - Y(b))[0];
+      const dir = items.filter(it => /Don Francisco/i.test(it.str) && Y(it) < Y(tel) && Y(tel) - Y(it) < h(tel) * 5).sort((a, b) => Y(b) - Y(a))[0];
+      const bloque = [lab, tel, dir].filter(Boolean), x0 = Math.min(...bloque.map(X)) - 3, x1 = Math.max(...bloque.map(it => X(it) + it.width)) + 4;
+      const yTop = lab ? Y(lab) + h(lab) * 1.15 : Y(tel) + h(tel) * 1.4, yBot = dir ? Y(dir) - h(dir) * 0.5 : Y(tel) - h(tel) * 0.5;
+      // color del fondo del pie, tomado al lado del bloque
+      const vp = pg.getViewport({scale: 1}), cv = document.createElement("canvas"); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+      await pg.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise;
+      const px = cv.getContext("2d").getImageData(Math.max(1, Math.round(x0 - 8)), Math.round(vp.height - (Y(tel) + h(tel) * 0.3)), 1, 1).data;
+      const doc = await PDFDocument.load(bytes), page = doc.getPage(n - 1);
+      const f = await doc.embedFont(StandardFonts.Helvetica), fb = await doc.embedFont(StandardFonts.HelveticaBold);
+      page.drawRectangle({x: x0, y: yBot, width: x1 - x0, height: yTop - yBot, color: rgb(px[0] / 255, px[1] / 255, px[2] / 255)});
+      const claro = rgb(243 / 255, 240 / 255, 235 / 255), arena = rgb(207 / 255, 198 / 255, 184 / 255);
+      if (lab) { const sz = h(lab) * 0.92, t = ("CONTACTO · " + A[1]).toUpperCase(); let x = X(lab); for (const ch of t) { page.drawText(ch, {x, y: Y(lab), size: sz, font: fb, color: arena}); x += fb.widthOfTextAtSize(ch, sz) + sz * 0.16; } }
+      const linea = "(011) 4859-1552 · " + A[2], sz = h(tel) * 0.98;
+      page.drawText(linea, {x: X(tel), y: Y(tel), size: sz, font: f, color: claro});
+      if (dir) page.drawText(dir.str.trim(), {x: X(dir), y: Y(dir), size: h(dir) * 0.98, font: f, color: claro});
+      // links: se sacan los que quedaron debajo y se ponen el teléfono y el mail nuevos
+      const annots = page.node.Annots();
+      if (annots) for (let i = annots.size() - 1; i >= 0; i--) { const a = annots.lookup(i), r = a && a.lookup(PDFName.of("Rect")); if (!r) continue; const ry = r.lookup(1).asNumber(), rx = r.lookup(0).asNumber(); if (ry >= yBot - 2 && ry <= yTop + 2 && rx >= x0 - 2 && rx <= x1 + 2) annots.remove(i); }
+      const link = (x, w, uri) => page.node.addAnnot(doc.context.register(doc.context.obj({Type: "Annot", Subtype: "Link", Rect: [x, Y(tel) - sz * 0.25, x + w, Y(tel) + sz * 0.95], Border: [0, 0, 0], A: {Type: "Action", S: "URI", URI: PDFString.of(uri)}})));
+      const wTel = f.widthOfTextAtSize("(011) 4859-1552", sz), xMail = X(tel) + f.widthOfTextAtSize("(011) 4859-1552 · ", sz);
+      link(X(tel), wTel, "tel:+541148591552"); link(xMail, f.widthOfTextAtSize(A[2], sz), "mailto:" + A[2]);
+      return new Blob([await doc.save()], {type: "application/pdf"});
+    }
+    return null;
+  })().catch(e => { console.warn("No se pudo poner el contacto del área en el one pager", e); return null; });
+  OP_CACHE[key] = res; return res;
+}
 async function dlPdf(id){
   const p = S.byId[id]; if (!p || !p.onePager) return;
   if (!S.dl) { toast("La descarga no está disponible en esta vista"); return; }
@@ -892,7 +940,8 @@ async function dlPdf(id){
   try { const r = await fetch(blobUrl(p.onePager.pdf), {credentials:"same-origin", cache:"no-store"}); if (r.ok) buf = await r.arrayBuffer(); } catch(_) {}
   const ok = buf && buf.byteLength > 1000 && new TextDecoder().decode(new Uint8Array(buf, 0, 5)) === "%PDF-";
   if (!ok) { toast("Abrimos el PDF original en otra pestaña"); const l = document.createElement("a"); l.href = blobUrl(p.onePager.pdf); l.target = "_blank"; l.rel = "noopener"; document.body.appendChild(l); l.click(); l.remove(); return; }
-  try { await S.dl.save({filename: p.onePager.archivo || (p.nombre+" - Neix.pdf"), data: new Blob([buf], {type:"application/pdf"})}); toast("PDF listo"); }
+  const propio = await opPersonalizado(p, buf);
+  try { await S.dl.save({filename: p.onePager.archivo || (p.nombre+" - Neix.pdf"), data: propio || new Blob([buf], {type:"application/pdf"})}); toast("PDF listo"); }
   catch(e) { if (e && e.code === "declined") return; toast(e && e.code === "rate_limited" ? "Ya hay una descarga pendiente" : "No pudimos descargar el PDF. Usá Abrir PDF."); }
 }
 function estadoDe(p){
@@ -1314,7 +1363,7 @@ async function save(id){
   catch(e) { toast(e && e.code === "permission_denied" ? "No tenés permiso para editar fichas" : "No se pudo guardar: " + (e && e.message && e.message !== "guardar" ? e.message : "probá de nuevo.")); if (b) { b.disabled = false; b.textContent = "Guardar cambios"; } }
 }
 /* Ver el one pager en una ventana emergente, y eliminarlo para subir otro. */
-function opVer(id){
+async function opVer(id){
   const p = S.byId[id]; if (!p) return;
   if (!p.onePager) {   // sin PDF oficial: el one pager que arma el Hub, con botón para descargarlo en PDF
     const div = document.createElement("div"); div.className = "shm"; div.id = "shm"; div.dataset.act = "shBg";
@@ -1322,9 +1371,10 @@ function opVer(id){
     document.body.appendChild(div); div.querySelector("iframe").srcdoc = onePagerDoc(p).replace("</head>", "<style>.bar{display:none}body{padding-top:20px}</style></head>"); S.envio = {ver:true};
     return;
   }
-  const url = blobUrl(p.onePager.pdf);
+  const original = blobUrl(p.onePager.pdf);
   /* En el celular el PDF dentro de una ventana se ve gris o cortado: se abre con el visor del teléfono. */
-  if (esCelular()) { if (!window.open(url, "_blank", "noopener")) location.href = url; return; }
+  if (esCelular()) { const w = window.open("", "_blank"); const propio = await opPersonalizado(p); const u = propio ? URL.createObjectURL(propio) : original; if (w) w.location.href = u; else location.href = u; return; }
+  const propio = await opPersonalizado(p), url = propio ? URL.createObjectURL(propio) : original;
   const div = document.createElement("div"); div.className = "shm"; div.id = "shm"; div.dataset.act = "shBg";
   div.innerHTML = `<div class="op-pop" role="dialog" aria-modal="true" aria-label="${esc(p.onePager.archivo||"One pager")}"><div class="op-pop-h"><b>${esc(p.onePager.archivo||"One pager")}</b><span class="btn-row"><a class="btn" href="${esc(url)}" download="${esc(p.onePager.archivo||"one-pager.pdf")}">${ico("_dl")}Descargar</a><button class="btn ghost" data-act="shClose">Cerrar</button></span></div><iframe src="${esc(url)}#view=FitH" title="One pager"></iframe></div>`;
   document.body.appendChild(div); S.envio = {ver:true};
@@ -2452,7 +2502,8 @@ const linkOP = p => p && p.onePager && /^https?:/.test(location.protocol) ? new 
 async function archivoOP(p){
   if (p.onePager) {
     const r = await fetch(blobUrl(p.onePager.pdf), {cache:"no-store"}); if (!r.ok) throw new Error("pdf");
-    return new File([await r.blob()], p.onePager.archivo || (p.nombre+" - Neix.pdf"), {type:"application/pdf"});
+    const buf = await r.arrayBuffer(), propio = await opPersonalizado(p, buf);
+    return new File([propio || buf], p.onePager.archivo || (p.nombre+" - Neix.pdf"), {type:"application/pdf"});
   }
   return new File([await onePagerPDFBlob(p)], `${p.nombre} - Neix.pdf`, {type:"application/pdf"});
 }
