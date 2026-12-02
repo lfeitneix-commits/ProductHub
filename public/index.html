@@ -331,7 +331,6 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .optag{font-size:11px;font-weight:600;color:var(--ok);background:var(--ok-bg);border-radius:4px;padding:2px 6px}
 .upl{display:grid;gap:10px;border:1px dashed var(--line-2);border-radius:10px;padding:12px 14px}
 .cobro{background:var(--surface-2);border-radius:var(--r);padding:12px 16px;font-size:13px}
-.objs{display:grid;gap:8px}.obj{border:1px solid var(--line);border-radius:var(--r);padding:0 14px}.obj summary{cursor:pointer;padding:12px 0;font-size:14px;font-weight:500;list-style:none}.obj summary::-webkit-details-marker{display:none}.obj summary::after{content:"+";float:right;color:var(--ink-3)}.obj[open] summary::after{content:"–"}.obj p{margin:0 0 14px;font-size:14px;color:var(--ink-2)}
 .arr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.arr .eyebrow{display:block;margin-bottom:6px}
 @media (max-width:640px){.arr{grid-template-columns:minmax(0,1fr);gap:6px}}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -1311,14 +1310,13 @@ function teoriaHTML(i){
       ${ej.nota ? `<p class="tiny muted" style="margin-top:6px">${esc(ej.nota)}</p>` : ""}</div>` : ""}
     ${te.length ? `<div class="teo-g">${te.map(t => `<div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join("")}</div>` : ""}</div>`;
 }
-/* Para vender: objeciones y cómo arranca el cliente. Se cargan en Gestión (Para el asesor);
+/* Para vender: cómo arranca el cliente. Se cargan en Gestión (Para el asesor);
    al asesor solo le aparece lo que está cargado, el editor ve qué falta. */
 function ventaHTML(p){
   const i = p.interno, ed = puedeGestionar(), falta = q => ed ? `<p class="small muted" style="margin:0">Sin cargar. <a href="#editar-${p.id}">Completalo en Gestión</a> (Para el asesor › ${q}).</p>` : "";
-  const obj = (i.objeciones || []).filter(x => x[0] && x[1]), req = (i.requisitos || []).filter(Boolean), alta = i.alta, der = i.derivar;
+  const req = (i.requisitos || []).filter(Boolean), alta = i.alta, der = i.derivar;
   const panel = (tit, cuerpo) => cuerpo ? `<div class="panel"><h3>${tit}</h3>${cuerpo}</div>` : "";
-  return panel("Objeciones y cómo responderlas", obj.length ? `<div class="objs">${obj.map(([a, b]) => `<details class="obj"><summary>“${esc(a)}”</summary><p>${esc(b)}</p></details>`).join("")}</div>` : falta("Objeciones y cómo responderlas"))
-    + panel("Cómo arranca el cliente", req.length || alta || der ? `<div class="arr">${req.length ? `<div><span class="eyebrow">Qué necesita</span><ul class="clean small">${req.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}<div><dl class="kv">${alta ? `<dt>Alta</dt><dd>${esc(alta)}</dd>` : ""}${p.cliente.ficha.minimo ? `<dt>Mínimo</dt><dd>${esc(p.cliente.ficha.minimo)}</dd>` : ""}${der ? `<dt>Se lo paso a</dt><dd>${esc(der)}</dd>` : ""}</dl></div></div>` : falta("Cómo arranca el cliente"));
+  return panel("Cómo arranca el cliente", req.length || alta || der ? `<div class="arr">${req.length ? `<div><span class="eyebrow">Qué necesita</span><ul class="clean small">${req.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}<div><dl class="kv">${alta ? `<dt>Alta</dt><dd>${esc(alta)}</dd>` : ""}${p.cliente.ficha.minimo ? `<dt>Mínimo</dt><dd>${esc(p.cliente.ficha.minimo)}</dd>` : ""}${der ? `<dt>Se lo paso a</dt><dd>${esc(der)}</dd>` : ""}</dl></div></div>` : falta("Cómo arranca el cliente"));
 }
 function playbook(p){
   const i = p.interno, f = p.cliente.ficha, li = a => a && a.length ? `<ul class="clean small">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small muted">Sin cargar.</p>`;
@@ -1348,13 +1346,12 @@ const ED = {
   cab: [["nombre","Nombre","text"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
   cli: [["cliente.titular","Titular","text","qué le resuelve al cliente, en una frase"],["cliente.bajada","Bajada","area"],["cliente.queEs","De qué se trata","area"],["cliente.paraQuien","Para quién es","area"],["cliente.beneficios","Beneficios","pairs"],["cliente.comoFunciona","Cómo funciona","list","Paso"],["cliente.aTener","Lo que tenés que saber","list","Aclaración"],["cliente.enNeix","En Neix","area"]],
   dat: [["cliente.ficha.moneda","Moneda","text"],["cliente.ficha.plazo","Plazo","text"],["cliente.ficha.riesgo","Riesgo (texto)","text"],["riesgoNivel","Nivel de riesgo","riesgo"],["cliente.ficha.minimo","Monto mínimo","text"],["cliente.ficha.liquidez","Liquidez","text"],["cliente.ficha.mercado","Dónde opera","text"],["impuestos","Tratamiento impositivo","imp","instrumentos del cuadro impositivo que aplican a este producto"]],
-  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.objeciones","Objeciones y cómo responderlas","pairs","lo que dice el cliente y qué contestarle",["Lo que dice el cliente","Qué contestarle"]],["interno.requisitos","Cómo arranca el cliente: qué necesita","list","Requisito o documentación"],["interno.alta","Cuánto tarda el alta","text","ej.: 48 horas hábiles con la cuenta abierta"],["interno.derivar","A quién le paso el cliente","text","persona o mesa que lo toma, con mail o interno"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
+  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.requisitos","Cómo arranca el cliente: qué necesita","list","Requisito o documentación"],["interno.alta","Cuánto tarda el alta","text","ej.: 48 horas hábiles con la cuenta abierta"],["interno.derivar","A quién le paso el cliente","text","persona o mesa que lo toma, con mail o interno"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
 };
 function edEstado(id){
-  if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.objeciones","interno.requisitos","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
+  if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.requisitos","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
   return S.ed;
 }
-const OBJ_FRECUENTES = ["¿Es seguro? ¿Qué pasa con mi plata si le pasa algo a Neix?", "¿Cuánto me cuesta?", "En el banco ya tengo algo parecido (plazo fijo, cuenta remunerada).", "¿Puedo sacar la plata cuando quiera?", "No conozco Neix, prefiero quedarme con mi banco.", "¿Cómo tributa?"];
 function edCampo([k, l, t, ayuda, ph]){
   const p = S.ed.p, v = getP(p, k), fid = "ed_" + k.replace(/\./g, "_"), lab = `${esc(l)}${ayuda && t !== "list" ? ` <span class="ed-ayuda">${esc(ayuda)}</span>` : ""}`;
   if (t === "units") return `<div class="f ed-f"><span>${lab}</span><div class="ed-units">${Object.keys(UNI).map(u => `<label class="uchk" style="--u:${UNI_COLOR[u]}"><input type="checkbox" data-eu="${esc(u)}" ${(v || []).includes(u) ? "checked" : ""}><span><i></i>${esc(u === "Mercado de Capitales" ? "Mesa · Mercado de Capitales" : u)}</span></label>`).join("")}</div></div>`;
@@ -1370,7 +1367,7 @@ function edCampo([k, l, t, ayuda, ph]){
       ${par ? `<span class="ed-par"><input class="input" data-el="${k}" data-i="${i}" data-j="0" value="${esc(it[0] || "")}" placeholder="${esc((ph || [])[0] || "Título")}"><textarea class="input ed-ta" data-el="${k}" data-i="${i}" data-j="1" rows="2" placeholder="${esc((ph || [])[1] || "Descripción")}">${esc(it[1] || "")}</textarea></span>`
             : `<textarea class="input ed-ta" data-el="${k}" data-i="${i}" rows="1" placeholder="${esc(ayuda || "")}">${esc(it || "")}</textarea>`}
       <span class="ed-acc"><button type="button" class="btn ghost icon" data-act="edMov" data-k="${k}" data-i="${i}" data-v="-1" aria-label="Subir" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" class="btn ghost icon" data-act="edMov" data-k="${k}" data-i="${i}" data-v="1" aria-label="Bajar" ${i === l2.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="btn ghost icon" data-act="edDel" data-k="${k}" data-i="${i}" aria-label="Quitar">✕</button></span></div>`).join("")}
-      <button type="button" class="btn ghost ed-add" data-act="edAdd" data-k="${k}" data-v="${t}">${ico("_plus")}Agregar</button>${k === "interno.objeciones" ? `<button type="button" class="btn ghost ed-add" data-act="edObjFrec">${ico("_plus")}Sumar las objeciones frecuentes</button>` : ""}</div></div>`;
+      <button type="button" class="btn ghost ed-add" data-act="edAdd" data-k="${k}" data-v="${t}">${ico("_plus")}Agregar</button></div></div>`;
   }
   if (t === "area") return `<label class="f ed-f" for="${fid}">${lab}<textarea class="input" id="${fid}" data-ek="${k}" rows="3">${esc(v || "")}</textarea></label>`;
   return `<label class="f ed-f" for="${fid}">${lab}<input class="input" id="${fid}" data-ek="${k}" type="${t === "date" ? "date" : "text"}" value="${esc(v || "")}"></label>`;
@@ -1411,7 +1408,7 @@ async function save(id){
   p.nombre = String(p.nombre || "").trim(); if (!p.nombre) { toast("La ficha necesita un nombre"); S.ed.sec = "cab"; render(); return; }
   if (!(p.unidades || []).length) { toast("Elegí al menos un área"); S.ed.sec = "cab"; render(); return; }
   ["cliente.comoFunciona","cliente.aTener","interno.requisitos","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => String(x || "").trim()).filter(Boolean)));
-  ["cliente.beneficios","interno.ventajas","interno.objeciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => [String(x[0] || "").trim(), String(x[1] || "").trim()]).filter(x => x[0] || x[1])));
+  ["cliente.beneficios","interno.ventajas"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => [String(x[0] || "").trim(), String(x[1] || "").trim()]).filter(x => x[0] || x[1])));
   if (!await confirmarCambios(fichaCambios(base, p), "de " + p.nombre)) return;
   p.ultimaRevision = todayISO(); p.editadoEl = new Date().toISOString();
   const b = document.querySelector('.ed-bar [data-act="save"]'); if (b) { b.disabled = true; b.textContent = "Guardando"; }
@@ -3264,7 +3261,6 @@ document.addEventListener("click", e => {
   else if (a==="gesClear") { S.gesF = ""; S.gesQ = ""; const qi = $("#ges_q"); if (qi) qi.value = ""; document.querySelectorAll(".ges-tile").forEach(x => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); gesFiltrar(); }
   else if (a==="gesF") { S.gesF = S.gesF === v ? "" : v; document.querySelectorAll(".ges-tile").forEach(x => { const on = x.dataset.v === S.gesF; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); gesFiltrar(); }
   else if (a==="edSec") { S.ed.sec = v; render(); window.scrollTo({top: Math.min(window.scrollY, ($(".ed-tabs") || {offsetTop: 0}).offsetTop - 80)}); }
-  else if (a==="edObjFrec") { const l = getP(S.ed.p, "interno.objeciones") || [], ya = l.map(x => x[0]); OBJ_FRECUENTES.filter(q => !ya.includes(q)).forEach(q => l.push([q, ""])); setP(S.ed.p, "interno.objeciones", l); S.ed.dirty = true; render(); toast("Sumadas. Completá la respuesta de cada una; las que queden sin respuesta no se muestran."); }
   else if (a==="edAdd") { const l = getP(S.ed.p, b.dataset.k) || []; l.push(v === "pairs" ? ["", ""] : ""); setP(S.ed.p, b.dataset.k, l); S.ed.dirty = true; render(); const ins = document.querySelectorAll(`[data-el="${b.dataset.k}"]`); const last = ins[v === "pairs" ? ins.length - 2 : ins.length - 1]; if (last) last.focus(); }
   else if (a==="edDel") { const l = getP(S.ed.p, b.dataset.k) || []; l.splice(+b.dataset.i, 1); S.ed.dirty = true; render(); }
   else if (a==="edMov") { const l = getP(S.ed.p, b.dataset.k) || [], i = +b.dataset.i, j = i + (+v); if (j >= 0 && j < l.length) { [l[i], l[j]] = [l[j], l[i]]; S.ed.dirty = true; render(); } }
