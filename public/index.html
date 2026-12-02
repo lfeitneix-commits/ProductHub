@@ -1096,7 +1096,7 @@ function vSoluciones(){
   const base = filtrar(true), nCount = n => base.filter(p=>p.match.objetivos.some(o=>n.objs.includes(o))).length;   // el número respeta la búsqueda y los otros filtros
   return `
   <div class="page-head"><div><div class="eyebrow">Hub de Productos</div><h1>Productos Neix</h1>
-   <p class="muted">${S.productos.length} productos de Banca Corporativa, Banca Privada, FAs y la Mesa, con la versión para el cliente, el playbook interno y cómo se opera.</p></div>
+   <p class="muted">${S.productos.length} productos de Banca Corporativa, Banca Privada, FAs y la Mesa, con la versión para el cliente y la del asesor.</p></div>
    </div>
   <div class="search">${ico("_search")}<input class="input" id="q" type="search" placeholder="Buscá productos, instructivos o simuladores" value="${esc(S.q)}" aria-label="Buscar productos, instructivos o simuladores" autocomplete="off"></div>
   ${otrosResultadosHTML()}
@@ -1130,14 +1130,15 @@ function card(p, conTipo){
 function vProducto(id){
   const p = S.byId[id]; if (!p) return stateMsg("No encontramos esa ficha", "Volvé a Productos.");
   const e = estadoDe(p), inProp = S.prop.items.some(i=>i.id===id);
-  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"],["opera","Cómo se opera"]];
+  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]];
+  if (S.view !== "interno") S.view = "cliente";
   return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
    <span class="kicker">${esc(p.categoria)}</span><h1>${esc(p.nombre)}</h1></div>
    <div style="min-width:0"><div class="units" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">${units(p)}</div><p class="lead">${esc(p.cliente.titular)}<span>${esc(p.cliente.bajada)}</span></p>
    <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button>${favBtn(p.id, true)}</div></div></div>
   <div class="p-bar"><div class="seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${t}</button>`).join("")}</div>
    <div class="btn-row">${p.sinOnePager && !p.onePager ? "" : `<button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Mail</button>`}${p.simulador?`<a class="btn" href="#simuladores" data-act="openSim" data-v="${p.simulador}">${ico("_calc")}Simular</a>`:""}</div></div>
-  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : S.view==="interno" ? playbook(p) : operativa(p), lado = aside(p, e, S.view==="cliente");
+  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : playbook(p), lado = aside(p, e, S.view==="cliente");
      return lado ? `<div class="p-grid"><div style="min-width:0">${cuerpo}</div>${lado}</div>` : `<div class="p-grid full"><div style="min-width:0">${cuerpo}</div></div>`; })()}`;
 }
 /* Columna lateral de la ficha. La nota para Marketing va en "Para el cliente"; en las otras pestañas, solo los pendientes del relevamiento (editores). */
@@ -1334,7 +1335,7 @@ const ED = {
   cab: [["nombre","Nombre","text"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
   cli: [["cliente.titular","Titular","text","qué le resuelve al cliente, en una frase"],["cliente.bajada","Bajada","area"],["cliente.queEs","De qué se trata","area"],["cliente.paraQuien","Para quién es","area"],["cliente.beneficios","Beneficios","pairs"],["cliente.comoFunciona","Cómo funciona","list","Paso"],["cliente.aTener","Lo que tenés que saber","list","Aclaración"],["cliente.enNeix","En Neix","area"]],
   dat: [["cliente.ficha.moneda","Moneda","text"],["cliente.ficha.plazo","Plazo","text"],["cliente.ficha.riesgo","Riesgo (texto)","text"],["riesgoNivel","Nivel de riesgo","riesgo"],["cliente.ficha.minimo","Monto mínimo","text"],["cliente.ficha.liquidez","Liquidez","text"],["cliente.ficha.mercado","Dónde opera","text"],["impuestos","Tratamiento impositivo","imp","instrumentos del cuadro impositivo que aplican a este producto"]],
-  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["interno.operativa","Paso a paso operativo","list","Paso"],["interno.video","Link a video o instructivo","text","https://…"],["observaciones","Pendientes internos","list","Pendiente"]],
+  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
 };
 function edEstado(id){
   if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
@@ -2961,7 +2962,7 @@ function gesFiltrar(){
   const bc = $('[data-act="gesClear"]'); if (bc) bc.hidden = !(F || q);
 }
 
-/* ── Instructivos generales (se cargan desde Gestión; se ven en "Cómo se opera" de todas las fichas) ── */
+/* ── Instructivos generales (se cargan desde Gestión; se ven en la pestaña Instructivos) ── */
 S.instructivos = [];
 const esArchivoHub = u => /^api\/archivo/.test(String(u || ""));
 const esVideo = u => /\.(mp4|webm|mov)(\?|#|$)/i.test(String(u || ""));
