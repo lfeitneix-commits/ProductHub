@@ -315,6 +315,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .cau-g{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:14px}.cau-t{width:100%;border-collapse:collapse;font-size:13px}.cau-t td,.cau-t th{padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}.cau-t td.r,.cau-t th.r{text-align:right}
 .cau-q{margin:6px 0 10px}.cau-r{max-height:420px;overflow:auto}
 @media (max-width:700px){.cau-g{grid-template-columns:1fr}}
+.opmini{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.opmini b{font-size:13px;font-weight:500;margin-right:2px}
 .ie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ie-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
 .ie-img{position:relative;aspect-ratio:16/9;background:var(--surface-2);display:flex;align-items:center;justify-content:center;overflow:hidden}.ie-img img{width:100%;height:100%;object-fit:cover}.ie-img .inst-ph .ico{width:28px;height:28px;color:var(--ink-3)}
@@ -1130,15 +1131,13 @@ function card(p, conTipo){
 function vProducto(id){
   const p = S.byId[id]; if (!p) return stateMsg("No encontramos esa ficha", "Volvé a Productos.");
   const e = estadoDe(p), inProp = S.prop.items.some(i=>i.id===id);
-  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]];
-  if (S.view !== "interno") S.view = "cliente";
   return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
    <span class="kicker">${esc(p.categoria)}</span><h1>${esc(p.nombre)}</h1></div>
    <div style="min-width:0"><div class="units" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">${units(p)}</div><p class="lead">${esc(p.cliente.titular)}<span>${esc(p.cliente.bajada)}</span></p>
    <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button>${favBtn(p.id, true)}</div></div></div>
-  <div class="p-bar"><div class="seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${t}</button>`).join("")}</div>
+  <div class="p-bar"><div>${opStrip(p)}</div>
    <div class="btn-row">${p.sinOnePager && !p.onePager ? "" : `<button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Mail</button>`}${p.simulador?`<a class="btn" href="#simuladores" data-act="openSim" data-v="${p.simulador}">${ico("_calc")}Simular</a>`:""}</div></div>
-  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : playbook(p), lado = aside(p, e, S.view==="cliente");
+  ${(() => { const cuerpo = playbook(p), lado = aside(p, e, true);
      return lado ? `<div class="p-grid"><div style="min-width:0">${cuerpo}</div>${lado}</div>` : `<div class="p-grid full"><div style="min-width:0">${cuerpo}</div></div>`; })()}`;
 }
 /* Columna lateral de la ficha. La nota para Marketing va en "Para el cliente"; en las otras pestañas, solo los pendientes del relevamiento (editores). */
@@ -1151,6 +1150,11 @@ function aside(p, e, conNota){
   return nota || obs ? `<aside class="aside">${nota}${obs}</aside>` : "";
 }
 function facts(f){ return `<dl class="facts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Riesgo",f.riesgo],["Monto",f.minimo],["Liquidez",f.liquidez],["Dónde opera",f.mercado]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`; }
+/* One pager para mandar al cliente: en la barra de la ficha (la versión para el cliente es el one pager). */
+function opStrip(p){
+  const o = p.onePager; if (!o && p.sinOnePager) return "";
+  return `<span class="opmini"><b>${o ? "One pager oficial" : "One pager"}</b><button class="btn ghost" data-act="opVer" data-id="${p.id}">Ver</button><button class="btn ghost" data-act="${o ? "dlPdf" : "dlOnePager"}" data-id="${p.id}">${ico("_dl")}PDF</button></span>`;
+}
 function clienteView(p){
   const o = p.onePager;
   if (!o && p.sinOnePager) return "";   // fichas sin one pager (por ejemplo, NEIX Connect)
@@ -1247,7 +1251,7 @@ function caucionCostosHTML(){
   return `<div class="panel cau"><h3>Costos y aforos</h3>
     <div class="cau-g"><div><div class="eyebrow" style="margin-bottom:8px">Costos de referencia</div>
       <table class="cau-t"><tbody>
-        <tr><td>Fee de Neix (referencia)</td><td class="r"><b>2,5% TNA</b></td></tr>
+        ${((S.byId.cauciones && S.byId.cauciones.interno.condiciones && S.byId.cauciones.interno.condiciones.length) ? S.byId.cauciones.interno.condiciones : COSTOS_NEIX_BASE.cauciones).map(([k, v]) => `<tr><td>${esc(k)} (Neix)</td><td class="r"><b>${esc(v)}</b></td></tr>`).join("")}
         <tr><td>Derecho de mercado BYMA</td><td class="r">0,045%</td></tr>
         <tr><td>Administración de garantías BYMA</td><td class="r">0,045%</td></tr></tbody></table>
       <p class="tiny muted" style="margin:8px 0 0">Derechos de BYMA: proporcionales al plazo de la operación hasta 90 días, sobre el mayor valor, más IVA (salvo con valores públicos y ON). Las cauciones colocadoras en dólares concertadas entre el 1/10/2026 y el 31/12/2026 tienen 50% de bonificación. <a href="${BYMA_DERECHOS}" target="_blank" rel="noopener">Ver derechos de BYMA</a></p></div>
@@ -1308,12 +1312,44 @@ function teoriaHTML(i){
       ${ej.nota ? `<p class="tiny muted" style="margin-top:6px">${esc(ej.nota)}</p>` : ""}</div>` : ""}
     ${te.length ? `<div class="teo-g">${te.map(t => `<div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join("")}</div>` : ""}</div>`;
 }
+/* Costos y comisiones (Para el asesor): lo de Neix se carga en Gestión (Comisiones y condiciones de Neix);
+   los derechos de mercado salen del cuadro de BYMA (Derechos de mercado sobre operaciones, septiembre 2026). */
+const BYMA_IVA = "más IVA";
+const COSTOS_MERCADO = {
+  "acciones-argentinas": [["Derecho de mercado BYMA (contado)", "0,05% " + BYMA_IVA, "Bonificación del 35% en day trading"]],
+  "cedears": [["Derecho de mercado BYMA (contado)", "0,05% " + BYMA_IVA, "Bonificación del 30% en day trading"]],
+  "bonos-soberanos": [["Derecho de mercado BYMA (títulos públicos y ON)", "0,01%"], ["Letras", "0,001%", "Se bonifica si la letra vence dentro de los 7 días"]],
+  "bonos-cer-dl": [["Derecho de mercado BYMA (títulos públicos)", "0,01%"], ["Letras", "0,001%"]],
+  "bonos-iliquidos": [["Derecho de mercado BYMA (títulos públicos y ON)", "0,01%"]],
+  "obligaciones-negociables": [["Derecho de mercado BYMA (ON)", "0,01%"]],
+  "licitaciones-primarias": [["BYMA Primarias", "1,25 pb (ARS/USD 125 por millón)", "A cargo del colocador o emisor"]],
+  "on-emision": [["BYMA Primarias", "1,25 pb (ARS/USD 125 por millón)", "Sobre el mayor entre el valor nominal a licitar y el colocado; a cargo del colocador o emisor"]],
+  "cheques": [["Derecho de mercado BYMA", "0,03% " + BYMA_IVA, "Prorrateado por 90 días"]],
+  "pagares": [["Derecho de mercado BYMA", "0,03% " + BYMA_IVA, "Prorrateado por 90 días"]],
+  "facturas-fce": [["Derecho de mercado BYMA", "0,03% " + BYMA_IVA, "Prorrateado por 90 días"]],
+  "opciones": [["Opción sobre prima (acciones / CEDEAR)", "0,20% " + BYMA_IVA], ["Opción sobre prima (títulos públicos)", "0,06%"], ["Ejercicio (acciones / CEDEAR)", "0,05% " + BYMA_IVA], ["Ejercicio (títulos públicos)", "0,01%"]],
+  "futuros-dolar": [["Derecho de negociación", "USD 0,09 por contrato " + BYMA_IVA], ["Derecho de liquidación", "USD 0,05 por contrato " + BYMA_IVA, "50% de bonificación en operaciones intradiarias"]],
+  "sinteticos": [["Futuros de dólar", "USD 0,09 + USD 0,05 por contrato " + BYMA_IVA], ["Opción sobre prima (acciones / títulos públicos)", "0,20% / 0,06%"]],
+  "operaciones-bloque": [["Contado block: acciones / CEDEAR", "0,05% " + BYMA_IVA], ["Contado block: títulos públicos / letras", "0,01% / 0,001%"], ["Mínimos para operar en block", "CEDEARs ARS 300 M; acciones ARS 500 M"]],
+  "swaps": [["Derecho de mercado BYMA (contado)", "Acciones y CEDEARs 0,05% " + BYMA_IVA + "; títulos públicos y ON 0,01%"]],
+};
+const COSTOS_NEIX_BASE = {cauciones: [["Comisión de referencia", "2,5% TNA"]]};
+function costosHTML(p){
+  const neix = (p.interno.condiciones && p.interno.condiciones.length ? p.interno.condiciones : COSTOS_NEIX_BASE[p.id] || []).filter(x => x[0] || x[1]);
+  const merc = COSTOS_MERCADO[p.id] || [], cobro = p.interno.ingreso;
+  if (!neix.length && !merc.length && !cobro && !puedeGestionar()) return "";
+  const fila = ([k, v, n]) => `<tr><td>${esc(k)}${n ? `<div class="tiny muted">${esc(n)}</div>` : ""}</td><td class="r"><b>${esc(v || "")}</b></td></tr>`;
+  return `<div class="panel cos"><h3>Costos y comisiones</h3><div class="cau-g">
+    <div><div class="eyebrow" style="margin-bottom:8px">Neix</div>${neix.length ? `<table class="cau-t"><tbody>${neix.map(fila).join("")}</tbody></table>` : `<p class="small muted" style="margin:0">${puedeGestionar() ? `Sin cargar. Completalo en <a href="#editar-${p.id}">Gestión</a> (Para el asesor › Comisiones y condiciones de Neix).` : "Consultá las condiciones con la Mesa."}</p>`}
+      ${cobro ? `<p class="small" style="margin:10px 0 0"><span class="eyebrow">Cómo cobramos</span><br>${esc(cobro)}</p>` : ""}</div>
+    <div><div class="eyebrow" style="margin-bottom:8px">Mercado</div>${merc.length ? `<table class="cau-t"><tbody>${merc.map(fila).join("")}</tbody></table><p class="tiny muted" style="margin:8px 0 0">Derechos de mercado de BYMA, septiembre 2026. <a href="${BYMA_DERECHOS}" target="_blank" rel="noopener">Ver cuadro de BYMA</a></p>` : `<p class="small muted" style="margin:0">No aplica o no figura en el cuadro de BYMA.</p>`}</div></div></div>`;
+}
 function playbook(p){
   const i = p.interno, f = p.cliente.ficha, li = a => a && a.length ? `<ul class="clean small">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small muted">Sin cargar.</p>`;
   return `<div class="pb">
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1]?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
     <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)} ${esc(RISK_TXT[p.riesgoNivel])}</span></div></div>
-   ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
+   ${p.id === "cauciones" ? "" : costosHTML(p)}
    ${teoriaHTML(i)}${p.id === "fci" ? fondosHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
    <div><div class="panel"><h3>Encaje</h3><dl class="kv"><dt>Clientes</dt><dd>${p.match.tipos.map(t=>TIPO[t]).join(", ")}</dd><dt>Objetivos</dt><dd>${p.match.objetivos.map(o=>OBJ[o]).join(", ")}</dd><dt>Mínimo</dt><dd>${p.match.minimoUSD?usd(p.match.minimoUSD):"Sin mínimo relevante"}</dd></dl></div></div>
@@ -1335,10 +1371,10 @@ const ED = {
   cab: [["nombre","Nombre","text"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
   cli: [["cliente.titular","Titular","text","qué le resuelve al cliente, en una frase"],["cliente.bajada","Bajada","area"],["cliente.queEs","De qué se trata","area"],["cliente.paraQuien","Para quién es","area"],["cliente.beneficios","Beneficios","pairs"],["cliente.comoFunciona","Cómo funciona","list","Paso"],["cliente.aTener","Lo que tenés que saber","list","Aclaración"],["cliente.enNeix","En Neix","area"]],
   dat: [["cliente.ficha.moneda","Moneda","text"],["cliente.ficha.plazo","Plazo","text"],["cliente.ficha.riesgo","Riesgo (texto)","text"],["riesgoNivel","Nivel de riesgo","riesgo"],["cliente.ficha.minimo","Monto mínimo","text"],["cliente.ficha.liquidez","Liquidez","text"],["cliente.ficha.mercado","Dónde opera","text"],["impuestos","Tratamiento impositivo","imp","instrumentos del cuadro impositivo que aplican a este producto"]],
-  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
+  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.condiciones","Comisiones y condiciones de Neix","pairs","concepto y valor de referencia, por ejemplo: Comisión de referencia · 2,5% TNA"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
 };
 function edEstado(id){
-  if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
+  if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.condiciones","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
   return S.ed;
 }
 function edCampo([k, l, t, ayuda]){
@@ -1397,7 +1433,7 @@ async function save(id){
   p.nombre = String(p.nombre || "").trim(); if (!p.nombre) { toast("La ficha necesita un nombre"); S.ed.sec = "cab"; render(); return; }
   if (!(p.unidades || []).length) { toast("Elegí al menos un área"); S.ed.sec = "cab"; render(); return; }
   ["cliente.comoFunciona","cliente.aTener","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => String(x || "").trim()).filter(Boolean)));
-  ["cliente.beneficios","interno.ventajas"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => [String(x[0] || "").trim(), String(x[1] || "").trim()]).filter(x => x[0] || x[1])));
+  ["cliente.beneficios","interno.ventajas","interno.condiciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => [String(x[0] || "").trim(), String(x[1] || "").trim()]).filter(x => x[0] || x[1])));
   if (!await confirmarCambios(fichaCambios(base, p), "de " + p.nombre)) return;
   p.ultimaRevision = todayISO(); p.editadoEl = new Date().toISOString();
   const b = document.querySelector('.ed-bar [data-act="save"]'); if (b) { b.disabled = true; b.textContent = "Guardando"; }
