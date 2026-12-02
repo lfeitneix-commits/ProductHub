@@ -1,5 +1,6 @@
 // Función de Vercel: POST /api/analisis
-// También atiende a NEIA en el Hub: POST { accion: "neia", messages } (ver neiaChat más abajo).
+// También: POST { accion: "ficha", pdf (base64), nombre, impuestos: [[id, nombre]] }  lee un one pager oficial y propone
+// los campos de la ficha (Gestión > editor > One pager > "Completar la ficha con el one pager").
 // Recibe los datos del cliente que arma el Hub (datosIA en public/index.html) y devuelve el análisis
 // con la misma forma que la simulación: { resumen, metricas, asignacion, diagnostico, rotaciones, estrategia, proximo_paso }.
 //
@@ -49,11 +50,65 @@ Entregá:
 
 Español rioplatense, directo, con números. No inventes rendimientos ni precios que no estén en los datos. Es material interno para el asesor, no una recomendación al cliente.`;
 
+/* ── Completar una ficha a partir del one pager oficial ── */
+const FICHA_MODELO = "claude-sonnet-5-5";
+const par = obj({ titulo: str, texto: str });
+const lista = { type: "array", items: str };
+const fichaSchema = (imps) => obj({
+  titular: { type: "string", description: "qué le resuelve al cliente, en una frase" }, bajada: { type: "string", description: "una o dos oraciones que lo explican" },
+  queEs: str, paraQuien: str, enNeix: { type: "string", description: "qué hace Neix en este producto" },
+  beneficios: { type: "array", items: par }, comoFunciona: lista, aTener: { type: "array", items: str, description: "lo que el cliente tiene que saber: riesgos, costos, condiciones" },
+  ficha: obj({ moneda: str, plazo: str, riesgo: str, minimo: str, liquidez: str, mercado: { type: "string", description: "dónde opera" } }),
+  riesgoNivel: { type: "integer", description: "1 muy bajo, 2 bajo, 3 medio, 4 medio alto, 5 alto; 0 si no se puede saber o es un servicio" },
+  unidades: { type: "array", items: { type: "string", enum: ["Banca Corporativa", "Banca Privada", "Financial Advisors", "Mercado de Capitales"] } },
+  ventajas: { type: "array", items: par, description: "por qué ofrecerlo, para el asesor" },
+  perfiles: lista, senales: { type: "array", items: str, description: "situaciones del cliente en las que aparece la oportunidad" },
+  preguntas: { type: "array", items: str, description: "qué preguntarle al cliente para ver si le sirve" }, operativa: { type: "array", items: str, description: "paso a paso operativo, solo si el PDF lo dice" },
+  impuestos: { type: "array", items: imps.length ? { type: "string", enum: imps } : str, description: "instrumentos del cuadro impositivo que aplican al producto" },
+});
+const FICHA_SYSTEM = `Leés el one pager oficial de un producto de Neix S.A. (ALyC argentina) y completás su ficha para el Hub de Productos.
+- Para el cliente (titular, bajada, queEs, paraQuien, enNeix, beneficios, comoFunciona, aTener, ficha): solo lo que dice el PDF, con sus palabras cuando se pueda. Si un dato no está, dejalo vacío ("" o lista vacía). No inventes tasas, montos, plazos ni condiciones.
+- Para el asesor (ventajas, perfiles, senales, preguntas): podés inferirlas del contenido del PDF, cortas y concretas. Operativa: solo si el PDF la describe.
+- unidades: las áreas de Neix a las que apunta el producto (Banca Corporativa para empresas, Banca Privada para individuos, Financial Advisors, Mercado de Capitales para la Mesa), según lo que diga el PDF.
+- impuestos: los instrumentos del cuadro impositivo que corresponden al producto; si no corresponde ninguno, lista vacía.
+- Español rioplatense, en segunda persona (vos) para lo del cliente. Frases breves.`;
+async function completarFicha(datos, res) {
+  const pdf = String(datos.pdf || "");
+  if (!/^[A-Za-z0-9+/=]{1000,}$/.test(pdf)) return res.status(400).json({ error: "Falta el PDF del one pager" });
+  if (pdf.length > 4200000) return res.status(413).json({ error: "El PDF es muy pesado para leerlo (más de 3 MB)" });
+  const imps = (Array.isArray(datos.impuestos) ? datos.impuestos : []).filter((x) => Array.isArray(x) && x[0]).slice(0, 60);
+  try {
+    const r = await client.beta.messages.create({
+      model: FICHA_MODELO, max_tokens: 8000,
+      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "medium", format: { type: "json_schema", schema: fichaSchema(imps.map((x) => String(x[0]))) } },
+      system: FICHA_SYSTEM,
+      messages: [{ role: "user", content: [
+        { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } },
+        { type: "text", text: `Producto: ${String(datos.nombre || "").slice(0, 120)}\nInstrumentos del cuadro impositivo (id: nombre):\n${imps.map((x) => `${x[0]}: ${String(x[1] || "").slice(0, 120)}`).join("\n")}\n\nCompletá la ficha con lo que dice este one pager.` },
+      ] }],
+    });
+    if (r.stop_reason === "refusal") return res.status(422).json({ error: "No pudimos leer este PDF" });
+    const t = (r.content.find((b) => b.type === "text") || {}).text || "";
+    return res.status(200).json({ ficha: JSON.parse(t) });
+  } catch (error) {
+    if (error instanceof Anthropic.RateLimitError) return res.status(429).json({ error: "Muchas consultas juntas. Probá en un minuto." });
+    if (error instanceof Anthropic.AuthenticationError) return res.status(500).json({ error: "La clave de Anthropic no es válida" });
+    if (error instanceof Anthropic.APIError) return res.status(502).json({ error: `No pudimos leer el PDF (error ${error.status} de la API)` });
+    console.error(error);
+    return res.status(500).json({ error: "No pudimos leer el PDF" });
+  }
+}
+
 export const config = { maxDuration: 60 };
 
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Usá POST" }); }
   const datos = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  if (datos.accion === "ficha") {
+    if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "Falta la clave de Anthropic en Vercel (ANTHROPIC_API_KEY)" });
+    return completarFicha(datos, res);
+  }
   if (!datos.cliente || !Array.isArray(datos.catalogo)) return res.status(400).json({ error: "Faltan datos del cliente o el catálogo" });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: "Falta ANTHROPIC_API_KEY en Vercel" });
 

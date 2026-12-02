@@ -311,6 +311,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .needs.inst-tabs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}.inst-sec-d{margin:0 0 14px;max-width:72ch}.inst-sub+.inst-sub{margin-top:28px}.inst-sub h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
 .inst-sec+.inst-sec{margin-top:36px}.inst-sec-h{margin-bottom:14px}.inst-sec-h h2{margin:0;font-size:22px;font-weight:400}.inst-sec-h p{margin:4px 0 0;max-width:70ch}
 .ie-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.ie-in .ie-sec{min-height:30px;padding:3px 8px;font-size:12px;width:auto}
+.op-ia{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2)}.op-ia>div{display:grid;gap:3px;flex:1;min-width:220px}.op-ia b{font-size:14px}
 .ie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ie-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
 .ie-img{position:relative;aspect-ratio:16/9;background:var(--surface-2);display:flex;align-items:center;justify-content:center;overflow:hidden}.ie-img img{width:100%;height:100%;object-fit:cover}.ie-img .inst-ph .ico{width:28px;height:28px;color:var(--ink-3)}
@@ -1324,7 +1325,8 @@ function edCampo([k, l, t, ayuda]){
 function edOnePager(p, id){
   return `<div class="panel"><h3>One pager oficial</h3>${p.onePager
      ? `<div class="op-file"><button type="button" class="op-file-n" data-act="opVer" data-id="${id}"><span class="op-ic">PDF</span><span><b>${esc(p.onePager.archivo||"One pager.pdf")}</b><small>Cargado el ${fdate(p.onePager.fecha)} · tocá para verlo</small></span></button>
-        <span class="btn-row"><button type="button" class="btn" data-act="opVer" data-id="${id}">Ver</button>${S.assets?`<button type="button" class="btn ghost" data-act="opQuitar" data-id="${id}">Eliminar</button>`:""}</span></div>`
+        <span class="btn-row"><button type="button" class="btn" data-act="opVer" data-id="${id}">Ver</button>${S.assets?`<button type="button" class="btn ghost" data-act="opQuitar" data-id="${id}">Eliminar</button>`:""}</span></div>
+        <div class="op-ia"><div><b>Completar la ficha con el one pager</b><span class="small muted">Lee el PDF y propone los campos de la ficha. Antes de aplicar ves todos los cambios, y después los revisás y guardás.</span></div><button type="button" class="btn primary" data-act="opCompletar" data-id="${id}">${ico("_doc")}Completar la ficha</button></div>`
      : (S.assets ? `<p class="small muted" style="margin-bottom:10px">Todavía no tiene el PDF oficial. Mientras tanto, el Hub arma uno con el contenido de la ficha.</p><div class="upl" style="border:0;padding:0"><label class="drop" for="up_pdf" id="dropPdf"><input id="up_pdf" type="file" accept="application/pdf"><span class="op-ic">PDF</span><span class="drop-t"><b id="dropNom">Elegí el PDF del one pager</b><small id="dropSub">o arrastralo acá</small></span><span class="btn drop-b">Buscar archivo</span></label><button class="btn primary" type="button" data-act="upOP" data-id="${id}" id="upBtn" disabled>Subir one pager</button></div>` : `<p class="small muted">Todavía no tiene el PDF oficial.</p>`)}
     <p class="tiny muted" style="margin:12px 0 0">Los cambios del one pager se guardan solos: cuando subís un PDF nuevo o eliminás el actual, no hace falta tocar "Guardar cambios".</p></div>`;
 }
@@ -1468,6 +1470,37 @@ async function enlazarPDF(file){
     if (!n) return file;
     return new File([await doc.save()], file.name, {type: "application/pdf"});
   } catch (e) { console.warn("No se pudieron agregar los links al PDF", e); return file; }
+}
+/* Completar la ficha leyendo el one pager oficial (api/analisis, accion "ficha"). Muestra los cambios propuestos y,
+   si se aceptan, los pasa a la ficha en edición (después se revisa y se toca Guardar cambios). */
+async function opCompletar(id, b){
+  const p = S.byId[id]; if (!p || !p.onePager || !S.ed || S.ed.id !== id) return;
+  const txt = b.innerHTML; b.disabled = true; b.textContent = "Leyendo el one pager…";
+  try {
+    const r = await fetch(blobUrl(p.onePager.pdf), {credentials: "same-origin", cache: "no-store"}); if (!r.ok) throw new Error("No pudimos abrir el PDF del one pager");
+    const pdf = await aBase64(await r.blob());
+    const T = (S.imp && S.imp.tablas) || {}, impuestos = Object.keys(T).map(k => [k, T[k].nombre]);
+    const q = await fetch("api/analisis", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({accion: "ficha", pdf, nombre: S.ed.p.nombre || p.nombre, impuestos})});
+    const j = await q.json().catch(() => ({}));
+    if (!q.ok || !j.ficha) throw new Error(j.error || (q.status === 404 ? "Esto funciona en el Hub publicado" : "No pudimos leer el PDF"));
+    const F = j.ficha, nuevo = JSON.parse(JSON.stringify(S.ed.p));
+    const poner = (k, v) => { if (Array.isArray(v) ? v.length : v !== undefined && v !== null && String(v).trim() !== "") setP(nuevo, k, v); };
+    ["titular", "bajada", "queEs", "paraQuien", "enNeix"].forEach(k => poner("cliente." + k, String(F[k] || "").trim()));
+    poner("cliente.beneficios", (F.beneficios || []).map(x => [x.titulo, x.texto]).filter(x => x[0] || x[1]));
+    poner("cliente.comoFunciona", (F.comoFunciona || []).filter(Boolean)); poner("cliente.aTener", (F.aTener || []).filter(Boolean));
+    Object.entries(F.ficha || {}).forEach(([k, v]) => poner("cliente.ficha." + k, String(v || "").trim()));
+    if (F.riesgoNivel >= 1 && F.riesgoNivel <= 5) poner("riesgoNivel", F.riesgoNivel);
+    poner("unidades", Object.keys(UNI).filter(u => (F.unidades || []).includes(u)));
+    poner("interno.ventajas", (F.ventajas || []).map(x => [x.titulo, x.texto]).filter(x => x[0] || x[1]));
+    ["perfiles", "senales", "preguntas", "operativa"].forEach(k => poner("interno." + k, (F[k] || []).filter(Boolean)));
+    poner("impuestos", (F.impuestos || []).filter(k => T[k]));
+    const cambios = fichaCambios(S.ed.p, nuevo);
+    if (!cambios.length) { toast("El one pager no trae nada distinto de lo que ya tiene la ficha"); return; }
+    const ok = await confirmar({titulo: "¿Completar la ficha con el one pager?", texto: `Estos son los ${cambios.length} cambios que propone a partir del PDF. Lo de "Para el asesor" es un borrador: revisalo. Se aplica a la ficha en edición; se guarda cuando toques Guardar cambios.`, html: cambiosHTML(cambios), si: "Aplicar a la ficha", no: "Cancelar"});
+    if (!ok) return;
+    S.ed.p = nuevo; S.ed.dirty = true; S.ed.sec = "cli"; render(); toast("Listo: revisá los campos y tocá Guardar cambios");
+  } catch(e) { toast(e && e.message ? e.message : "No pudimos leer el PDF"); }
+  finally { if (b.isConnected) { b.disabled = false; b.innerHTML = txt; } }
 }
 async function upOPArchivo(id, pdf){   // subir el one pager desde Para hacer o la tabla de Fichas
   if (!pdf || !S.assets || !S.db) return;
@@ -3163,6 +3196,7 @@ document.addEventListener("click", e => {
   else if (a==="impDl") dlImpPDF(b);
   else if (a==="gesTab") { S.gesTab = v; render(); }
   else if (a==="gesSub") { S.gesSub = v; render(); }
+  else if (a==="opCompletar") opCompletar(b.dataset.id, b);
   else if (a==="instSec") { S.instSec = v; render(); }
   else if (a==="asAdd") { (S.asesEd = S.asesEd || []).push({nombre:"", area:"", mail:"", tel:""}); render(); setTimeout(() => { const l = document.querySelectorAll('[data-as][data-f="nombre"]'); if (l.length) l[l.length - 1].focus(); }, 30); }
   else if (a==="asDel") { S.asesEd.splice(+v, 1); render(); }
