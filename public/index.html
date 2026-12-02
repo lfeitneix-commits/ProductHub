@@ -312,6 +312,9 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .inst-sec+.inst-sec{margin-top:36px}.inst-sec-h{margin-bottom:14px}.inst-sec-h h2{margin:0;font-size:22px;font-weight:400}.inst-sec-h p{margin:4px 0 0;max-width:70ch}
 .ie-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.ie-in .ie-sec{min-height:30px;padding:3px 8px;font-size:12px;width:auto}
 .op-ia{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2)}.op-ia>div{display:grid;gap:3px;flex:1;min-width:220px}.op-ia b{font-size:14px}
+.cau-g{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:14px}.cau-t{width:100%;border-collapse:collapse;font-size:13px}.cau-t td,.cau-t th{padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}.cau-t td.r,.cau-t th.r{text-align:right}
+.cau-q{margin:6px 0 10px}.cau-r{max-height:420px;overflow:auto}
+@media (max-width:700px){.cau-g{grid-template-columns:1fr}}
 .ie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ie-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
 .ie-img{position:relative;aspect-ratio:16/9;background:var(--surface-2);display:flex;align-items:center;justify-content:center;overflow:hidden}.ie-img img{width:100%;height:100%;object-fit:cover}.ie-img .inst-ph .ico{width:28px;height:28px;color:var(--ink-3)}
@@ -848,7 +851,7 @@ const S = {
   prop: {cliente:"", asesor:"", mail:"", tel:"", mensaje:"", items:[]},
   sim: "caucion",
   simv: {
-    caucion:{mon:"ARS", modo:"colocar", monto:50000000, tna:32, dias:7, arancel:0.5, garantia:100000000, aforo:85},
+    caucion:{mon:"ARS", modo:"colocar", monto:50000000, tna:32, dias:7, arancel:2.5, garantia:100000000, aforo:85},
     descuento:{mon:"ARS", vn:20000000, dias:90, tna:38, comision:0.6, aval:false, sgr:4},
     fal:{emp:120, sal:1800000, tipo:"pyme", fondo:"I", aj:25, rot:8, ant:5, meses:36},
     cpd:{precio:80000000, tasaNeix:28, tasaBanco:28, fNeg:"", fVto:"", cobro:"T0", comTipo:"tna", comNeg:3, comDir:1, comMer:0.0315, cliente:"", asesor:"", tel:"", mail:""}
@@ -1233,6 +1236,34 @@ async function rdCargar(nombres, anteriores = {}){   // anteriores: nombre actua
   return out;
 }
 const pctFd = v => v === undefined ? `<span class="muted">—</span>` : `<span class="${v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v, 2)}%</span>`;
+/* Caución (Para el asesor): costos de referencia y aforos de BYMA (data/config/aforos.json, de la lista de especies aceptadas como garantía). */
+const BYMA_DERECHOS = "https://cdn.prod.website-files.com/6697a441a50c6b926e1972e0/6b0f323b1bdd72ff36cc5e6e_BYMA-Derechos-Mercado-sobre-Operaciones-upload-2026-12-01.pdf";
+const BYMA_AFOROS = "https://cdn.prod.website-files.com/6697a441a50c6b926e1972e0/6b0ee9e84f61d29f39dbc7ef_2026-12-01_Lista_de_especies_aceptadas_como_garantias.pdf";
+function caucionCostosHTML(){
+  if (S.aforos === undefined) { S.aforos = null; fetch("data/config/aforos.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.aforos = j || {lista: []}; if (route() === "p-cauciones") softRender(); }); }
+  const A = S.aforos, cats = A ? [...new Set(A.lista.map(x => x.s))] : [];
+  const rango = c => { const v = A.lista.filter(x => x.s === c).map(x => x.a); return {n: v.length, min: Math.min(...v), max: Math.max(...v)}; };
+  return `<div class="panel cau"><h3>Costos y aforos</h3>
+    <div class="cau-g"><div><div class="eyebrow" style="margin-bottom:8px">Costos de referencia</div>
+      <table class="cau-t"><tbody>
+        <tr><td>Fee de Neix (referencia)</td><td class="r"><b>2,5% TNA</b></td></tr>
+        <tr><td>Derecho de mercado BYMA</td><td class="r">0,045%</td></tr>
+        <tr><td>Administración de garantías BYMA</td><td class="r">0,045%</td></tr></tbody></table>
+      <p class="tiny muted" style="margin:8px 0 0">Derechos de BYMA: proporcionales al plazo de la operación hasta 90 días, sobre el mayor valor, más IVA (salvo con valores públicos y ON). Las cauciones colocadoras en dólares concertadas entre el 1/10/2026 y el 31/12/2026 tienen 50% de bonificación. <a href="${BYMA_DERECHOS}" target="_blank" rel="noopener">Ver derechos de BYMA</a></p></div>
+    <div><div class="eyebrow" style="margin-bottom:8px">Aforos por tipo de garantía</div>
+      ${!A ? `<p class="small muted">Cargando…</p>` : `<table class="cau-t"><tbody>${cats.map(c => { const r = rango(c); return `<tr><td>${esc(c)} <span class="tiny muted">· ${r.n}</span></td><td class="r">${r.min === r.max ? r.min + "%" : r.min + "% a " + r.max + "%"}</td></tr>`; }).join("")}</tbody></table>`}
+      <p class="tiny muted" style="margin:8px 0 0">El aforo es el porcentaje del valor de la garantía que se puede tomar. <a href="${BYMA_AFOROS}" target="_blank" rel="noopener">Lista completa de BYMA</a></p></div></div>
+    ${A ? `<div class="search cau-q">${ico("_search")}<input class="input" id="cauQ" type="search" placeholder="Buscá una especie: AL30, GGAL, AAPL, un FCI…" value="${esc(S.cauQ || "")}" aria-label="Buscar aforo de una especie" autocomplete="off"></div><div class="cau-r" id="cauR">${aforosBuscar()}</div>
+      <p class="tiny muted" style="margin:8px 0 0">Fuente: ${esc(A.fuente || "BYMA")}, al ${fdate(A.fecha)}.</p>` : ""}</div>`;
+}
+function aforosBuscar(){
+  const A = S.aforos; if (!A) return "";
+  const q = sinAcento(S.cauQ || "").trim(); if (q.length < 2) return `<p class="small muted" style="margin:0">Escribí al menos dos letras para ver el aforo de una especie.</p>`;
+  const pal = q.split(/\s+/), l = A.lista.filter(x => pal.every(w => sinAcento(x.e + " " + x.s).includes(w)));
+  const ex = l.filter(x => sinAcento(x.e) === q), orden = ex.concat(l.filter(x => !ex.includes(x))).slice(0, 25);
+  return orden.length ? `<table class="cau-t"><thead><tr><th>Especie</th><th>Tipo</th><th class="r">Aforo</th></tr></thead><tbody>${orden.map(x => `<tr><td><b>${esc(x.e)}</b></td><td class="small muted">${esc(x.s)}</td><td class="r"><b>${x.a}%</b></td></tr>`).join("")}</tbody></table>${l.length > 25 ? `<p class="tiny muted" style="margin:6px 0 0">Se muestran 25 de ${l.length}. Afiná la búsqueda.</p>` : ""}`
+    : `<p class="small muted" style="margin:0">No figura en la lista de BYMA: no se acepta como garantía.</p>`;
+}
 /* Familia (sociedad gerente o marca) de cada fondo, a partir del nombre. */
 const FAM_FD = {COMPASS: "Vinci Compass", VINCI: "Vinci Compass", MEGAQM: "MegaQM", MEGAINVER: "Megainver", "CHAMPAQUÍ": "Champaquí", GAINVEST: "Gainvest", TORONTO: "Toronto Trust", IAM: "IAM", BAVSA: "BAVSA", CONOSUR: "ConoSur", SF: "SF"};
 const familiaFd = f => { const w = String(f.n || "").split(/\s+/)[0], k = w.toUpperCase(); return FAM_FD[k] || (w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()); };
@@ -1282,7 +1313,7 @@ function playbook(p){
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1]?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
     <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)} ${esc(RISK_TXT[p.riesgoNivel])}</span></div></div>
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
-   ${teoriaHTML(i)}${p.id === "fci" ? fondosHTML() : ""}${impProductoHTML(p)}
+   ${teoriaHTML(i)}${p.id === "fci" ? fondosHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
    <div><div class="panel"><h3>Encaje</h3><dl class="kv"><dt>Clientes</dt><dd>${p.match.tipos.map(t=>TIPO[t]).join(", ")}</dd><dt>Objetivos</dt><dd>${p.match.objetivos.map(o=>OBJ[o]).join(", ")}</dd><dt>Mínimo</dt><dd>${p.match.minimoUSD?usd(p.match.minimoUSD):"Sin mínimo relevante"}</dd></dl></div></div>
 
@@ -1851,7 +1882,7 @@ function simForm(){
   if (S.sim === "cpd") { if (!v.fNeg) { v.fNeg = isoHoy(); v.fVto = isoMas(v.fNeg, 30); } return cpdForm(v); }
   if (S.sim === "caucion") return `${segMon(v)}<div class="seg">${[["colocar","Colocar fondos"],["tomar","Tomar fondos"]].map(([k,t])=>`<button data-act="simset" data-k="modo" data-v="${k}" aria-pressed="${v.modo===k}">${t}</button>`).join("")}</div>
    ${v.modo==="colocar" ? moneyF("monto",`Monto a colocar (${sMon(v)})`,v.monto) : moneyF("garantia",`Cartera en garantía (${sMon(v)})`,v.garantia) + `<label class="f" for="s_aforo">Aforo del título<select class="input" id="s_aforo" data-s="aforo">${[[85,"AL30 · 85%"],[80,"Acciones Galicia · 80%"],[93,"T-Bills · 93%"],[70,"Otro · 70%"]].map(([a,t])=>`<option value="${a}" ${Number(v.aforo)===a?"selected":""}>${t}</option>`).join("")}</select><span class="hint">Aforos de ejemplo. Los fija el mercado.</span></label>`}
-   ${numF("tna","TNA (%)",v.tna,"Valor de ejemplo")}${numF("dias","Plazo (días)",v.dias,"De 1 a 30 días",1)}${numF("arancel","Aranceles y derechos (% anual)",v.arancel,"Valor de ejemplo")}`;
+   ${numF("tna","TNA (%)",v.tna,"Valor de ejemplo")}${numF("dias","Plazo (días)",v.dias,"De 1 a 30 días",1)}${numF("arancel","Aranceles y derechos (% anual)",v.arancel,"Fee de referencia de Neix: 2,5% TNA, más derechos de BYMA")}`;
   if (S.sim === "descuento") return `${segMon(v)}<p class="small muted">${v.mon==="USD"?"Cheques y pagarés en dólares.":"Cheques de pago diferido, pagarés y facturas de crédito electrónicas."}</p>${moneyF("vn",`Valor del documento (${sMon(v)})`,v.vn)}${numF("dias","Días al vencimiento",v.dias,"",1)}${numF("tna","Tasa de descuento (TNA %)",v.tna,"Valor de ejemplo")}${numF("comision","Comisiones y aranceles (% del nominal)",v.comision,"Valor de ejemplo")}
    <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="s_aval" data-s="aval" ${v.aval?"checked":""}> Con aval de SGR</label>${v.aval?numF("sgr","Costo del aval (TNA %)",v.sgr,"Aprox. 4% según one pager"):""}`;
   return `${numF("emp","Empleados con más de 12 meses",v.emp,"",1)}${moneyF("sal","Salario bruto promedio ($)",v.sal)}
@@ -3279,6 +3310,7 @@ document.addEventListener("input", e => {
     persist(); refreshPreview(); }
   else if (t.dataset.pi) { S.prop.items[+t.dataset.pi].nota = t.value; persist(); refreshPreview(); }
   else if (t.id === "fd_q") { S.fdQ = t.value; fondosFiltrar(); }
+  else if (t.id === "cauQ") { S.cauQ = t.value; const r = $("#cauR"); if (r) r.innerHTML = aforosBuscar(); }
   else if (t.dataset.cv !== undefined && S.prop.conversamos) { S.prop.conversamos[+t.dataset.cv][t.dataset.f] = t.value; persist(); clearTimeout(S._cvT); S._cvT = setTimeout(refreshPreview, 250); }
 });
 /* Selector de PDF de Gestión: muestra el archivo elegido y acepta arrastrar y soltar. */
