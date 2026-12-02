@@ -308,7 +308,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .impchk input:checked+span{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}.impchk input:focus-visible+span{outline:2px solid var(--sel);outline-offset:2px}
 @media (max-width:700px){.hc-it{flex-direction:column;align-items:stretch}.hc-it .btn-row{justify-content:flex-end}
   .eq-t thead{display:none}.eq-t,.eq-t tbody{display:block}.eq-t tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:1px solid var(--line)}.eq-t tr[hidden]{display:none}.eq-t td{display:block;padding:0!important}.eq-t td:last-child{grid-column:1/-1;text-align:right}.eq-t td:first-child{grid-column:1/-1}}
-.needs.inst-tabs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}.inst-sec-d{margin:0 0 14px;max-width:72ch}.inst-sub+.inst-sub{margin-top:28px}.inst-sub h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.needs.inst-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}.inst-sec-d{margin:0 0 14px;max-width:72ch}.inst-sub+.inst-sub{margin-top:28px}.inst-sub h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
 .inst-sec+.inst-sec{margin-top:36px}.inst-sec-h{margin-bottom:14px}.inst-sec-h h2{margin:0;font-size:22px;font-weight:400}.inst-sec-h p{margin:4px 0 0;max-width:70ch}
 .ie-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.ie-in .ie-sec{min-height:30px;padding:3px 8px;font-size:12px;width:auto}
 .op-ia{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2)}.op-ia>div{display:grid;gap:3px;flex:1;min-width:220px}.op-ia b{font-size:14px}
@@ -2976,6 +2976,8 @@ const INST_BASE = [
   {titulo:"Resumen de cuenta", url:"instructivos/resumen-de-cuenta.mp4", dur:"0:30"},
   {titulo:"Detalle de movimientos", url:"instructivos/detalle-de-movimientos.mp4", dur:"0:40"},
   {titulo:"Recuperar contraseña", url:"instructivos/recuperar-contrasena.mp4", dur:"0:36"},
+  // Onboarding (apertura de cuenta en la plataforma de onboarding)
+  {titulo:"Apertura de cuenta para empresas · Banca Corporativa", url:"instructivos/apertura-neix-empresas.mp4", dur:"1:53", seccion:"onboarding"},
   // Instructivos bancarios (transferencias a la cuenta comitente en Neix)
   {titulo:"Banco Galicia · pesos y dólares", url:"instructivos/bancos/banco-galicia.pdf", seccion:"bancos", sub:"corpo"},
   {titulo:"Banco de Valores · pesos y dólares", url:"instructivos/bancos/banco-de-valores.pdf", seccion:"bancos", sub:"corpo"},
@@ -2989,9 +2991,10 @@ const INST_BASE = [
   {titulo:"Banco de la Nación Argentina · desde el exterior · Middle Office", url:"instructivos/bancos/mo-banco-nacion-exterior.pdf", seccion:"bancos", sub:"middle"},
   {titulo:"Ocean Bank · desde el exterior · Middle Office", url:"instructivos/bancos/mo-ocean-bank.pdf", seccion:"bancos", sub:"middle"},
 ];
-const INST_SECCIONES = [["plataformas", "Instructivos para operar", "Videos y guías para acompañar al cliente: abrir la cuenta, operar, ver su resumen y sus movimientos, recuperar la contraseña y dar de alta su empresa."],
+const INST_SECCIONES = [["onboarding", "Instructivos de onboarding", "Videos para acompañar al cliente en la apertura de su cuenta en Neix, paso a paso."],
+  ["plataformas", "Instructivos para operar", "Videos y guías para acompañar al cliente: abrir la cuenta, operar, ver su resumen y sus movimientos, recuperar la contraseña y dar de alta su empresa."],
   ["bancos", "Instructivos bancarios", "Datos para que el cliente transfiera pesos o dólares a su cuenta comitente en Neix, desde bancos locales o del exterior."]];
-const seccionInst = x => x && x.seccion === "bancos" ? "bancos" : "plataformas";
+const seccionInst = x => x && (x.seccion === "bancos" || x.seccion === "onboarding") ? x.seccion : "plataformas";
 const INST_SUBS = [["corpo", "Banca Corporativa"], ["middle", "Middle Office"]];
 const subInst = x => x && x.sub === "middle" ? "middle" : "corpo";
 const tituloInst = x => String((x && x.titulo) || "Instructivo").replace(/\s·\s(Middle Office|Banca Corporativa)$/i, "");
@@ -3055,7 +3058,7 @@ function vInstructivos(){
     return `<div class="inst-card">${abrir}<div class="inst-acc"><button class="btn" type="button" data-act="instEnviar" data-v="${i}">${ico("_send")}Enviar al cliente</button></div></div>`; };
   const sec = INST_SECCIONES.some(x => x[0] === S.instSec) ? S.instSec : "plataformas", actual = INST_SECCIONES.find(x => x[0] === sec), xs = l.filter(o => seccionInst(o.x) === sec);
   const botones = `<div class="needs inst-tabs" role="tablist" aria-label="Tipo de instructivo">${INST_SECCIONES.map(([k, t]) =>
-    `<button class="need" role="tab" data-act="instSec" data-v="${k}" aria-pressed="${sec === k}"><span class="ic">${ico(k === "bancos" ? "Productos bancarios" : "_inst")}</span><b>${esc(t)}</b></button>`).join("")}</div>`;
+    `<button class="need" role="tab" data-act="instSec" data-v="${k}" aria-pressed="${sec === k}"><span class="ic">${ico(k === "bancos" ? "Productos bancarios" : k === "onboarding" ? "_cli" : "_inst")}</span><b>${esc(t)}</b></button>`).join("")}</div>`;
   const secs = botones + `<section class="inst-sec"><p class="small muted inst-sec-d">${esc(actual[2])}</p>${!xs.length ? `<div class="empty">Todavía no hay instructivos en esta sección.</div>`
     : sec === "bancos" ? INST_SUBS.map(([k, t]) => { const ys = xs.filter(o => subInst(o.x) === k); return ys.length ? `<div class="inst-sub"><h3>${esc(t)}</h3><div class="inst-grid">${ys.map(tarjeta).join("")}</div></div>` : ""; }).join("")
     : `<div class="inst-grid">${xs.map(tarjeta).join("")}</div>`}</section>`;
@@ -3091,7 +3094,7 @@ function instEditorHTML(){
     const tipo = vid ? "Video del Hub" + (m.dur ? " · " + m.dur : "") : pdfHub ? "PDF del Hub" : pdf ? "PDF cargado" : u ? "Link" : "Sin contenido todavía";
     return `<div class="ie-card"><div class="ie-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</div><div class="ie-in">
       <input class="input" data-inst="${i}" data-f="titulo" value="${esc(x.titulo || "")}" placeholder="Título del instructivo" aria-label="Título">
-      <span class="ie-meta"><span class="tiny muted">${tipo}</span><select class="input ie-sec" data-inst="${i}" data-f="seccion" aria-label="Sección">${INST_SECCIONES.map(([k, t]) => `<option value="${k}" ${seccionInst(x) === k ? "selected" : ""}>${k === "bancos" ? "Bancarios" : "Para operar"}</option>`).join("")}</select></span>
+      <span class="ie-meta"><span class="tiny muted">${tipo}</span><select class="input ie-sec" data-inst="${i}" data-f="seccion" aria-label="Sección">${INST_SECCIONES.map(([k, t]) => `<option value="${k}" ${seccionInst(x) === k ? "selected" : ""}>${k === "bancos" ? "Bancarios" : k === "onboarding" ? "Onboarding" : "Para operar"}</option>`).join("")}</select></span>
       ${vid || pdf || pdfHub ? "" : `<input class="input" data-inst="${i}" data-f="url" value="${esc(x.url || "")}" placeholder="https://… (link al instructivo)" aria-label="Link">`}
       <div class="ie-acc">${vid || pdfHub ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">${vid ? "Ver video" : "Ver PDF"}</button>`
         : pdf ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">Ver PDF</button><button class="mini" type="button" data-act="instSinPdf" data-v="${i}">Quitar PDF</button>`
