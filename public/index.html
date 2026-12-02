@@ -1036,9 +1036,10 @@ function render(anim){
   if (r === "simuladores") calcSim();
   if (r === "propuesta") refreshPreview();
   if (r === "presentaciones") { refreshDeck(); pzFiltrar(); }
-  if (r === "gestion") { gesFiltrar(); faFiltrar(); }
+  if (r === "gestion") { gesFiltrar(); fdEdFiltrar(); faFiltrar(); }
   if (r === "impuestos") impFiltrar();
   if (!r.startsWith("p-")) S._vista = "";
+  if ($("#fd_q")) { fondosFiltrar(); if (S.fdAbiertos) document.querySelectorAll(".fds-g").forEach(g => { if (S.fdAbiertos.includes(g.dataset.tipo)) g.open = true; }); }
 }
 /* Pie interno: solo la sesión (quién entró y Salir). El "Hablemos" con datos de contacto no hace falta en una herramienta interna. */
 function footer(r){
@@ -1183,9 +1184,59 @@ function taxTable(k, persona, cliente){
   return `<div class="tname">${esc(t.nombre)}</div><div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${r[c[1]]==="Gravado"?`<span class="gr">Gravado</span>`:esc(r[c[1]])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 const ventajas = p => (p.interno.ventajas && p.interno.ventajas.length) ? p.interno.ventajas : p.cliente.beneficios;
-/* FCI (Para el asesor): los fondos se consultan en la herramienta de fondos de Neix (desarrollo de Agus). */
-const FONDOS_APP = "https://cashflows-rating.vercel.app/acceso.html";
-const fondosLinkHTML = () => `<div class="panel op-ia" style="margin-top:0"><div><b>Fondos que ofrecemos</b><span class="small muted">Familias, descripción, costos, rendimientos y patrimonio de cada fondo, en la herramienta de fondos de Neix.</span></div><a class="btn primary" href="${FONDOS_APP}" target="_blank" rel="noopener">Abrir la herramienta de fondos ↗</a></div>`;
+/* Fondos que ofrecemos (ficha de FCI): lista de fondos locales por tipo, con buscador. Datos: public/data/config/fondos.json. */
+const MON_FD = {ARS:"Pesos", "USD EXT":"USD cable", USD:"USD MEP"};
+/* Rendimientos: valor de cuotaparte que los fondos informan a la Cámara Argentina de FCI (API pública de ArgentinaDatos, sin clave).
+   Se compara el último dato con el cierre del año anterior y con el de hace 3 meses. La fuente tiene días incompletos
+   (desde 2026 guarda pocos fondos por día), así que solo se usa un día si trae la mayoría de los fondos. Se guarda en el navegador por un día. */
+const RD_KEY = "neix-hub-rend-v6", RD_API = "https://api.argentinadatos.com/v1/finanzas/fci/", RD_CATS = ["mercadoDinero","rentaFija","rentaVariable","rentaMixta","otros"];
+async function rdCargar(nombres, anteriores = {}){   // anteriores: nombre actual -> nombre con el que figura en el histórico (fondos que cambiaron de nombre)
+  Object.values(anteriores).forEach(a => nombres.add(a));
+  try { const c = JSON.parse(localStorage.getItem(RD_KEY) || "null"); if (c && c.dia === todayISO() && c.r) return c; } catch(_) {}
+  const get = async (cat, f, intento = 0) => {
+    const r = await fetch(RD_API + cat + "/" + f).catch(() => null);
+    if (r && r.ok) return r.json();
+    if (r && r.status === 404) { const e = new Error("http"); e.status = 404; throw e; }
+    if (intento < 2) { await new Promise(ok => setTimeout(ok, 800 * (intento + 1))); return get(cat, f, intento + 1); }   // error pasajero: reintenta
+    const e = new Error("http"); e.status = r ? r.status : 0; throw e;
+  };
+  const porCat = await Promise.all(RD_CATS.map(c => get(c, "ultimo").catch(() => [])));
+  const RD_RF = new Set((porCat[RD_CATS.indexOf("rentaFija")] || []).map(x => x && x.fondo)), lista = porCat.flat();
+  const ult = {}; let fecha = "";
+  lista.forEach(x => { if (x && x.fondo && nombres.has(x.fondo)) { ult[x.fondo] = [x.vcp, x.fecha, x.patrimonio]; if (x.fecha > fecha) fecha = x.fecha; } });
+  if (!fecha) throw new Error("sin datos");
+  const minimo = Math.max(20, Object.keys(ult).length * 0.6);
+  const enRF = lista.filter(x => x && x.fondo && nombres.has(x.fondo) && RD_RF.has(x.fondo)).length, minimoRF = Math.max(10, enRF * 0.6);
+  const enFecha = async (objetivo, haciaAdelante) => {   // día completo más cercano al objetivo (la fuente tiene días incompletos)
+    const base = new Date(objetivo + "T12:00:00Z"), pasos = [0];
+    for (let k = 1; k <= 25; k++) { pasos.push(-k); if (haciaAdelante) pasos.push(k); }
+    for (const p of pasos) {
+      const d = new Date(base); d.setUTCDate(d.getUTCDate() + p); if (d.getUTCDay() === 0 || d.getUTCDay() === 6) continue;
+      const f = d.toISOString().slice(0, 10), ruta = f.replace(/-/g, "/"); if (f >= fecha) continue;
+      try {
+        const rf = await get("rentaFija", ruta).catch(() => []);   // la categoría con más fondos: si viene incompleta, el día no sirve
+        if ((rf || []).filter(x => x && nombres.has(x.fondo)).length < minimoRF) continue;
+        const rest = await Promise.all(RD_CATS.filter(c => c !== "rentaFija").map(c => get(c, ruta).catch(() => [])));
+        const m = {}; [rf, ...rest].flat().forEach(x => { if (x && x.fondo && nombres.has(x.fondo)) m[x.fondo] = x.vcp; });
+        if (Object.keys(m).length >= minimo) return {f, m};
+      } catch(e) {}
+    }
+    return {f: "", m: {}};
+  };
+  const hace3m = new Date(fecha + "T12:00:00Z"); hace3m.setUTCMonth(hace3m.getUTCMonth() - 3);
+  const [ytd, tres] = await Promise.all([enFecha((+fecha.slice(0, 4) - 1) + "-12-31", false), enFecha(hace3m.toISOString().slice(0, 10), true)]);
+  const out = {dia: todayISO(), fecha, fYtd: ytd.f, f3m: tres.f, anio: fecha.slice(0, 4), r: {}};
+  Object.entries(ult).forEach(([n, [v, f, pat]]) => {
+    if (!v || (Date.parse(fecha) - Date.parse(f)) / 864e5 > 7) return;   // sin dato reciente
+    const b0 = ytd.m[n] || ytd.m[anteriores[n]], b1 = tres.m[n] || tres.m[anteriores[n]];
+    const r = {}; if (b0) r.m = +((v / b0 - 1) * 100).toFixed(2); if (b1) r.a = +((v / b1 - 1) * 100).toFixed(2);
+    if (pat > 0) r.p = Math.round(pat);   // patrimonio del fondo, en su moneda
+    if ("m" in r || "a" in r || "p" in r) out.r[n] = r;
+  });
+  try { localStorage.setItem(RD_KEY, JSON.stringify(out)); } catch(_) {}
+  return out;
+}
+const pctFd = v => v === undefined ? `<span class="muted">—</span>` : `<span class="${v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v, 2)}%</span>`;
 /* Caución (Para el asesor): costos de referencia y aforos de BYMA (data/config/aforos.json, de la lista de especies aceptadas como garantía). */
 const BYMA_DERECHOS = "https://cdn.prod.website-files.com/6697a441a50c6b926e1972e0/6b0f323b1bdd72ff36cc5e6e_BYMA-Derechos-Mercado-sobre-Operaciones-upload-2026-12-01.pdf";
 const BYMA_AFOROS = "https://cdn.prod.website-files.com/6697a441a50c6b926e1972e0/6b0ee9e84f61d29f39dbc7ef_2026-12-01_Lista_de_especies_aceptadas_como_garantias.pdf";
@@ -1214,6 +1265,39 @@ function aforosBuscar(){
   return orden.length ? `<table class="cau-t"><thead><tr><th>Especie</th><th>Tipo</th><th class="r">Aforo</th></tr></thead><tbody>${orden.map(x => `<tr><td><b>${esc(x.e)}</b></td><td class="small muted">${esc(x.s)}</td><td class="r"><b>${x.a}%</b></td></tr>`).join("")}</tbody></table>${l.length > 25 ? `<p class="tiny muted" style="margin:6px 0 0">Se muestran 25 de ${l.length}. Afiná la búsqueda.</p>` : ""}`
     : `<p class="small muted" style="margin:0">No figura en la lista de BYMA: no se acepta como garantía.</p>`;
 }
+/* Familia (sociedad gerente o marca) de cada fondo, a partir del nombre. */
+const FAM_FD = {COMPASS: "Vinci Compass", VINCI: "Vinci Compass", MEGAQM: "MegaQM", MEGAINVER: "Megainver", "CHAMPAQUÍ": "Champaquí", GAINVEST: "Gainvest", TORONTO: "Toronto Trust", IAM: "IAM", BAVSA: "BAVSA", CONOSUR: "ConoSur", SF: "SF"};
+const familiaFd = f => { const w = String(f.n || "").split(/\s+/)[0], k = w.toUpperCase(); return FAM_FD[k] || (w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()); };
+const patFd = (v, mon) => { if (!v) return `<span class="muted">—</span>`; const usd = mon && mon !== "ARS", m = v / 1e6; return (usd ? "US$ " : "$ ") + (m >= 100 ? fmt(m, 0) : fmt(m, 1)) + " M"; };
+function fondosHTML(){
+  if (S.fondos === undefined) { S.fondos = null; fetch("data/config/fondos.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fondos = j || {lista:[], tipos:[]}; if (route().startsWith("p-fci")) softRender(); }); }
+  if (!S.fondos) return `<div class="panel"><h3>Fondos que ofrecemos</h3><p class="small muted">Cargando…</p></div>`;
+  const F = S.fondos, ed = puedeGestionar(), tipos = (F.tipos || []).filter(t => F.lista.some(f => f.tipo === t));
+  if (S.rend === undefined) { S.rend = null; rdCargar(new Set(F.lista.map(f => f.cafci).filter(Boolean)), Object.fromEntries(F.lista.filter(f => f.cafci && f.cafciAnt).map(f => [f.cafci, f.cafciAnt]))).then(r => { S.rend = r; }).catch(() => { S.rend = {error: true, r: {}}; }).then(() => { if (route().startsWith("p-fci")) softRender(); }); }
+  const R = S.rend, rd = f => (R && R.r && f.cafci && R.r[f.cafci]) || {}, orden = S.fdOrden || "n";
+  const familias = [...new Set(F.lista.map(familiaFd))].sort((a, b) => a.localeCompare(b, "es"));
+  const ordenar = l => orden === "n" ? l : l.slice().sort((a, b) => { const x = rd(a)[orden], y = rd(b)[orden]; return (y === undefined ? -1e9 : y) - (x === undefined ? -1e9 : x); });
+  const fila = f => `<tr data-q="${esc(sinAcento([f.n, f.esp || "", f.tipo, familiaFd(f)].join(" ")))}" data-fam="${esc(familiaFd(f))}"><td>${esc(f.n)}${ed && f.conf ? ` <span class="tiny muted">· a confirmar</span>` : ""}</td><td class="esp">${f.esp ? esc(f.esp) : `<span class="muted">No cotiza en BYMA</span>`}</td><td>${esc(MON_FD[f.mon] || "—")}</td><td class="r">${R ? pctFd(rd(f).m) : "…"}</td><td class="r">${R ? pctFd(rd(f).a) : "…"}</td><td class="r fds-pat">${R ? patFd(rd(f).p, f.mon) : "…"}</td></tr>`;
+  return `<div class="panel fds"><div class="fds-h"><h3 style="margin:0">Fondos que ofrecemos <span class="tiny muted">${F.lista.length}</span></h3><span class="tiny muted">${!R ? "Cargando rendimientos…" : R.error ? "No pudimos traer los rendimientos ahora. Probá más tarde." : `Rendimiento al ${fdate(R.fecha)}: en el año (desde el ${fdate(R.fYtd)}) y últimos 3 meses (desde el ${R.f3m ? fdate(R.f3m) : "—"}).`}</span></div>
+    <div class="search fds-q">${ico("_search")}<input class="input" id="fd_q" type="search" placeholder="Buscá un fondo, una sociedad gerente o la especie" autocomplete="off" aria-label="Buscar fondos" value="${esc(S.fdQ || "")}"></div>
+    <div class="fds-bar"><div class="chips fds-t">${[["", "Todos"]].concat(tipos.map(t => [t, t])).map(([t, l]) => `<button class="chip" data-act="fdTipo" data-v="${esc(t)}" aria-pressed="${(S.fdTipo || "") === t}">${esc(l)}${t ? ` · ${F.lista.filter(f => f.tipo === t).length}` : ""}</button>`).join("")}</div>
+      <select class="input fds-fam" id="fd_fam" aria-label="Familia de fondos"><option value="">Todas las familias</option>${familias.map(x => `<option ${S.fdFam === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+      <div class="seg fds-o"><span class="tiny muted">Ordenar</span>${[["n","Nombre"],["m","En el año"],["a","3 meses"],["p","Patrimonio"]].map(([k, l]) => `<button data-act="fdOrden" data-v="${k}" aria-pressed="${orden === k}">${l}</button>`).join("")}</div></div>
+    ${tipos.map(t => `<details class="fold fds-g" data-tipo="${esc(t)}"><summary>${esc(t)} <span class="tiny muted fds-n">${F.lista.filter(f => f.tipo === t).length}</span></summary><div class="in"><div class="tw"><table class="fds-tab"><thead><tr><th>Fondo</th><th>Especie BYMA</th><th>Moneda</th><th class="r">En el año</th><th class="r">3 meses</th><th class="r">Patrimonio</th></tr></thead><tbody>${ordenar(F.lista.filter(f => f.tipo === t)).map(fila).join("")}</tbody></table></div></div></details>`).join("")}
+    <p class="small muted fds-nada" hidden>No hay fondos con esa búsqueda.</p>
+    <p class="tiny muted" style="margin:12px 0 0">Fuente: valor de cuotaparte y patrimonio informados a la Cámara Argentina de FCI (vía ArgentinaDatos). Los fondos sin dato no informan a la Cámara o tienen otro nombre. Rendimientos pasados no aseguran rendimientos futuros.</p></div>`;
+}
+function fondosFiltrar(){
+  const box = $(".fds"); if (!box) return;
+  const q = sinAcento(($("#fd_q") || {}).value || "").trim(), pal = q ? q.split(/\s+/) : [], tipo = S.fdTipo || "", fam = S.fdFam || ""; let total = 0;
+  box.querySelectorAll(".fds-g").forEach(g => {
+    let n = 0; const okTipo = !tipo || g.dataset.tipo === tipo;
+    g.querySelectorAll("tbody tr").forEach(tr => { const ok = okTipo && (!fam || tr.dataset.fam === fam) && pal.every(w => tr.dataset.q.includes(w)); tr.hidden = !ok; if (ok) n++; });
+    g.hidden = !n; g.querySelector(".fds-n").textContent = n; total += n;
+    if (q || tipo || fam) g.open = n > 0; 
+  });
+  box.querySelector(".fds-nada").hidden = total > 0;
+}
 /* Teoría y ejemplo (opcional, por ficha): un caso con tabla de escenarios y conceptos explicados en criollo. */
 function teoriaHTML(i){
   const ej = i.ejemplo, te = i.teoria || [];
@@ -1230,7 +1314,7 @@ function playbook(p){
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1]?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
     <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)} ${esc(RISK_TXT[p.riesgoNivel])}</span></div></div>
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
-   ${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
+   ${teoriaHTML(i)}${p.id === "fci" ? fondosHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
    <div><div class="panel"><h3>Encaje</h3><dl class="kv"><dt>Clientes</dt><dd>${p.match.tipos.map(t=>TIPO[t]).join(", ")}</dd><dt>Objetivos</dt><dd>${p.match.objetivos.map(o=>OBJ[o]).join(", ")}</dd><dt>Mínimo</dt><dd>${p.match.minimoUSD?usd(p.match.minimoUSD):"Sin mínimo relevante"}</dd></dl></div></div>
 
@@ -2761,11 +2845,11 @@ function hacerHTML(rows){
 }
 
 /* ── Equipo y contenido: asesores, instructivos y fondos ── */
-const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"]];
+const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"], ["fondos", "Fondos"]];
 function equipoHTML(){
   const sub = GES_SUB.some(x => x[0] === S.gesSub) ? S.gesSub : "ases";
   return `<div class="seg ges-sub" role="tablist">${GES_SUB.map(([k, t]) => `<button role="tab" data-act="gesSub" data-v="${k}" aria-pressed="${sub === k}">${t}</button>`).join("")}</div>
-    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : instEditorHTML()}`;
+    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : sub === "inst" ? instEditorHTML() : fondosEdHTML()}`;
 }
 function asesoresEdHTML(){
   if (!S.asesEd) S.asesEd = JSON.parse(JSON.stringify(S.asesores || [])).map((a, i) => Object.assign(a, {_o: i}));
@@ -2836,6 +2920,38 @@ async function faGuardar(b){
   b.disabled = true; b.textContent = "Guardando…";
   try { window.neixQue = "editó los FAs"; await S.db.doc("config/fas").set({lista}); S.fas = lista; S.fasEd = null; toast("FAs guardados"); render(); }
   catch(e) { toast("No se pudieron guardar: " + (e && e.message && e.message !== "guardar" ? e.message : "probá de nuevo.")); b.disabled = false; b.textContent = "Guardar FAs"; }
+}
+function fondosEdHTML(){
+  if (!S.fondos) { if (S.fondos === undefined) fondosHTML(); return `<div class="panel"><h3>Fondos</h3><p class="small muted" style="margin:0">Cargando…</p></div>`; }
+  if (!S.fondEd) S.fondEd = JSON.parse(JSON.stringify(S.fondos.lista || [])).map((f, i) => Object.assign(f, {_o: i}));
+  const tipos = S.fondos.tipos || [], l = S.fondEd;
+  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Fondos que ofrecemos</h3><p class="small muted" style="margin:4px 0 0">Se muestran en la ficha de Fondos comunes de inversión, con su rendimiento. "Nombre en la CNV/CAFCI" es como figura el fondo en la Cámara: sirve para traer el rendimiento.</p></div>
+    <button class="btn" data-act="fdAdd">${ico("_plus")}Agregar fondo</button></div>
+    <div class="search ges-search" style="margin:12px 0">${ico("_search")}<input class="input" id="fdEdQ" type="search" placeholder="Buscar fondo por nombre, tipo o especie" value="${esc(S.fdEdQ || "")}" aria-label="Buscar fondo" autocomplete="off"></div>
+    <div class="tw" style="max-height:560px;overflow:auto"><table class="eq-t fd-t"><thead><tr><th>Fondo</th><th>Tipo</th><th>Especie</th><th>Moneda</th><th>Nombre en la CNV/CAFCI</th><th></th></tr></thead><tbody>
+    ${l.map((f, i) => `<tr data-q="${esc(sinAcento([f.n, f.tipo, f.esp].join(" ")))}"><td data-l="Fondo"><input class="input" data-fd="${i}" data-f="n" value="${esc(f.n || "")}" placeholder="Nombre del fondo"></td>
+      <td data-l="Tipo"><select class="input" data-fd="${i}" data-f="tipo">${tipos.map(t => `<option ${t === f.tipo ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></td>
+      <td data-l="Especie"><input class="input" data-fd="${i}" data-f="esp" value="${esc(f.esp || "")}" placeholder="Ticker en BYMA"></td>
+      <td data-l="Moneda"><select class="input" data-fd="${i}" data-f="mon">${[["ARS","Pesos"],["USD","USD MEP"],["USD EXT","USD cable"]].map(([k, t]) => `<option value="${k}" ${k === (f.mon || "ARS") ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+      <td data-l="CAFCI"><input class="input" data-fd="${i}" data-f="cafci" value="${esc(f.cafci || "")}" placeholder="Sin vincular"></td>
+      <td><button class="btn ghost icon" data-act="fdDel" data-v="${i}" aria-label="Quitar ${esc(f.n || "este fondo")}">${ico("_trash")}</button></td></tr>`).join("")}
+    <tr class="fd-nada" hidden><td colspan="6" class="muted small">Sin fondos con esa búsqueda.</td></tr></tbody></table></div>
+    <div class="eq-pie"><span class="tiny muted">${l.length} fondos · ${l.filter(f => f.cafci).length} con rendimiento vinculado.</span><button class="btn primary" data-act="fdSave">Guardar fondos</button></div></div>`;
+}
+function fdEdFiltrar(){
+  const q = sinAcento(S.fdEdQ || "").trim().split(/\s+/).filter(Boolean), t = $(".fd-t"); if (!t) return; let n = 0;
+  t.querySelectorAll("tbody tr[data-q]").forEach(tr => { const ok = q.every(w => tr.dataset.q.includes(w)); tr.hidden = !ok; if (ok) n++; });
+  const z = t.querySelector(".fd-nada"); if (z) z.hidden = n > 0;
+}
+async function fdGuardar(b){
+  const lista = (S.fondEd || []).map(f => Object.assign({}, f, {n: String(f.n || "").trim(), esp: String(f.esp || "").trim(), cafci: String(f.cafci || "").trim()})).filter(f => f.n)
+    .map(f => { ["esp", "cafci"].forEach(k => { if (!f[k]) delete f[k]; }); return f; });
+  if (!S.db) return;
+  if (!await confirmarCambios(listaCambios(S.fondos.lista || [], lista, f => f.n, [["n","Nombre"],["tipo","Tipo"],["esp","Especie"],["mon","Moneda"],["cafci","Nombre en CAFCI"]]), "de los fondos")) return;
+  lista.forEach(f => delete f._o);
+  b.disabled = true; b.textContent = "Guardando…";
+  try { window.neixQue = "editó los fondos"; const doc = Object.assign({}, S.fondos, {lista}); await S.db.doc("config/fondos").set(doc); S.fondos = doc; S.fondEd = null; S.rend = undefined; try { localStorage.removeItem(RD_KEY); } catch(_) {} toast("Fondos guardados"); render(); }
+  catch(e) { toast("No se pudieron guardar: " + (e && e.message && e.message !== "guardar" ? e.message : "probá de nuevo.")); b.disabled = false; b.textContent = "Guardar fondos"; }
 }
 /* Buscador de Gestión: filtra la tabla sin volver a dibujarla (no se pierde el cursor). */
 function gesFiltrar(){
@@ -3068,6 +3184,8 @@ document.addEventListener("click", e => {
   else if (a==="fNeed") { const i = S.fNeeds.indexOf(v); i>=0 ? S.fNeeds.splice(i,1) : S.fNeeds.push(v); render(); }
   else if (a==="goCat") { S.fCat = v; S.fNeeds = []; S.q = ""; }
   else if (a==="qClear") { S.q = ""; render(); }
+  else if (a==="fdOrden") { S.fdOrden = v; S.fdAbiertos = [...document.querySelectorAll(".fds-g[open]")].map(g => g.dataset.tipo); render(); }
+  else if (a==="fdTipo") { S.fdTipo = v; document.querySelectorAll('[data-act="fdTipo"]').forEach(x => x.setAttribute("aria-pressed", String((x.dataset.v || "") === v))); fondosFiltrar(); }
   else if (a==="clearF") { S.q=""; S.fUnidad=""; S.fCat=""; S.fGrupo=""; S.fEstado=""; S.fNeeds=[]; S.fFav=false; render(); }
   else if (a==="fGrupo") { S.fGrupo = S.fGrupo === v && v ? "" : v; render(); }
   else if (a==="fFav") { if (!S.fav.length) { toast("Marcá productos con la estrella para verlos acá"); return; } S.fFav = !S.fFav; render(); }
@@ -3126,6 +3244,9 @@ document.addEventListener("click", e => {
   else if (a==="faDel") { S.fasEd.splice(+v, 1); render(); }
   else if (a==="faImportar") faImportar();
   else if (a==="faSave") faGuardar(b);
+  else if (a==="fdAdd") { (S.fondEd = S.fondEd || []).unshift({n:"", tipo:(S.fondos.tipos || [])[0] || "", mon:"ARS"}); S.fdEdQ = ""; render(); setTimeout(() => { const x = $('[data-fd="0"][data-f="n"]'); if (x) x.focus(); }, 30); }
+  else if (a==="fdDel") { S.fondEd.splice(+v, 1); render(); }
+  else if (a==="fdSave") fdGuardar(b);
   else if (a==="gesClear") { S.gesF = ""; S.gesQ = ""; const qi = $("#ges_q"); if (qi) qi.value = ""; document.querySelectorAll(".ges-tile").forEach(x => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); gesFiltrar(); }
   else if (a==="gesF") { S.gesF = S.gesF === v ? "" : v; document.querySelectorAll(".ges-tile").forEach(x => { const on = x.dataset.v === S.gesF; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); gesFiltrar(); }
   else if (a==="edSec") { S.ed.sec = v; render(); window.scrollTo({top: Math.min(window.scrollY, ($(".ed-tabs") || {offsetTop: 0}).offsetTop - 80)}); }
@@ -3180,6 +3301,8 @@ document.addEventListener("input", e => {
   else if (t.dataset.as !== undefined && S.asesEd) { S.asesEd[+t.dataset.as][t.dataset.f] = t.value; }
   else if (t.dataset.fa !== undefined && S.fasEd) { S.fasEd[+t.dataset.fa][t.dataset.f] = t.value; }
   else if (t.id === "faQ") { S.faQ = t.value; faFiltrar(); }
+  else if (t.dataset.fd !== undefined && S.fondEd) { S.fondEd[+t.dataset.fd][t.dataset.f] = t.value; }
+  else if (t.id === "fdEdQ") { S.fdEdQ = t.value; fdEdFiltrar(); }
   else if (t.dataset.pz) { S.pz[t.dataset.pz] = t.value;
     if (t.dataset.pz==="asesor") { const a = findAsesor(t.value); if (a && t.value !== a.nombre) { t.value = S.pz.asesor = a.nombre; } if (a) { S.pz.mail = a.mail || ""; S.pz.tel = a.tel || ""; const m = $("#pz_mail"), te = $("#pz_tel"); if (m) m.value = S.pz.mail; if (te) te.value = S.pz.tel; } if (a && AREAS[a.area]) { S.pz.area = a.area; const sel = $("#pz_area"); if (sel) sel.value = a.area; } }
     pzSave(); refreshDeck(); }
@@ -3187,6 +3310,7 @@ document.addEventListener("input", e => {
     if (t.dataset.pf==="asesor") { const a = findAsesor(t.value); if (a) { if (t.value !== a.nombre) t.value = S.prop.asesor = a.nombre; S.prop.mail = a.mail || ""; S.prop.tel = a.tel || ""; delete S.prop.contacto; const m = $("#pr_mail"), te = $("#pr_tel"); if (m) m.value = S.prop.mail; if (te) te.value = S.prop.tel; } }
     persist(); refreshPreview(); }
   else if (t.dataset.pi) { S.prop.items[+t.dataset.pi].nota = t.value; persist(); refreshPreview(); }
+  else if (t.id === "fd_q") { S.fdQ = t.value; fondosFiltrar(); }
   else if (t.id === "cauQ") { S.cauQ = t.value; const r = $("#cauR"); if (r) r.innerHTML = aforosBuscar(); }
   else if (t.dataset.cv !== undefined && S.prop.conversamos) { S.prop.conversamos[+t.dataset.cv][t.dataset.f] = t.value; persist(); clearTimeout(S._cvT); S._cvT = setTimeout(refreshPreview, 250); }
 });
@@ -3207,7 +3331,9 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.eu && S.ed) { const u = new Set(S.ed.p.unidades || []); t.checked ? u.add(t.dataset.eu) : u.delete(t.dataset.eu); S.ed.p.unidades = Object.keys(UNI).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
   if ((t.id === "shDoc" || t.id === "shPres") && S.envio && S.envio.tipo === "prop") { S.envio.sel[t.id === "shDoc" ? "doc" : "pres"] = t.checked; propListo(); return; }
   if (t.dataset.instpdf !== undefined) { instSubirPdf(+t.dataset.instpdf, t.files[0]); return; }
+  if (t.id === "fd_fam") { S.fdFam = t.value; fondosFiltrar(); return; }
   if (t.dataset.opq) { upOPArchivo(t.dataset.opq, t.files[0]); t.value = ""; return; }
+  if (t.dataset.fd !== undefined && S.fondEd && t.tagName === "SELECT") { S.fondEd[+t.dataset.fd][t.dataset.f] = t.value; return; }
   if (t.dataset && t.dataset.eimp && S.ed) { const u = new Set(impKeys(S.ed.p.impuestos)); t.checked ? u.add(t.dataset.eimp) : u.delete(t.dataset.eimp); S.ed.p.impuestos = Object.keys((S.imp && S.imp.tablas) || {}).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
   if (t.id==="fEstado") { S.fEstado = t.value; render(); }
   else if (t.dataset.pzp) { const i = S.pz.items.indexOf(t.dataset.pzp); if (t.checked && i<0) { S.pz.items.push(t.dataset.pzp); uso(t.dataset.pzp, "p"); } if (!t.checked && i>=0) S.pz.items.splice(i,1); pzSave(); render(); }
@@ -3394,6 +3520,7 @@ async function boot(){
   src.collection("validaciones").onSnapshot(snap => { const v = {}; snap.docs.forEach(d=>v[d.id]=d.data()); S.vals = v; if (S.productos.length) softRender(); }, ()=>{});
   src.doc("config/asesores").onSnapshot(d => { S.asesores = d.exists ? (d.data().lista||[]) : []; S.asesEd = null; const r = route(); if (r==="propuesta"||r==="presentaciones") softRender(); }, ()=>{});
   src.doc("config/fas").onSnapshot(d => { S.fas = d.exists ? (d.data().lista || []) : []; S.fasEd = null; if (route() === "gestion") softRender(); }, ()=>{});
+  src.doc("config/fondos").onSnapshot(d => { if (d.exists) { S.fondos = d.data(); S.fondEd = null; const r = route(); if (r.startsWith("p-fci") || r === "gestion") softRender(); } }, ()=>{});
   src.doc("config/instructivos").onSnapshot(d => { S.instructivos = instMezcla(d.exists ? (d.data().lista || []) : []); S.instEd = null; softRender(); }, ()=>{});
   src.doc("config/impuestos").onSnapshot(d => { S.imp = d.exists ? d.data() : null; if (S.productos.length) softRender(); }, ()=>{});
   src.doc("config/onepagers").onSnapshot(d => { S.onepagers = d.exists ? (d.data().map||{}) : {}; if (S.raw) { setProductos(S.raw); softRender(); } }, ()=>{});
