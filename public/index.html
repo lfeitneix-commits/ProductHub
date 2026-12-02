@@ -331,8 +331,6 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .optag{font-size:11px;font-weight:600;color:var(--ok);background:var(--ok-bg);border-radius:4px;padding:2px 6px}
 .upl{display:grid;gap:10px;border:1px dashed var(--line-2);border-radius:10px;padding:12px 14px}
 .cobro{background:var(--surface-2);border-radius:var(--r);padding:12px 16px;font-size:13px}
-.arr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.arr .eyebrow{display:block;margin-bottom:6px}
-@media (max-width:640px){.arr{grid-template-columns:minmax(0,1fr);gap:6px}}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .warnbox{background:var(--warn-bg);border-radius:var(--r);padding:12px 16px}
@@ -1310,21 +1308,12 @@ function teoriaHTML(i){
       ${ej.nota ? `<p class="tiny muted" style="margin-top:6px">${esc(ej.nota)}</p>` : ""}</div>` : ""}
     ${te.length ? `<div class="teo-g">${te.map(t => `<div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join("")}</div>` : ""}</div>`;
 }
-/* Para vender: cómo arranca el cliente. Se cargan en Gestión (Para el asesor);
-   al asesor solo le aparece lo que está cargado, el editor ve qué falta. */
-function ventaHTML(p){
-  const i = p.interno, ed = puedeGestionar(), falta = q => ed ? `<p class="small muted" style="margin:0">Sin cargar. <a href="#editar-${p.id}">Completalo en Gestión</a> (Para el asesor › ${q}).</p>` : "";
-  const req = (i.requisitos || []).filter(Boolean), alta = i.alta, der = i.derivar;
-  const panel = (tit, cuerpo) => cuerpo ? `<div class="panel"><h3>${tit}</h3>${cuerpo}</div>` : "";
-  return panel("Cómo arranca el cliente", req.length || alta || der ? `<div class="arr">${req.length ? `<div><span class="eyebrow">Qué necesita</span><ul class="clean small">${req.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}<div><dl class="kv">${alta ? `<dt>Alta</dt><dd>${esc(alta)}</dd>` : ""}${p.cliente.ficha.minimo ? `<dt>Mínimo</dt><dd>${esc(p.cliente.ficha.minimo)}</dd>` : ""}${der ? `<dt>Se lo paso a</dt><dd>${esc(der)}</dd>` : ""}</dl></div></div>` : falta("Cómo arranca el cliente"));
-}
 function playbook(p){
   const i = p.interno, f = p.cliente.ficha, li = a => a && a.length ? `<ul class="clean small">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small muted">Sin cargar.</p>`;
   return `<div class="pb">
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1]?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
     <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)} ${esc(RISK_TXT[p.riesgoNivel])}</span></div></div>
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
-   ${ventaHTML(p)}
    ${teoriaHTML(i)}${p.id === "fci" ? fondosHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
    <div><div class="panel"><h3>Encaje</h3><dl class="kv"><dt>Clientes</dt><dd>${p.match.tipos.map(t=>TIPO[t]).join(", ")}</dd><dt>Objetivos</dt><dd>${p.match.objetivos.map(o=>OBJ[o]).join(", ")}</dd><dt>Mínimo</dt><dd>${p.match.minimoUSD?usd(p.match.minimoUSD):"Sin mínimo relevante"}</dd></dl></div></div>
@@ -1346,13 +1335,13 @@ const ED = {
   cab: [["nombre","Nombre","text"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
   cli: [["cliente.titular","Titular","text","qué le resuelve al cliente, en una frase"],["cliente.bajada","Bajada","area"],["cliente.queEs","De qué se trata","area"],["cliente.paraQuien","Para quién es","area"],["cliente.beneficios","Beneficios","pairs"],["cliente.comoFunciona","Cómo funciona","list","Paso"],["cliente.aTener","Lo que tenés que saber","list","Aclaración"],["cliente.enNeix","En Neix","area"]],
   dat: [["cliente.ficha.moneda","Moneda","text"],["cliente.ficha.plazo","Plazo","text"],["cliente.ficha.riesgo","Riesgo (texto)","text"],["riesgoNivel","Nivel de riesgo","riesgo"],["cliente.ficha.minimo","Monto mínimo","text"],["cliente.ficha.liquidez","Liquidez","text"],["cliente.ficha.mercado","Dónde opera","text"],["impuestos","Tratamiento impositivo","imp","instrumentos del cuadro impositivo que aplican a este producto"]],
-  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.requisitos","Cómo arranca el cliente: qué necesita","list","Requisito o documentación"],["interno.alta","Cuánto tarda el alta","text","ej.: 48 horas hábiles con la cuenta abierta"],["interno.derivar","A quién le paso el cliente","text","persona o mesa que lo toma, con mail o interno"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
+  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
 };
 function edEstado(id){
-  if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.requisitos","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
+  if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
   return S.ed;
 }
-function edCampo([k, l, t, ayuda, ph]){
+function edCampo([k, l, t, ayuda]){
   const p = S.ed.p, v = getP(p, k), fid = "ed_" + k.replace(/\./g, "_"), lab = `${esc(l)}${ayuda && t !== "list" ? ` <span class="ed-ayuda">${esc(ayuda)}</span>` : ""}`;
   if (t === "units") return `<div class="f ed-f"><span>${lab}</span><div class="ed-units">${Object.keys(UNI).map(u => `<label class="uchk" style="--u:${UNI_COLOR[u]}"><input type="checkbox" data-eu="${esc(u)}" ${(v || []).includes(u) ? "checked" : ""}><span><i></i>${esc(u === "Mercado de Capitales" ? "Mesa · Mercado de Capitales" : u)}</span></label>`).join("")}</div></div>`;
   if (t === "imp") { const T = (S.imp && S.imp.tablas) || {}, ks = IMP_GRUPOS.flatMap(g => g[1]).filter(k => T[k]).concat(Object.keys(T).filter(k => !IMP_GRUPOS.some(g => g[1].includes(k))));
@@ -1364,7 +1353,7 @@ function edCampo([k, l, t, ayuda, ph]){
   if (t === "list" || t === "pairs") {
     const l2 = v || [], par = t === "pairs";
     return `<div class="f ed-f"><span>${esc(l)}${ayuda && par ? ` <span class="ed-ayuda">${esc(ayuda)}</span>` : ""}</span><div class="ed-list">${l2.map((it, i) => `<div class="ed-row${par ? " par" : ""}"><span class="ed-n">${i + 1}</span>
-      ${par ? `<span class="ed-par"><input class="input" data-el="${k}" data-i="${i}" data-j="0" value="${esc(it[0] || "")}" placeholder="${esc((ph || [])[0] || "Título")}"><textarea class="input ed-ta" data-el="${k}" data-i="${i}" data-j="1" rows="2" placeholder="${esc((ph || [])[1] || "Descripción")}">${esc(it[1] || "")}</textarea></span>`
+      ${par ? `<span class="ed-par"><input class="input" data-el="${k}" data-i="${i}" data-j="0" value="${esc(it[0] || "")}" placeholder="Título"><textarea class="input ed-ta" data-el="${k}" data-i="${i}" data-j="1" rows="2" placeholder="Descripción">${esc(it[1] || "")}</textarea></span>`
             : `<textarea class="input ed-ta" data-el="${k}" data-i="${i}" rows="1" placeholder="${esc(ayuda || "")}">${esc(it || "")}</textarea>`}
       <span class="ed-acc"><button type="button" class="btn ghost icon" data-act="edMov" data-k="${k}" data-i="${i}" data-v="-1" aria-label="Subir" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" class="btn ghost icon" data-act="edMov" data-k="${k}" data-i="${i}" data-v="1" aria-label="Bajar" ${i === l2.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="btn ghost icon" data-act="edDel" data-k="${k}" data-i="${i}" aria-label="Quitar">✕</button></span></div>`).join("")}
       <button type="button" class="btn ghost ed-add" data-act="edAdd" data-k="${k}" data-v="${t}">${ico("_plus")}Agregar</button></div></div>`;
@@ -1407,7 +1396,7 @@ async function save(id){
   const base = S.byId[id]; if (base.onePager && !base.onePager.repo) p.onePager = base.onePager; else if (!base.onePager) delete p.onePager;   // el one pager se maneja aparte
   p.nombre = String(p.nombre || "").trim(); if (!p.nombre) { toast("La ficha necesita un nombre"); S.ed.sec = "cab"; render(); return; }
   if (!(p.unidades || []).length) { toast("Elegí al menos un área"); S.ed.sec = "cab"; render(); return; }
-  ["cliente.comoFunciona","cliente.aTener","interno.requisitos","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => String(x || "").trim()).filter(Boolean)));
+  ["cliente.comoFunciona","cliente.aTener","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => String(x || "").trim()).filter(Boolean)));
   ["cliente.beneficios","interno.ventajas"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => [String(x[0] || "").trim(), String(x[1] || "").trim()]).filter(x => x[0] || x[1])));
   if (!await confirmarCambios(fichaCambios(base, p), "de " + p.nombre)) return;
   p.ultimaRevision = todayISO(); p.editadoEl = new Date().toISOString();
