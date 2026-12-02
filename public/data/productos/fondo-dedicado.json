@@ -2,14 +2,15 @@
   "categoria": "Liquidez y tesorería",
   "cliente": {
     "aTener": [
-      "La alícuota efectiva es una estimación sujeta a la inflación del período y a la situación de cada compañía.",
+      "El encuadre impositivo de cada compañía se analiza junto a su asesor impositivo.",
+      "Los rendimientos del fondo no están alcanzados por Ingresos Brutos en CABA ni en la Provincia de Buenos Aires.",
       "Las cuotapartes de FCI no son depósitos ni tienen garantía de la gerente o la depositaria."
     ],
     "bajada": "Un FCI exclusivo para tu empresa o grupo económico, con la estrategia, la moneda y la liquidez que definen tus compromisos.",
     "beneficios": [
       [
-        "Eficiencia impositiva",
-        "Los cupones se capitalizan en la cuotaparte y tributan al rescate. Diferir el impuesto un ejercicio sitúa la alícuota efectiva, en términos reales, en torno al 25% (estimación)."
+        "Diferimiento del impuesto",
+        "Los intereses de bonos y ON que cobra el fondo se capitalizan en la cuotaparte: la compañía tributa recién cuando rescata, no en el ejercicio en que se cobran. Esa es la principal ventaja de la estructura."
       ],
       [
         "Liquidez sin desinvertir",
@@ -20,6 +21,10 @@
         "Una sola cuotaparte refleja toda la cartera en los registros contables."
       ],
       [
+        "Estrategia flexible",
+        "La estrategia puede redefinirse dentro del fondo sin perder el diferimiento impositivo."
+      ],
+      [
         "Mirada integral",
         "El mismo criterio puede extenderse a los activos de la empresa en el exterior, con reporte consolidado."
       ]
@@ -27,8 +32,9 @@
     "comoFunciona": [
       "Analizamos tus flujos, compromisos y objetivos de tesorería.",
       "Definimos benchmark, moneda, duration y liquidez del fondo.",
-      "Se constituye el fondo y la estrategia se revisa a medida que cambia el contexto.",
-      "Recibís reportes periódicos y monitoreo permanente."
+      "Vinci Compass constituye el fondo como Sociedad Gerente; los activos quedan en una Sociedad Depositaria regulada por CNV y Neix diseña la estrategia.",
+      "Tu compañía suscribe cuotapartes y puede rescatar según la liquidez definida.",
+      "La estrategia se revisa a medida que cambia el contexto y recibís reportes periódicos."
     ],
     "enNeix": "Diseñamos la estrategia junto a Vinci Compass y acompañamos a tu tesorería en cada revisión.",
     "ficha": {
@@ -41,7 +47,38 @@
     },
     "paraQuien": "Empresas con excedentes de liquidez relevantes, grupos económicos con varias sociedades y tesorerías que buscan gestión institucional sin armar una estructura propia.",
     "queEs": "Es un fondo común de inversión constituido en exclusiva para tu compañía. A diferencia de un fondo abierto a cualquier inversor, su política de inversión, su liquidez y su administración responden solo a tu tesorería. Vinci Compass es la Sociedad Gerente y Neix diseña la estrategia.",
-    "titular": "Un fondo diseñado solo para la tesorería de tu compañía"
+    "titular": "Un fondo diseñado solo para la tesorería de tu compañía",
+    "lineas": [
+      [
+        "Money market",
+        "Liquidez inmediata para la tesorería."
+      ],
+      [
+        "Renta fija en pesos",
+        "Bonos y letras en pesos."
+      ],
+      [
+        "CER",
+        "Bonos que ajustan por inflación."
+      ],
+      [
+        "Dollar linked",
+        "Bonos en pesos que siguen al dólar oficial."
+      ],
+      [
+        "Hard dollar",
+        "Bonos y ON en dólares."
+      ],
+      [
+        "Corporativo",
+        "Obligaciones negociables de empresas."
+      ],
+      [
+        "Cuentas en el exterior",
+        "Activos en dólares afuera, con reporte consolidado."
+      ]
+    ],
+    "lineasTitulo": "Qué puede tener adentro"
   },
   "estado": "validado",
   "fuente": "Fondo Dedicado · One Page cliente (nuevo formato) + one pager anterior",
@@ -56,7 +93,8 @@
       ]
     ],
     "operativa": [
-      "Estructura: Sociedad Gerente Vinci Compass; depositaria regulada por CNV; distribución y estrategia, Neix."
+      "Estructura: Sociedad Gerente Vinci Compass; depositaria regulada por CNV; distribución y estrategia, Neix.",
+      "El fondo puede prestar títulos de su cartera a los accionistas, con un interés a su favor."
     ],
     "perfiles": [
       "Empresas con caja relevante y estable",
@@ -120,5 +158,6 @@
     "Banca Privada"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionRepo": "2026-12-02T15:00:00Z"
 }
