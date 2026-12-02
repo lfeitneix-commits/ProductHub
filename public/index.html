@@ -2996,6 +2996,9 @@ const INST_SECCIONES = [["onboarding", "Instructivos de onboarding", "Videos par
   ["plataformas", "Instructivos para operar", "Videos y guías para acompañar al cliente: abrir la cuenta, operar, ver su resumen y sus movimientos, recuperar la contraseña y dar de alta su empresa."],
   ["bancos", "Instructivos bancarios", "Datos para que el cliente transfiera pesos o dólares a su cuenta comitente en Neix, desde bancos locales o del exterior."]];
 const seccionInst = x => x && (x.seccion === "bancos" || x.seccion === "onboarding") ? x.seccion : "plataformas";
+/* Orden de los instructivos bancarios: Banco de Valores, Ocean Bank, el resto como están y Galicia al final. */
+const ordenBancos = ys => { const r = o => { const t = sinAcento(tituloInst(o.x)); return /banco de valores/.test(t) ? 0 : /ocean/.test(t) ? 1 : /galicia/.test(t) ? 3 : 2; };
+  return ys.map((o, n) => [o, n]).sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1]).map(x => x[0]); };
 const INST_SUBS = [["corpo", "Banca Corporativa"], ["middle", "Middle Office"]];
 const subInst = x => x && x.sub === "middle" ? "middle" : "corpo";
 const tituloInst = x => String((x && x.titulo) || "Instructivo").replace(/\s·\s(Middle Office|Banca Corporativa)$/i, "");
@@ -3061,7 +3064,7 @@ function vInstructivos(){
   const botones = `<div class="needs inst-tabs" role="tablist" aria-label="Tipo de instructivo">${INST_SECCIONES.map(([k, t]) =>
     `<button class="need" role="tab" data-act="instSec" data-v="${k}" aria-pressed="${sec === k}"><span class="ic">${ico(k === "bancos" ? "Productos bancarios" : k === "onboarding" ? "_cli" : "_inst")}</span><b>${esc(t)}</b></button>`).join("")}</div>`;
   const secs = botones + `<section class="inst-sec"><p class="small muted inst-sec-d">${esc(actual[2])}</p>${!xs.length ? `<div class="empty">Todavía no hay instructivos en esta sección.</div>`
-    : sec === "bancos" ? INST_SUBS.map(([k, t]) => { const ys = xs.filter(o => subInst(o.x) === k); return ys.length ? `<div class="inst-sub"><h3>${esc(t)}</h3><div class="inst-grid">${ys.map(tarjeta).join("")}</div></div>` : ""; }).join("")
+    : sec === "bancos" ? INST_SUBS.map(([k, t]) => { const ys = ordenBancos(xs.filter(o => subInst(o.x) === k)); return ys.length ? `<div class="inst-sub"><h3>${esc(t)}</h3><div class="inst-grid">${ys.map(tarjeta).join("")}</div></div>` : ""; }).join("")
     : `<div class="inst-grid">${xs.map(tarjeta).join("")}</div>`}</section>`;
   return `<div class="page-head"><div><div class="eyebrow">Instructivos</div><h1>Instructivos</h1>
    <p class="muted">Guías de las plataformas de Neix y datos bancarios para transferir, listos para mandar al cliente.</p></div></div>
