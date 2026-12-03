@@ -204,5 +204,102 @@
   "MEG LAT A": "T+2",
   "MEG CD A": "T+3",
   "BVSA AHO A": "T+0"
- }
+ },
+ "gerentes": {
+  "CHMP INM A": {
+   "gestora": "Bancor Fondos (Champaquí)",
+   "corte": "16:00",
+   "acred": "En el momento",
+   "det": "Horario de operación de 7 a 16 h, días hábiles",
+   "fuente": "https://www.bancorfondos.com.ar/nuestros-fondos/fondo-inmediato"
+  },
+  "CHMP INM B": {
+   "gestora": "Bancor Fondos (Champaquí)",
+   "corte": "16:00",
+   "acred": "En el momento",
+   "det": "Horario de operación de 7 a 16 h, días hábiles",
+   "fuente": "https://www.bancorfondos.com.ar/nuestros-fondos/fondo-inmediato"
+  },
+  "CHMP INP A": {
+   "gestora": "Bancor Fondos (Champaquí)",
+   "corte": "16:00",
+   "acred": "En el momento",
+   "det": "Horario de operación de 7 a 16 h, días hábiles",
+   "fuente": "https://www.bancorfondos.com.ar/nuestros-fondos/fondo-inmediato-plus"
+  },
+  "CHMP INP B": {
+   "gestora": "Bancor Fondos (Champaquí)",
+   "corte": "16:00",
+   "acred": "En el momento",
+   "det": "Horario de operación de 7 a 16 h, días hábiles",
+   "fuente": "https://www.bancorfondos.com.ar/nuestros-fondos/fondo-inmediato-plus"
+  },
+  "COMP LIQ A": {
+   "gestora": "Vinci Compass",
+   "corte": "16:30",
+   "det": "Horario de rescates publicado por la gestora en enero de 2023 (suscripciones hasta las 18 h)",
+   "fuente": "https://latam.vincicompass.com/wp-content/uploads/argentina/Fondos/COMPASS%20OPPORTUNITY/Info%20Relevante%20COMPASS%20OPPORTUNITY/2023-01-10_Hecho%20Relevante%20(Nuevos%20Horarios)_230110.pdf"
+  },
+  "FIMA PRE A": {
+   "gestora": "Fima (Galicia Asset Management)",
+   "corte": "16:30 empresas",
+   "acred": "En el momento",
+   "det": "Personas: rescate online todos los días de 1 a 0 h. Empresas: hasta las 16:30, días hábiles",
+   "fuente": "https://www.fondosfima.com.ar/es/empresas/nuestros-fondos/money-market/fima-premium"
+  },
+  "FIMA PRE B": {
+   "gestora": "Fima (Galicia Asset Management)",
+   "corte": "16:30 empresas",
+   "acred": "En el momento",
+   "det": "Personas: rescate online todos los días de 1 a 0 h. Empresas: hasta las 16:30, días hábiles",
+   "fuente": "https://www.fondosfima.com.ar/es/empresas/nuestros-fondos/money-market/fima-premium"
+  },
+  "FIMA PRE C": {
+   "gestora": "Fima (Galicia Asset Management)",
+   "corte": "16:30 empresas",
+   "acred": "En el momento",
+   "det": "Personas: rescate online todos los días de 1 a 0 h. Empresas: hasta las 16:30, días hábiles",
+   "fuente": "https://www.fondosfima.com.ar/es/empresas/nuestros-fondos/money-market/fima-premium"
+  },
+  "UAL AHO A": {
+   "gestora": "Ualintec",
+   "acred": "En el momento",
+   "det": "Inmediato en la app de Ualá, todos los días a toda hora",
+   "fuente": "https://assets.ctfassets.net/t5yal6u1wvnw/41W2TJDEsUIAKE4gMv8Ggj/c0e7e59b5d0e522e0e5628442f242a70/ficha_unica_ahorro_pesos_2026-10-30.pdf"
+  },
+  "BVSA AHO A": {
+   "gestora": "BAVSA",
+   "fuente": "https://bavsafondos.com/"
+  },
+  "DELT PES A": {
+   "gestora": "Delta Asset Management",
+   "fuente": "https://administration.fs.deltaam.com.ar/fund/factsheet/D026/A/es"
+  },
+  "DELT PES B": {
+   "gestora": "Delta Asset Management",
+   "fuente": "https://administration.fs.deltaam.com.ar/fund/factsheet/D026/A/es"
+  },
+  "DELT PES K": {
+   "gestora": "Delta Asset Management",
+   "fuente": "https://administration.fs.deltaam.com.ar/fund/factsheet/D026/A/es"
+  },
+  "DELT PER A": {
+   "gestora": "Delta Asset Management",
+   "fuente": "https://administration.fs.deltaam.com.ar/fund/factsheet/D025/A/es"
+  },
+  "MEGA PES A": {
+   "gestora": "Mega QM",
+   "fuente": "https://megaqm.com.ar/fondo/megaqm-pesos/"
+  },
+  "MEGA PES B": {
+   "gestora": "Mega QM",
+   "fuente": "https://megaqm.com.ar/fondo/megaqm-pesos/"
+  },
+  "SCHO LIQ A": {
+   "gestora": "Schroders",
+   "fuente": "https://api.schroders.com/document-store/Ficha_Unica_Schroder_Liquidez_ClaseA.pdf"
+  }
+ },
+ "gerentesFecha": "2026-12-03",
+ "gerentesFuente": "Horario de corte y acreditación publicados por cada sociedad gerente (web, ficha única o hecho relevante), relevados el 03/12/2026"
 }
