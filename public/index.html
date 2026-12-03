@@ -171,6 +171,7 @@ ul.clean{margin:0;padding-left:17px;display:grid;gap:5px;font-size:13.5px}
 details.fold{border:1px solid var(--line);border-radius:10px}
 details.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 14px;font-weight:600;font-size:13.5px}
 details.fold>summary::-webkit-details-marker{display:none}
+.fds-g>summary .fds-n{margin:0 auto 0 8px}
 details.fold>summary::after{content:"+";font-size:18px;color:var(--ink-3);font-weight:400}
 details.fold[open]>summary::after{content:"–"}
 details.fold>.in{padding:0 14px 14px}
@@ -331,6 +332,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .optag{font-size:11px;font-weight:600;color:var(--ok);background:var(--ok-bg);border-radius:4px;padding:2px 6px}
 .upl{display:grid;gap:10px;border:1px dashed var(--line-2);border-radius:10px;padding:12px 14px}
 .cobro{background:var(--surface-2);border-radius:var(--r);padding:12px 16px;font-size:13px}
+.fds-ori{margin:14px 0 0;padding:10px 14px;background:var(--surface-2);border-radius:var(--r);color:var(--ink-2)}.fds-ori b{color:var(--ink);font-weight:500}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .warnbox{background:var(--warn-bg);border-radius:var(--r);padding:12px 16px}
@@ -1278,14 +1280,15 @@ function fondosHTML(){
   const familias = [...new Set(F.lista.map(familiaFd))].sort((a, b) => a.localeCompare(b, "es"));
   const ordenar = l => orden === "n" ? l : l.slice().sort((a, b) => { const x = rd(a)[orden], y = rd(b)[orden]; return (y === undefined ? -1e9 : y) - (x === undefined ? -1e9 : x); });
   const fila = f => `<tr data-q="${esc(sinAcento([f.n, f.esp || "", f.tipo, familiaFd(f)].join(" ")))}" data-fam="${esc(familiaFd(f))}"><td>${esc(f.n)}${ed && f.conf ? ` <span class="tiny muted">· a confirmar</span>` : ""}</td><td class="esp">${f.esp ? esc(f.esp) : `<span class="muted">No cotiza en BYMA</span>`}</td><td>${esc(MON_FD[f.mon] || "—")}</td><td class="r">${R ? pctFd(rd(f).m) : "…"}</td><td class="r">${R ? pctFd(rd(f).a) : "…"}</td><td class="r fds-pat">${R ? patFd(rd(f).p, f.mon) : "…"}</td></tr>`;
-  return `<div class="panel fds"><div class="fds-h"><h3 style="margin:0">Fondos que ofrecemos <span class="tiny muted">${F.lista.length}</span></h3><span class="tiny muted">${!R ? "Cargando rendimientos…" : R.error ? "No pudimos traer los rendimientos ahora. Probá más tarde." : `Rendimiento al ${fdate(R.fecha)}: en el año (desde el ${fdate(R.fYtd)}) y últimos 3 meses (desde el ${R.f3m ? fdate(R.f3m) : "—"}).`}</span></div>
+  return `<div class="panel fds"><div class="fds-h"><h3 style="margin:0">Fondos que ofrecemos <span class="tiny muted">${F.lista.length}</span></h3><span class="tiny muted">${!R ? "Cargando rendimientos…" : R.error ? "No pudimos traer los rendimientos ahora. Probá más tarde." : `Rendimiento orientativo al ${fdate(R.fecha)}: en el año (desde el ${fdate(R.fYtd)}) y últimos 3 meses (desde el ${R.f3m ? fdate(R.f3m) : "—"}).`}</span></div>
     <div class="search fds-q">${ico("_search")}<input class="input" id="fd_q" type="search" placeholder="Buscá un fondo, una sociedad gerente o la especie" autocomplete="off" aria-label="Buscar fondos" value="${esc(S.fdQ || "")}"></div>
     <div class="fds-bar"><div class="chips fds-t">${[["", "Todos"]].concat(tipos.map(t => [t, t])).map(([t, l]) => `<button class="chip" data-act="fdTipo" data-v="${esc(t)}" aria-pressed="${(S.fdTipo || "") === t}">${esc(l)}${t ? ` · ${F.lista.filter(f => f.tipo === t).length}` : ""}</button>`).join("")}</div>
       <select class="input fds-fam" id="fd_fam" aria-label="Familia de fondos"><option value="">Todas las familias</option>${familias.map(x => `<option ${S.fdFam === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
       <div class="seg fds-o"><span class="tiny muted">Ordenar</span>${[["n","Nombre"],["m","En el año"],["a","3 meses"],["p","Patrimonio"]].map(([k, l]) => `<button data-act="fdOrden" data-v="${k}" aria-pressed="${orden === k}">${l}</button>`).join("")}</div></div>
     ${tipos.map(t => `<details class="fold fds-g" data-tipo="${esc(t)}"><summary>${esc(t)} <span class="tiny muted fds-n">${F.lista.filter(f => f.tipo === t).length}</span></summary><div class="in"><div class="tw"><table class="fds-tab"><thead><tr><th>Fondo</th><th>Especie BYMA</th><th>Moneda</th><th class="r">En el año</th><th class="r">3 meses</th><th class="r">Patrimonio</th></tr></thead><tbody>${ordenar(F.lista.filter(f => f.tipo === t)).map(fila).join("")}</tbody></table></div></div></details>`).join("")}
     <p class="small muted fds-nada" hidden>No hay fondos con esa búsqueda.</p>
-    <p class="tiny muted" style="margin:12px 0 0">Fuente: valor de cuotaparte y patrimonio informados a la Cámara Argentina de FCI (vía ArgentinaDatos). Los fondos sin dato no informan a la Cámara o tienen otro nombre. Rendimientos pasados no aseguran rendimientos futuros.</p></div>`;
+    <p class="small fds-ori"><b>Datos orientativos.</b> Rendimiento directo del período, calculado con el valor de cuotaparte, sin ajustar por renta o dividendos que pague el fondo y con fechas que pueden correrse algunos días. Puede no coincidir con otras plataformas. Antes de pasarle un número al cliente, confirmalo con la Mesa.</p>
+    <p class="tiny muted" style="margin:8px 0 0">Fuente: valor de cuotaparte y patrimonio informados a la Cámara Argentina de FCI (vía ArgentinaDatos). Los fondos sin dato no informan a la Cámara o tienen otro nombre. Rendimientos pasados no aseguran rendimientos futuros.</p></div>`;
 }
 function fondosFiltrar(){
   const box = $(".fds"); if (!box) return;
