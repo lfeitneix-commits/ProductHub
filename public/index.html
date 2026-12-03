@@ -333,6 +333,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .upl{display:grid;gap:10px;border:1px dashed var(--line-2);border-radius:10px;padding:12px 14px}
 .cobro{background:var(--surface-2);border-radius:var(--r);padding:12px 16px;font-size:13px}
 .fds-ori{margin:14px 0 0;padding:10px 14px;background:var(--surface-2);border-radius:var(--r);color:var(--ink-2)}.fds-ori b{color:var(--ink);font-weight:500}
+.fds-th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}.fds-th button i{font-style:normal;opacity:.45;font-size:11px}.fds-th button[aria-pressed=true]{color:var(--ink)}.fds-th button[aria-pressed=true] i{opacity:1}.fds-th button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:3px}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .warnbox{background:var(--warn-bg);border-radius:var(--r);padding:12px 16px}
@@ -1276,16 +1277,18 @@ function fondosHTML(){
   if (!S.fondos) return `<div class="panel"><h3>Fondos que ofrecemos</h3><p class="small muted">Cargando…</p></div>`;
   const F = S.fondos, ed = puedeGestionar(), tipos = (F.tipos || []).filter(t => F.lista.some(f => f.tipo === t));
   if (S.rend === undefined) { S.rend = null; rdCargar(new Set(F.lista.map(f => f.cafci).filter(Boolean)), Object.fromEntries(F.lista.filter(f => f.cafci && f.cafciAnt).map(f => [f.cafci, f.cafciAnt]))).then(r => { S.rend = r; }).catch(() => { S.rend = {error: true, r: {}}; }).then(() => { if (route().startsWith("p-fci")) softRender(); }); }
-  const R = S.rend, rd = f => (R && R.r && f.cafci && R.r[f.cafci]) || {}, orden = S.fdOrden || "n";
+  const R = S.rend, rd = f => (R && R.r && f.cafci && R.r[f.cafci]) || {}, orden = S.fdOrden || "n", asc = !!S.fdAsc;
   const familias = [...new Set(F.lista.map(familiaFd))].sort((a, b) => a.localeCompare(b, "es"));
-  const ordenar = l => orden === "n" ? l : l.slice().sort((a, b) => { const x = rd(a)[orden], y = rd(b)[orden]; return (y === undefined ? -1e9 : y) - (x === undefined ? -1e9 : x); });
+  const ordenar = l => orden === "n" ? (asc ? l.slice().sort((a, b) => b.n.localeCompare(a.n, "es")) : l) : l.slice().sort((a, b) => { const x = rd(a)[orden], y = rd(b)[orden];   // los que no tienen dato van siempre al final
+    if (x === undefined || y === undefined) return (x === undefined) - (y === undefined); return asc ? x - y : y - x; });
+  const th = (k, l, r) => `<th class="${r ? "r " : ""}fds-th"><button type="button" data-act="fdOrden" data-v="${k}" aria-pressed="${orden === k}" title="Ordenar por ${l.toLowerCase()}">${l}<i>${orden === k ? (k === "n" ? (asc ? "↑" : "↓") : (asc ? "↑" : "↓")) : "↕"}</i></button></th>`;
   const fila = f => `<tr data-q="${esc(sinAcento([f.n, f.esp || "", f.tipo, familiaFd(f)].join(" ")))}" data-fam="${esc(familiaFd(f))}"><td>${esc(f.n)}${ed && f.conf ? ` <span class="tiny muted">· a confirmar</span>` : ""}</td><td class="esp">${f.esp ? esc(f.esp) : `<span class="muted">No cotiza en BYMA</span>`}</td><td>${esc(MON_FD[f.mon] || "—")}</td><td class="r">${R ? pctFd(rd(f).m) : "…"}</td><td class="r">${R ? pctFd(rd(f).a) : "…"}</td><td class="r fds-pat">${R ? patFd(rd(f).p, f.mon) : "…"}</td></tr>`;
   return `<div class="panel fds"><div class="fds-h"><h3 style="margin:0">Fondos que ofrecemos <span class="tiny muted">${F.lista.length}</span></h3><span class="tiny muted">${!R ? "Cargando rendimientos…" : R.error ? "No pudimos traer los rendimientos ahora. Probá más tarde." : `Rendimiento orientativo al ${fdate(R.fecha)}: en el año (desde el ${fdate(R.fYtd)}) y últimos 3 meses (desde el ${R.f3m ? fdate(R.f3m) : "—"}).`}</span></div>
     <div class="search fds-q">${ico("_search")}<input class="input" id="fd_q" type="search" placeholder="Buscá un fondo, una sociedad gerente o la especie" autocomplete="off" aria-label="Buscar fondos" value="${esc(S.fdQ || "")}"></div>
     <div class="fds-bar"><div class="chips fds-t">${[["", "Todos"]].concat(tipos.map(t => [t, t])).map(([t, l]) => `<button class="chip" data-act="fdTipo" data-v="${esc(t)}" aria-pressed="${(S.fdTipo || "") === t}">${esc(l)}${t ? ` · ${F.lista.filter(f => f.tipo === t).length}` : ""}</button>`).join("")}</div>
       <select class="input fds-fam" id="fd_fam" aria-label="Familia de fondos"><option value="">Todas las familias</option>${familias.map(x => `<option ${S.fdFam === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
-      <div class="seg fds-o"><span class="tiny muted">Ordenar</span>${[["n","Nombre"],["m","En el año"],["a","3 meses"],["p","Patrimonio"]].map(([k, l]) => `<button data-act="fdOrden" data-v="${k}" aria-pressed="${orden === k}">${l}</button>`).join("")}</div></div>
-    ${tipos.map(t => `<details class="fold fds-g" data-tipo="${esc(t)}"><summary>${esc(t)} <span class="tiny muted fds-n">${F.lista.filter(f => f.tipo === t).length}</span></summary><div class="in"><div class="tw"><table class="fds-tab"><thead><tr><th>Fondo</th><th>Especie BYMA</th><th>Moneda</th><th class="r">En el año</th><th class="r">3 meses</th><th class="r">Patrimonio</th></tr></thead><tbody>${ordenar(F.lista.filter(f => f.tipo === t)).map(fila).join("")}</tbody></table></div></div></details>`).join("")}
+      <div class="seg fds-o"><span class="tiny muted">Ordenar</span>${[["n","Nombre"],["m","En el año"],["a","3 meses"],["p","Patrimonio"]].map(([k, l]) => `<button data-act="fdOrden" data-v="${k}" aria-pressed="${orden === k}">${l}${orden === k && k !== "n" ? (asc ? " ↑" : " ↓") : ""}</button>`).join("")}</div></div>
+    ${tipos.map(t => `<details class="fold fds-g" data-tipo="${esc(t)}"><summary>${esc(t)} <span class="tiny muted fds-n">${F.lista.filter(f => f.tipo === t).length}</span></summary><div class="in"><div class="tw"><table class="fds-tab"><thead><tr>${th("n", "Fondo")}<th>Especie BYMA</th><th>Moneda</th>${th("m", "En el año", 1)}${th("a", "3 meses", 1)}${th("p", "Patrimonio", 1)}</tr></thead><tbody>${ordenar(F.lista.filter(f => f.tipo === t)).map(fila).join("")}</tbody></table></div></div></details>`).join("")}
     <p class="small muted fds-nada" hidden>No hay fondos con esa búsqueda.</p>
     <p class="small fds-ori"><b>Datos orientativos.</b> Rendimiento directo del período, calculado con el valor de cuotaparte, sin ajustar por renta o dividendos que pague el fondo y con fechas que pueden correrse algunos días. Puede no coincidir con otras plataformas. Antes de pasarle un número al cliente, confirmalo con la Mesa.</p>
     <p class="tiny muted" style="margin:8px 0 0">Fuente: valor de cuotaparte y patrimonio informados a la Cámara Argentina de FCI (vía ArgentinaDatos). Los fondos sin dato no informan a la Cámara o tienen otro nombre. Rendimientos pasados no aseguran rendimientos futuros.</p></div>`;
@@ -3194,7 +3197,10 @@ document.addEventListener("click", e => {
   else if (a==="fNeed") { const i = S.fNeeds.indexOf(v); i>=0 ? S.fNeeds.splice(i,1) : S.fNeeds.push(v); render(); }
   else if (a==="goCat") { S.fCat = v; S.fNeeds = []; S.q = ""; }
   else if (a==="qClear") { S.q = ""; render(); }
-  else if (a==="fdOrden") { S.fdOrden = v; S.fdAbiertos = [...document.querySelectorAll(".fds-g[open]")].map(g => g.dataset.tipo); render(); }
+  else if (a==="fdOrden") { S.fdAsc = (S.fdOrden || "n") === v ? !S.fdAsc : false; S.fdOrden = v;
+    const ab = [...document.querySelectorAll(".fds-g[open]")].map(g => g.dataset.tipo);
+    S.fdAbiertos = ab.length ? ab : [...document.querySelectorAll(".fds-g:not([hidden])")].slice(0, 1).map(g => g.dataset.tipo);   // si no había ninguno abierto, abre el primero para que se vea el orden
+    const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if (a==="fdTipo") { S.fdTipo = v; document.querySelectorAll('[data-act="fdTipo"]').forEach(x => x.setAttribute("aria-pressed", String((x.dataset.v || "") === v))); fondosFiltrar(); }
   else if (a==="clearF") { S.q=""; S.fUnidad=""; S.fCat=""; S.fGrupo=""; S.fEstado=""; S.fNeeds=[]; S.fFav=false; render(); }
   else if (a==="fGrupo") { S.fGrupo = S.fGrupo === v && v ? "" : v; render(); }
