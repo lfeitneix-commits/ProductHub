@@ -1200,8 +1200,10 @@ const MON_FD = {ARS:"Pesos", "USD EXT":"USD cable", USD:"USD MEP"};
 /* Rendimientos: valor de cuotaparte que los fondos informan a la Cámara Argentina de FCI (API pública de ArgentinaDatos, sin clave).
    Se compara el último dato con el cierre del año anterior y con el de hace 3 meses. La fuente tiene días incompletos
    (desde 2026 guarda pocos fondos por día), así que solo se usa un día si trae la mayoría de los fondos. Se guarda en el navegador por un día. */
-const RD_KEY = "neix-hub-rend-v6", RD_API = "https://api.argentinadatos.com/v1/finanzas/fci/", RD_CATS = ["mercadoDinero","rentaFija","rentaVariable","rentaMixta","otros"];
-async function rdCargar(nombres, anteriores = {}){   // anteriores: nombre actual -> nombre con el que figura en el histórico (fondos que cambiaron de nombre)
+const RD_KEY = "neix-hub-rend-v7", RD_API = "https://api.argentinadatos.com/v1/finanzas/fci/", RD_CATS = ["mercadoDinero","rentaFija","rentaVariable","rentaMixta","otros"];
+/* Nombre normalizado para vincular un fondo sin "nombre en la CAFCI" con el de la Cámara (solo si coincide exacto). */
+const normFd = t => sinAcento(t).replace(/ley n?.?\s*27\.?743/g, "").replace(/\bcl(ase|\.)?\s*/g, "clase ").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+async function rdCargar(nombres, anteriores = {}, sinCafci = []){   // anteriores: nombre actual -> nombre con el que figura en el histórico (fondos que cambiaron de nombre)
   Object.values(anteriores).forEach(a => nombres.add(a));
   try { const c = JSON.parse(localStorage.getItem(RD_KEY) || "null"); if (c && c.dia === todayISO() && c.r) return c; } catch(_) {}
   const get = async (cat, f, intento = 0) => {
@@ -1213,6 +1215,8 @@ async function rdCargar(nombres, anteriores = {}){   // anteriores: nombre actua
   };
   const porCat = await Promise.all(RD_CATS.map(c => get(c, "ultimo").catch(() => [])));
   const RD_RF = new Set((porCat[RD_CATS.indexOf("rentaFija")] || []).map(x => x && x.fondo)), lista = porCat.flat();
+  const idx = {}; lista.forEach(x => { if (x && x.fondo) { const k = normFd(x.fondo); (idx[k] = idx[k] || new Set()).add(x.fondo); } });
+  const alias = {}; sinCafci.forEach(n => { const m = idx[normFd(n)]; if (m && m.size === 1) { alias[n] = [...m][0]; nombres.add(alias[n]); } });
   const ult = {}; let fecha = "";
   lista.forEach(x => { if (x && x.fondo && nombres.has(x.fondo)) { ult[x.fondo] = [x.vcp, x.fecha, x.patrimonio]; if (x.fecha > fecha) fecha = x.fecha; } });
   if (!fecha) throw new Error("sin datos");
@@ -1236,7 +1240,7 @@ async function rdCargar(nombres, anteriores = {}){   // anteriores: nombre actua
   };
   const hace3m = new Date(fecha + "T12:00:00Z"); hace3m.setUTCMonth(hace3m.getUTCMonth() - 3);
   const [ytd, tres] = await Promise.all([enFecha((+fecha.slice(0, 4) - 1) + "-12-31", false), enFecha(hace3m.toISOString().slice(0, 10), true)]);
-  const out = {dia: todayISO(), fecha, fYtd: ytd.f, f3m: tres.f, anio: fecha.slice(0, 4), r: {}};
+  const out = {dia: todayISO(), fecha, fYtd: ytd.f, f3m: tres.f, anio: fecha.slice(0, 4), r: {}, alias};
   Object.entries(ult).forEach(([n, [v, f, pat]]) => {
     if (!v || (Date.parse(fecha) - Date.parse(f)) / 864e5 > 7) return;   // sin dato reciente
     const b0 = ytd.m[n] || ytd.m[anteriores[n]], b1 = tres.m[n] || tres.m[anteriores[n]];
@@ -1295,8 +1299,8 @@ function fondosHTML(){
   if (S.fondos === undefined) { S.fondos = null; fetch("data/config/fondos.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fondos = j || {lista:[], tipos:[]}; if (route().startsWith("p-fci")) softRender(); }); }
   if (!S.fondos) return `<div class="panel"><h3>Fondos que ofrecemos</h3><p class="small muted">Cargando…</p></div>`;
   const F = S.fondos, ed = puedeGestionar(), tipos = (F.tipos || []).filter(t => F.lista.some(f => f.tipo === t));
-  if (S.rend === undefined) { S.rend = null; rdCargar(new Set(F.lista.map(f => f.cafci).filter(Boolean)), Object.fromEntries(F.lista.filter(f => f.cafci && f.cafciAnt).map(f => [f.cafci, f.cafciAnt]))).then(r => { S.rend = r; }).catch(() => { S.rend = {error: true, r: {}}; }).then(() => { if (route().startsWith("p-fci")) softRender(); }); }
-  const R = S.rend, rd = f => (R && R.r && f.cafci && R.r[f.cafci]) || {}, orden = S.fdOrden || "n", asc = !!S.fdAsc;
+  if (S.rend === undefined) { S.rend = null; rdCargar(new Set(F.lista.map(f => f.cafci).filter(Boolean)), Object.fromEntries(F.lista.filter(f => f.cafci && f.cafciAnt).map(f => [f.cafci, f.cafciAnt])), F.lista.filter(f => !f.cafci).map(f => f.n)).then(r => { S.rend = r; }).catch(() => { S.rend = {error: true, r: {}}; }).then(() => { if (route().startsWith("p-fci")) softRender(); }); }
+  const R = S.rend, rd = f => { const k = f.cafci || (R && R.alias && R.alias[f.n]); return (R && R.r && k && R.r[k]) || {}; }, orden = S.fdOrden || "n", asc = !!S.fdAsc;
   const familias = [...new Set(F.lista.map(familiaFd))].sort((a, b) => a.localeCompare(b, "es"));
   const ordenar = l => orden === "n" ? (asc ? l.slice().sort((a, b) => b.n.localeCompare(a.n, "es")) : l) : l.slice().sort((a, b) => { const x = rd(a)[orden], y = rd(b)[orden];   // los que no tienen dato van siempre al final
     if (x === undefined || y === undefined) return (x === undefined) - (y === undefined); return asc ? x - y : y - x; });
