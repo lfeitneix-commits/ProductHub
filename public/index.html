@@ -339,9 +339,9 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .fds-th button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fds-th button[aria-pressed=true] i{color:var(--bg)}
 .fds-th button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 th.fds-th:not(.r) button{margin:-4px 0 -4px -9px}
-.fds-res{white-space:nowrap}.fds-ac{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;background:var(--surface-2);color:var(--ink-2)}.fds-ac-momento{background:#E3F1E7;color:#22663A}
+.fds-res{white-space:normal;line-height:1.35}.fds-ac{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;background:var(--surface-2);color:var(--ink-2)}.fds-ac-momento{background:#E3F1E7;color:#22663A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fds-ac-momento{background:#1F3A28;color:#9BD3AC}}:root[data-theme="dark"] .fds-ac-momento{background:#1F3A28;color:#9BD3AC}
-.fds-mm{margin:2px 0 10px}
+.fds-mm{margin:2px 0 10px}.fds-corte{display:block;font-size:11.5px;color:var(--ink-2);margin-top:2px}.fds-src{font-size:11px;color:var(--ink-3);margin-left:6px}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .warnbox{background:var(--warn-bg);border-radius:var(--r);padding:12px 16px}
@@ -1284,7 +1284,11 @@ const patFd = (v, mon) => { if (!v) return `<span class="muted">—</span>`; con
    Acreditación (money market): en el momento o al cierre del día; se carga a mano en Gestión. */
 const ACRED_FD = {"En el momento": "momento", "Al cierre": "cierre"};   // valor guardado -> clase
 const plazoFd = f => f.plazo || (S.fdPlazos && S.fdPlazos.plazos && f.esp && S.fdPlazos.plazos[f.esp]) || "";
-const rescateFd = f => { const pz = plazoFd(f), ac = ACRED_FD[f.acred]; return pz || ac ? `${pz ? esc(pz) : ""}${ac ? `<span class="fds-ac fds-ac-${ac}">${esc(f.acred.toLowerCase())}</span>` : ""}` : `<span class="muted">—</span>`; };
+/* Horario de corte y acreditación publicados por la sociedad gerente (data/config/fondos-plazos.json › gerentes, por especie); Gestión puede pisarlos. */
+const gerFd = f => (S.fdPlazos && S.fdPlazos.gerentes && f.esp && S.fdPlazos.gerentes[f.esp]) || {};
+const rescateFd = f => { const g = gerFd(f), pz = plazoFd(f), acred = f.acred || g.acred || "", ac = ACRED_FD[acred], corte = f.corte || g.corte || "", det = !f.acred && g.det ? g.det : "";
+  if (!pz && !ac && !corte) return `<span class="muted">—</span>`;
+  return `${pz ? esc(pz) : ""}${ac ? `<span class="fds-ac fds-ac-${ac}"${det ? ` title="${esc(det)}"` : ""}>${esc(acred.toLowerCase())}</span>` : ""}${corte ? `<span class="fds-corte">corte ${esc(corte)}</span>` : ""}${g.fuente && !f.corte && !f.acred ? `<a class="fds-src" href="${esc(g.fuente)}" target="_blank" rel="noopener" title="Fuente: ${esc(g.gestora || "sociedad gerente")}">fuente</a>` : ""}`; };
 function fondosHTML(){
   if (S.fdPlazos === undefined) { S.fdPlazos = null; fetch("data/config/fondos-plazos.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fdPlazos = j || {plazos: {}}; const r = route(); if (r.startsWith("p-fci") || r === "gestion") softRender(); }); }
   if (S.fondos === undefined) { S.fondos = null; fetch("data/config/fondos.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fondos = j || {lista:[], tipos:[]}; if (route().startsWith("p-fci")) softRender(); }); }
@@ -1302,7 +1306,7 @@ function fondosHTML(){
     <div class="fds-bar"><div class="chips fds-t">${[["", "Todos"]].concat(tipos.map(t => [t, t])).map(([t, l]) => `<button class="chip" data-act="fdTipo" data-v="${esc(t)}" aria-pressed="${(S.fdTipo || "") === t}">${esc(l)}${t ? ` · ${F.lista.filter(f => f.tipo === t).length}` : ""}</button>`).join("")}</div>
       <select class="input fds-fam" id="fd_fam" aria-label="Familia de fondos"><option value="">Todas las familias</option>${familias.map(x => `<option ${S.fdFam === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
       <div class="seg fds-o"><span class="tiny muted">Ordenar</span>${[["n","Nombre"],["m","En el año"],["a","3 meses"],["p","Patrimonio"]].map(([k, l]) => `<button data-act="fdOrden" data-v="${k}" aria-pressed="${orden === k}">${l}${orden === k && k !== "n" ? (asc ? " ↑" : " ↓") : ""}</button>`).join("")}</div></div>
-    ${tipos.map(t => `<details class="fold fds-g" data-tipo="${esc(t)}"><summary>${esc(t)} <span class="tiny muted fds-n">${F.lista.filter(f => f.tipo === t).length}</span></summary><div class="in">${t === "Money Market" ? `<p class="small muted fds-mm">Rescate: T+0 es el mismo día. "En el momento" acredita apenas se pide el rescate; "al cierre", al final de la jornada.${F.lista.some(f => f.tipo === t && f.acred) ? "" : ed ? ` Todavía no está cargado en qué momento acredita cada fondo: se completa en <a href="#gestion">Gestión</a> › Equipo y contenido › Fondos.` : ""}</p>` : ""}<div class="tw"><table class="fds-tab"><thead><tr>${th("n", "Fondo")}<th>Especie BYMA</th><th>Moneda</th><th title="Plazo en que el cliente recibe la plata al rescatar">Rescate</th>${th("m", "En el año", 1)}${th("a", "3 meses", 1)}${th("p", "Patrimonio", 1)}</tr></thead><tbody>${ordenar(F.lista.filter(f => f.tipo === t)).map(fila).join("")}</tbody></table></div></div></details>`).join("")}
+    ${tipos.map(t => `<details class="fold fds-g" data-tipo="${esc(t)}"><summary>${esc(t)} <span class="tiny muted fds-n">${F.lista.filter(f => f.tipo === t).length}</span></summary><div class="in">${t === "Money Market" ? `<p class="small muted fds-mm">Rescate: T+0 es el mismo día. "En el momento" acredita apenas se pide el rescate; "al cierre", al final de la jornada.${F.lista.some(f => f.tipo === t && f.acred) ? "" : ed ? ` Todavía no está cargado en qué momento acredita cada fondo: se completa en <a href="#gestion">Gestión</a> › Equipo y contenido › Fondos.` : ""}</p>` : ""}<div class="tw"><table class="fds-tab"><thead><tr>${th("n", "Fondo")}<th>Especie BYMA</th><th>Moneda</th><th title="Plazo en que el cliente recibe la plata al rescatar y horario de corte de la sociedad gerente">Rescate</th>${th("m", "En el año", 1)}${th("a", "3 meses", 1)}${th("p", "Patrimonio", 1)}</tr></thead><tbody>${ordenar(F.lista.filter(f => f.tipo === t)).map(fila).join("")}</tbody></table></div></div></details>`).join("")}
     <p class="small muted fds-nada" hidden>No hay fondos con esa búsqueda.</p>
     <p class="small fds-ori"><b>Datos orientativos.</b> El plazo de rescate sale de BYMA. Rendimiento directo del período, calculado con el valor de cuotaparte, sin ajustar por renta o dividendos que pague el fondo y con fechas que pueden correrse algunos días. Puede no coincidir con otras plataformas. Antes de pasarle un número al cliente, confirmalo con la Mesa.</p>
     <p class="tiny muted" style="margin:8px 0 0">Fuente: valor de cuotaparte y patrimonio informados a la Cámara Argentina de FCI (vía ArgentinaDatos). Los fondos sin dato no informan a la Cámara o tienen otro nombre. Rendimientos pasados no aseguran rendimientos futuros.</p></div>`;
@@ -2948,16 +2952,17 @@ function fondosEdHTML(){
   return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Fondos que ofrecemos</h3><p class="small muted" style="margin:4px 0 0">Se muestran en la ficha de Fondos comunes de inversión, con su rendimiento. "Nombre en la CNV/CAFCI" es como figura el fondo en la Cámara: sirve para traer el rendimiento.</p></div>
     <button class="btn" data-act="fdAdd">${ico("_plus")}Agregar fondo</button></div>
     <div class="search ges-search" style="margin:12px 0">${ico("_search")}<input class="input" id="fdEdQ" type="search" placeholder="Buscar fondo por nombre, tipo o especie" value="${esc(S.fdEdQ || "")}" aria-label="Buscar fondo" autocomplete="off"></div>
-    <div class="tw" style="max-height:560px;overflow:auto"><table class="eq-t fd-t"><thead><tr><th>Fondo</th><th>Tipo</th><th>Especie</th><th>Moneda</th><th>Rescate</th><th>Acreditación</th><th>Nombre en la CNV/CAFCI</th><th></th></tr></thead><tbody>
+    <div class="tw" style="max-height:560px;overflow:auto"><table class="eq-t fd-t"><thead><tr><th>Fondo</th><th>Tipo</th><th>Especie</th><th>Moneda</th><th>Rescate</th><th>Corte</th><th>Acreditación</th><th>Nombre en la CNV/CAFCI</th><th></th></tr></thead><tbody>
     ${l.map((f, i) => `<tr data-q="${esc(sinAcento([f.n, f.tipo, f.esp].join(" ")))}"><td data-l="Fondo"><input class="input" data-fd="${i}" data-f="n" value="${esc(f.n || "")}" placeholder="Nombre del fondo"></td>
       <td data-l="Tipo"><select class="input" data-fd="${i}" data-f="tipo">${tipos.map(t => `<option ${t === f.tipo ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></td>
       <td data-l="Especie"><input class="input" data-fd="${i}" data-f="esp" value="${esc(f.esp || "")}" placeholder="Ticker en BYMA"></td>
       <td data-l="Moneda"><select class="input" data-fd="${i}" data-f="mon">${[["ARS","Pesos"],["USD","USD MEP"],["USD EXT","USD cable"]].map(([k, t]) => `<option value="${k}" ${k === (f.mon || "ARS") ? "selected" : ""}>${t}</option>`).join("")}</select></td>
       <td data-l="Rescate"><select class="input" data-fd="${i}" data-f="plazo"><option value="">${(S.fdPlazos && S.fdPlazos.plazos && S.fdPlazos.plazos[f.esp]) ? "BYMA: " + esc(S.fdPlazos.plazos[f.esp]) : "Sin dato"}</option>${["T+0","T+1","T+2","T+3","T+5"].map(x => `<option ${f.plazo === x ? "selected" : ""}>${x}</option>`).join("")}</select></td>
+      <td data-l="Corte"><input class="input" data-fd="${i}" data-f="corte" value="${esc(f.corte || "")}" placeholder="${esc(gerFd(f).corte || "ej.: 15:00")}" style="width:84px"></td>
       <td data-l="Acreditación"><select class="input" data-fd="${i}" data-f="acred"><option value="">—</option>${Object.keys(ACRED_FD).map(k => `<option ${f.acred === k ? "selected" : ""}>${k}</option>`).join("")}</select></td>
       <td data-l="CAFCI"><input class="input" data-fd="${i}" data-f="cafci" value="${esc(f.cafci || "")}" placeholder="Sin vincular"></td>
       <td><button class="btn ghost icon" data-act="fdDel" data-v="${i}" aria-label="Quitar ${esc(f.n || "este fondo")}">${ico("_trash")}</button></td></tr>`).join("")}
-    <tr class="fd-nada" hidden><td colspan="8" class="muted small">Sin fondos con esa búsqueda.</td></tr></tbody></table></div>
+    <tr class="fd-nada" hidden><td colspan="9" class="muted small">Sin fondos con esa búsqueda.</td></tr></tbody></table></div>
     <div class="eq-pie"><span class="tiny muted">${l.length} fondos · ${l.filter(f => f.cafci).length} con rendimiento vinculado.</span><button class="btn primary" data-act="fdSave">Guardar fondos</button></div></div>`;
 }
 function fdEdFiltrar(){
@@ -2967,9 +2972,9 @@ function fdEdFiltrar(){
 }
 async function fdGuardar(b){
   const lista = (S.fondEd || []).map(f => Object.assign({}, f, {n: String(f.n || "").trim(), esp: String(f.esp || "").trim(), cafci: String(f.cafci || "").trim()})).filter(f => f.n)
-    .map(f => { ["esp", "cafci", "plazo", "acred"].forEach(k => { if (!f[k]) delete f[k]; }); return f; });
+    .map(f => { ["esp", "cafci", "plazo", "acred", "corte"].forEach(k => { f[k] = String(f[k] || "").trim(); if (!f[k]) delete f[k]; }); return f; });
   if (!S.db) return;
-  if (!await confirmarCambios(listaCambios(S.fondos.lista || [], lista, f => f.n, [["n","Nombre"],["tipo","Tipo"],["esp","Especie"],["mon","Moneda"],["plazo","Rescate"],["acred","Acreditación"],["cafci","Nombre en CAFCI"]]), "de los fondos")) return;
+  if (!await confirmarCambios(listaCambios(S.fondos.lista || [], lista, f => f.n, [["n","Nombre"],["tipo","Tipo"],["esp","Especie"],["mon","Moneda"],["plazo","Rescate"],["corte","Horario de corte"],["acred","Acreditación"],["cafci","Nombre en CAFCI"]]), "de los fondos")) return;
   lista.forEach(f => delete f._o);
   b.disabled = true; b.textContent = "Guardando…";
   try { window.neixQue = "editó los fondos"; const doc = Object.assign({}, S.fondos, {lista}); await S.db.doc("config/fondos").set(doc); S.fondos = doc; S.fondEd = null; S.rend = undefined; try { localStorage.removeItem(RD_KEY); } catch(_) {} toast("Fondos guardados"); render(); }
