@@ -298,6 +298,13 @@
   "SCHO LIQ A": {
    "gestora": "Schroders",
    "fuente": "https://api.schroders.com/document-store/Ficha_Unica_Schroder_Liquidez_ClaseA.pdf"
+  },
+  "Compass Liquidez Cl.B": {
+   "gestora": "Vinci Compass",
+   "corte": "16:30",
+   "det": "Horario de rescates publicado por la gestora en enero de 2023 (suscripciones hasta las 18 h)",
+   "fuente": "https://latam.vincicompass.com/wp-content/uploads/argentina/Fondos/COMPASS%20OPPORTUNITY/Info%20Relevante%20COMPASS%20OPPORTUNITY/2023-01-10_Hecho%20Relevante%20(Nuevos%20Horarios)_230110.pdf",
+   "plazo": "T+0"
   }
  },
  "gerentesFecha": "2026-12-03",
