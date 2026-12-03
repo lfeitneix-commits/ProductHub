@@ -343,6 +343,7 @@ th.fds-th:not(.r) button{margin:-4px 0 -4px -9px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fds-ac-momento{background:#1F3A28;color:#9BD3AC}}:root[data-theme="dark"] .fds-ac-momento{background:#1F3A28;color:#9BD3AC}
 .sim-prod{scroll-margin-top:90px}
 .fds-mm{margin:2px 0 10px}.fds-r1{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.fds-r1 b{font-weight:500}.fds-corte{font-size:12px;color:var(--ink-2);white-space:nowrap}.fds-src{font-size:12px;color:var(--ink-3);text-decoration:none}.fds-src:hover{color:var(--ink)}
+.oper{list-style:none;padding-left:0;margin:0;display:grid;gap:9px;font-size:14px;line-height:1.5}.oper li{padding-left:16px;position:relative}.oper li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--ink-3)}.oper b{font-weight:600}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .warnbox{background:var(--warn-bg);border-radius:var(--r);padding:12px 16px}
@@ -1341,6 +1342,7 @@ function playbook(p){
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1]?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
     <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)} ${esc(RISK_TXT[p.riesgoNivel])}</span></div></div>
    ${simProdHTML(p)}
+   ${(i.operacion || []).filter(Boolean).length ? `<div class="panel"><h3>Cómo es la operación</h3><ul class="clean oper">${i.operacion.filter(Boolean).map(x => { const m = String(x).match(/^([^:]{2,40}):\s+(.*)$/); return `<li>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(x)}</li>`; }).join("")}</ul></div>` : ""}
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
    ${teoriaHTML(i)}${p.id === "fci" ? fondosHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
@@ -1363,10 +1365,10 @@ const ED = {
   cab: [["nombre","Nombre","text"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
   cli: [["cliente.titular","Titular","text","qué le resuelve al cliente, en una frase"],["cliente.bajada","Bajada","area"],["cliente.queEs","De qué se trata","area"],["cliente.paraQuien","Para quién es","area"],["cliente.beneficios","Beneficios","pairs"],["cliente.comoFunciona","Cómo funciona","list","Paso"],["cliente.aTener","Lo que tenés que saber","list","Aclaración"],["cliente.enNeix","En Neix","area"]],
   dat: [["cliente.ficha.moneda","Moneda","text"],["cliente.ficha.plazo","Plazo","text"],["cliente.ficha.riesgo","Riesgo (texto)","text"],["riesgoNivel","Nivel de riesgo","riesgo"],["cliente.ficha.minimo","Monto mínimo","text"],["cliente.ficha.liquidez","Liquidez","text"],["cliente.ficha.mercado","Dónde opera","text"],["impuestos","Tratamiento impositivo","imp","instrumentos del cuadro impositivo que aplican a este producto"]],
-  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
+  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.operacion","Cómo es la operación","list","Punto"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
 };
 function edEstado(id){
-  if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
+  if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.operacion","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }
   return S.ed;
 }
 function edCampo([k, l, t, ayuda]){
@@ -1424,7 +1426,7 @@ async function save(id){
   const base = S.byId[id]; if (base.onePager && !base.onePager.repo) p.onePager = base.onePager; else if (!base.onePager) delete p.onePager;   // el one pager se maneja aparte
   p.nombre = String(p.nombre || "").trim(); if (!p.nombre) { toast("La ficha necesita un nombre"); S.ed.sec = "cab"; render(); return; }
   if (!(p.unidades || []).length) { toast("Elegí al menos un área"); S.ed.sec = "cab"; render(); return; }
-  ["cliente.comoFunciona","cliente.aTener","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => String(x || "").trim()).filter(Boolean)));
+  ["cliente.comoFunciona","cliente.aTener","interno.operacion","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => String(x || "").trim()).filter(Boolean)));
   ["cliente.beneficios","interno.ventajas"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => [String(x[0] || "").trim(), String(x[1] || "").trim()]).filter(x => x[0] || x[1])));
   if (!await confirmarCambios(fichaCambios(base, p), "de " + p.nombre)) return;
   p.ultimaRevision = todayISO(); p.editadoEl = new Date().toISOString();
