@@ -207,7 +207,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .fds-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}.fds-q{margin-bottom:10px}.fds-t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .fds-fam{width:auto;min-height:34px;padding:5px 10px;font-size:13px}.fds-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.fds-bar .fds-t{margin-bottom:0}.fds-o{display:inline-flex;align-items:center}.fds-o .tiny{padding:0 8px}
 .fds-tab td.r,.fds-tab th.r{text-align:right;white-space:nowrap}.fds-tab .neg{color:#B23A3A}
-.fds-g{margin-top:8px}.fds-g[hidden]{display:none}.fds-tab{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.fds-tab th:nth-child(1){width:34%}.fds-tab th:nth-child(2){width:15%}.fds-tab th:nth-child(3){width:10%}.fds-tab .esp .muted{font-family:inherit;font-size:12.5px}.fds-tab th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line-2)}.fds-tab td{padding:7px 8px;border-bottom:1px solid var(--line)}.fds-tab tr[hidden]{display:none}.fds-tab .esp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:nowrap}
+.fds-g{margin-top:8px}.fds-g[hidden]{display:none}.fds-tab{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.fds-tab th:nth-child(1){width:27%}.fds-tab th:nth-child(2){width:12%}.fds-tab th:nth-child(3){width:8%}.fds-tab th:nth-child(4){width:15%}.fds-tab .esp .muted{font-family:inherit;font-size:12.5px;white-space:normal}.fds-tab th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line-2)}.fds-tab td{padding:7px 8px;border-bottom:1px solid var(--line)}.fds-tab tr[hidden]{display:none}.fds-tab .esp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:nowrap}
 .box .habil{display:grid;gap:6px;background:var(--surface-2);border-radius:10px;padding:12px 14px}.box .habil b{font-size:14px}.box .habil span{font-size:12.5px;color:var(--ink-2)}.box .habil .btn{justify-self:start;margin-top:4px}
 .xlin{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 26px}.xlin>div{border-top:1px solid var(--line-2);padding-top:10px}.xlin b{display:block;font-weight:500;margin-bottom:4px}.xlin span{display:block;font-size:13.5px;line-height:1.55;color:var(--ink-2)}.xlin em{display:block;font-style:normal;font-size:12px;color:var(--arena);margin-top:4px}
 .ed-units{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
@@ -333,12 +333,15 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .upl{display:grid;gap:10px;border:1px dashed var(--line-2);border-radius:10px;padding:12px 14px}
 .cobro{background:var(--surface-2);border-radius:var(--r);padding:12px 16px;font-size:13px}
 .fds-ori{margin:14px 0 0;padding:10px 14px;background:var(--surface-2);border-radius:var(--r);color:var(--ink-2)}.fds-ori b{color:var(--ink);font-weight:500}
-.fds-th button{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);letter-spacing:inherit;text-transform:inherit;padding:5px 8px 5px 10px;margin:-5px -8px -5px 0;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);transition:all .15s}
+.fds-th button{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);letter-spacing:inherit;text-transform:inherit;padding:4px 7px 4px 9px;margin:-4px 0;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);transition:all .15s}
 .fds-th button i{font-style:normal;font-size:14px;line-height:1;color:var(--ink-2)}
 .fds-th button:hover{border-color:var(--ink-3);background:var(--surface-2)}
 .fds-th button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fds-th button[aria-pressed=true] i{color:var(--bg)}
 .fds-th button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-th.fds-th:not(.r) button{margin:-5px 0 -5px -10px}
+th.fds-th:not(.r) button{margin:-4px 0 -4px -9px}
+.fds-res{white-space:nowrap}.fds-ac{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;background:var(--surface-2);color:var(--ink-2)}.fds-ac-momento{background:#E3F1E7;color:#22663A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fds-ac-momento{background:#1F3A28;color:#9BD3AC}}:root[data-theme="dark"] .fds-ac-momento{background:#1F3A28;color:#9BD3AC}
+.fds-mm{margin:2px 0 10px}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .warnbox{background:var(--warn-bg);border-radius:var(--r);padding:12px 16px}
@@ -1277,7 +1280,13 @@ function aforosBuscar(){
 const FAM_FD = {COMPASS: "Vinci Compass", VINCI: "Vinci Compass", MEGAQM: "MegaQM", MEGAINVER: "Megainver", "CHAMPAQUÍ": "Champaquí", GAINVEST: "Gainvest", TORONTO: "Toronto Trust", IAM: "IAM", BAVSA: "BAVSA", CONOSUR: "ConoSur", SF: "SF"};
 const familiaFd = f => { const w = String(f.n || "").split(/\s+/)[0], k = w.toUpperCase(); return FAM_FD[k] || (w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()); };
 const patFd = (v, mon) => { if (!v) return `<span class="muted">—</span>`; const usd = mon && mon !== "ARS", m = v / 1e6; return (usd ? "US$ " : "$ ") + (m >= 100 ? fmt(m, 0) : fmt(m, 1)) + " M"; };
+/* Plazo de rescate: lo cargado en Gestión o, si no, el plazo de liquidación de BYMA (data/config/fondos-plazos.json).
+   Acreditación (money market): en el momento o al cierre del día; se carga a mano en Gestión. */
+const ACRED_FD = {"En el momento": "momento", "Al cierre": "cierre"};   // valor guardado -> clase
+const plazoFd = f => f.plazo || (S.fdPlazos && S.fdPlazos.plazos && f.esp && S.fdPlazos.plazos[f.esp]) || "";
+const rescateFd = f => { const pz = plazoFd(f), ac = ACRED_FD[f.acred]; return pz || ac ? `${pz ? esc(pz) : ""}${ac ? `<span class="fds-ac fds-ac-${ac}">${esc(f.acred.toLowerCase())}</span>` : ""}` : `<span class="muted">—</span>`; };
 function fondosHTML(){
+  if (S.fdPlazos === undefined) { S.fdPlazos = null; fetch("data/config/fondos-plazos.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fdPlazos = j || {plazos: {}}; const r = route(); if (r.startsWith("p-fci") || r === "gestion") softRender(); }); }
   if (S.fondos === undefined) { S.fondos = null; fetch("data/config/fondos.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fondos = j || {lista:[], tipos:[]}; if (route().startsWith("p-fci")) softRender(); }); }
   if (!S.fondos) return `<div class="panel"><h3>Fondos que ofrecemos</h3><p class="small muted">Cargando…</p></div>`;
   const F = S.fondos, ed = puedeGestionar(), tipos = (F.tipos || []).filter(t => F.lista.some(f => f.tipo === t));
@@ -1287,15 +1296,15 @@ function fondosHTML(){
   const ordenar = l => orden === "n" ? (asc ? l.slice().sort((a, b) => b.n.localeCompare(a.n, "es")) : l) : l.slice().sort((a, b) => { const x = rd(a)[orden], y = rd(b)[orden];   // los que no tienen dato van siempre al final
     if (x === undefined || y === undefined) return (x === undefined) - (y === undefined); return asc ? x - y : y - x; });
   const th = (k, l, r) => `<th class="${r ? "r " : ""}fds-th"><button type="button" data-act="fdOrden" data-v="${k}" aria-pressed="${orden === k}" title="Ordenar por ${l.toLowerCase()}">${l}<i>${orden === k ? (k === "n" ? (asc ? "↑" : "↓") : (asc ? "↑" : "↓")) : "↕"}</i></button></th>`;
-  const fila = f => `<tr data-q="${esc(sinAcento([f.n, f.esp || "", f.tipo, familiaFd(f)].join(" ")))}" data-fam="${esc(familiaFd(f))}"><td>${esc(f.n)}${ed && f.conf ? ` <span class="tiny muted">· a confirmar</span>` : ""}</td><td class="esp">${f.esp ? esc(f.esp) : `<span class="muted">No cotiza en BYMA</span>`}</td><td>${esc(MON_FD[f.mon] || "—")}</td><td class="r">${R ? pctFd(rd(f).m) : "…"}</td><td class="r">${R ? pctFd(rd(f).a) : "…"}</td><td class="r fds-pat">${R ? patFd(rd(f).p, f.mon) : "…"}</td></tr>`;
+  const fila = f => `<tr data-q="${esc(sinAcento([f.n, f.esp || "", f.tipo, familiaFd(f)].join(" ")))}" data-fam="${esc(familiaFd(f))}"><td>${esc(f.n)}${ed && f.conf ? ` <span class="tiny muted">· a confirmar</span>` : ""}</td><td class="esp">${f.esp ? esc(f.esp) : `<span class="muted">No cotiza en BYMA</span>`}</td><td>${esc(MON_FD[f.mon] || "—")}</td><td class="fds-res">${rescateFd(f)}</td><td class="r">${R ? pctFd(rd(f).m) : "…"}</td><td class="r">${R ? pctFd(rd(f).a) : "…"}</td><td class="r fds-pat">${R ? patFd(rd(f).p, f.mon) : "…"}</td></tr>`;
   return `<div class="panel fds"><div class="fds-h"><h3 style="margin:0">Fondos que ofrecemos <span class="tiny muted">${F.lista.length}</span></h3><span class="tiny muted">${!R ? "Cargando rendimientos…" : R.error ? "No pudimos traer los rendimientos ahora. Probá más tarde." : `Rendimiento orientativo al ${fdate(R.fecha)}: en el año (desde el ${fdate(R.fYtd)}) y últimos 3 meses (desde el ${R.f3m ? fdate(R.f3m) : "—"}).`}</span></div>
     <div class="search fds-q">${ico("_search")}<input class="input" id="fd_q" type="search" placeholder="Buscá un fondo, una sociedad gerente o la especie" autocomplete="off" aria-label="Buscar fondos" value="${esc(S.fdQ || "")}"></div>
     <div class="fds-bar"><div class="chips fds-t">${[["", "Todos"]].concat(tipos.map(t => [t, t])).map(([t, l]) => `<button class="chip" data-act="fdTipo" data-v="${esc(t)}" aria-pressed="${(S.fdTipo || "") === t}">${esc(l)}${t ? ` · ${F.lista.filter(f => f.tipo === t).length}` : ""}</button>`).join("")}</div>
       <select class="input fds-fam" id="fd_fam" aria-label="Familia de fondos"><option value="">Todas las familias</option>${familias.map(x => `<option ${S.fdFam === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
       <div class="seg fds-o"><span class="tiny muted">Ordenar</span>${[["n","Nombre"],["m","En el año"],["a","3 meses"],["p","Patrimonio"]].map(([k, l]) => `<button data-act="fdOrden" data-v="${k}" aria-pressed="${orden === k}">${l}${orden === k && k !== "n" ? (asc ? " ↑" : " ↓") : ""}</button>`).join("")}</div></div>
-    ${tipos.map(t => `<details class="fold fds-g" data-tipo="${esc(t)}"><summary>${esc(t)} <span class="tiny muted fds-n">${F.lista.filter(f => f.tipo === t).length}</span></summary><div class="in"><div class="tw"><table class="fds-tab"><thead><tr>${th("n", "Fondo")}<th>Especie BYMA</th><th>Moneda</th>${th("m", "En el año", 1)}${th("a", "3 meses", 1)}${th("p", "Patrimonio", 1)}</tr></thead><tbody>${ordenar(F.lista.filter(f => f.tipo === t)).map(fila).join("")}</tbody></table></div></div></details>`).join("")}
+    ${tipos.map(t => `<details class="fold fds-g" data-tipo="${esc(t)}"><summary>${esc(t)} <span class="tiny muted fds-n">${F.lista.filter(f => f.tipo === t).length}</span></summary><div class="in">${t === "Money Market" ? `<p class="small muted fds-mm">Rescate: T+0 es el mismo día. "En el momento" acredita apenas se pide el rescate; "al cierre", al final de la jornada.${F.lista.some(f => f.tipo === t && f.acred) ? "" : ed ? ` Todavía no está cargado en qué momento acredita cada fondo: se completa en <a href="#gestion">Gestión</a> › Equipo y contenido › Fondos.` : ""}</p>` : ""}<div class="tw"><table class="fds-tab"><thead><tr>${th("n", "Fondo")}<th>Especie BYMA</th><th>Moneda</th><th title="Plazo en que el cliente recibe la plata al rescatar">Rescate</th>${th("m", "En el año", 1)}${th("a", "3 meses", 1)}${th("p", "Patrimonio", 1)}</tr></thead><tbody>${ordenar(F.lista.filter(f => f.tipo === t)).map(fila).join("")}</tbody></table></div></div></details>`).join("")}
     <p class="small muted fds-nada" hidden>No hay fondos con esa búsqueda.</p>
-    <p class="small fds-ori"><b>Datos orientativos.</b> Rendimiento directo del período, calculado con el valor de cuotaparte, sin ajustar por renta o dividendos que pague el fondo y con fechas que pueden correrse algunos días. Puede no coincidir con otras plataformas. Antes de pasarle un número al cliente, confirmalo con la Mesa.</p>
+    <p class="small fds-ori"><b>Datos orientativos.</b> El plazo de rescate sale de BYMA. Rendimiento directo del período, calculado con el valor de cuotaparte, sin ajustar por renta o dividendos que pague el fondo y con fechas que pueden correrse algunos días. Puede no coincidir con otras plataformas. Antes de pasarle un número al cliente, confirmalo con la Mesa.</p>
     <p class="tiny muted" style="margin:8px 0 0">Fuente: valor de cuotaparte y patrimonio informados a la Cámara Argentina de FCI (vía ArgentinaDatos). Los fondos sin dato no informan a la Cámara o tienen otro nombre. Rendimientos pasados no aseguran rendimientos futuros.</p></div>`;
 }
 function fondosFiltrar(){
@@ -2939,14 +2948,16 @@ function fondosEdHTML(){
   return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Fondos que ofrecemos</h3><p class="small muted" style="margin:4px 0 0">Se muestran en la ficha de Fondos comunes de inversión, con su rendimiento. "Nombre en la CNV/CAFCI" es como figura el fondo en la Cámara: sirve para traer el rendimiento.</p></div>
     <button class="btn" data-act="fdAdd">${ico("_plus")}Agregar fondo</button></div>
     <div class="search ges-search" style="margin:12px 0">${ico("_search")}<input class="input" id="fdEdQ" type="search" placeholder="Buscar fondo por nombre, tipo o especie" value="${esc(S.fdEdQ || "")}" aria-label="Buscar fondo" autocomplete="off"></div>
-    <div class="tw" style="max-height:560px;overflow:auto"><table class="eq-t fd-t"><thead><tr><th>Fondo</th><th>Tipo</th><th>Especie</th><th>Moneda</th><th>Nombre en la CNV/CAFCI</th><th></th></tr></thead><tbody>
+    <div class="tw" style="max-height:560px;overflow:auto"><table class="eq-t fd-t"><thead><tr><th>Fondo</th><th>Tipo</th><th>Especie</th><th>Moneda</th><th>Rescate</th><th>Acreditación</th><th>Nombre en la CNV/CAFCI</th><th></th></tr></thead><tbody>
     ${l.map((f, i) => `<tr data-q="${esc(sinAcento([f.n, f.tipo, f.esp].join(" ")))}"><td data-l="Fondo"><input class="input" data-fd="${i}" data-f="n" value="${esc(f.n || "")}" placeholder="Nombre del fondo"></td>
       <td data-l="Tipo"><select class="input" data-fd="${i}" data-f="tipo">${tipos.map(t => `<option ${t === f.tipo ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></td>
       <td data-l="Especie"><input class="input" data-fd="${i}" data-f="esp" value="${esc(f.esp || "")}" placeholder="Ticker en BYMA"></td>
       <td data-l="Moneda"><select class="input" data-fd="${i}" data-f="mon">${[["ARS","Pesos"],["USD","USD MEP"],["USD EXT","USD cable"]].map(([k, t]) => `<option value="${k}" ${k === (f.mon || "ARS") ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+      <td data-l="Rescate"><select class="input" data-fd="${i}" data-f="plazo"><option value="">${(S.fdPlazos && S.fdPlazos.plazos && S.fdPlazos.plazos[f.esp]) ? "BYMA: " + esc(S.fdPlazos.plazos[f.esp]) : "Sin dato"}</option>${["T+0","T+1","T+2","T+3","T+5"].map(x => `<option ${f.plazo === x ? "selected" : ""}>${x}</option>`).join("")}</select></td>
+      <td data-l="Acreditación"><select class="input" data-fd="${i}" data-f="acred"><option value="">—</option>${Object.keys(ACRED_FD).map(k => `<option ${f.acred === k ? "selected" : ""}>${k}</option>`).join("")}</select></td>
       <td data-l="CAFCI"><input class="input" data-fd="${i}" data-f="cafci" value="${esc(f.cafci || "")}" placeholder="Sin vincular"></td>
       <td><button class="btn ghost icon" data-act="fdDel" data-v="${i}" aria-label="Quitar ${esc(f.n || "este fondo")}">${ico("_trash")}</button></td></tr>`).join("")}
-    <tr class="fd-nada" hidden><td colspan="6" class="muted small">Sin fondos con esa búsqueda.</td></tr></tbody></table></div>
+    <tr class="fd-nada" hidden><td colspan="8" class="muted small">Sin fondos con esa búsqueda.</td></tr></tbody></table></div>
     <div class="eq-pie"><span class="tiny muted">${l.length} fondos · ${l.filter(f => f.cafci).length} con rendimiento vinculado.</span><button class="btn primary" data-act="fdSave">Guardar fondos</button></div></div>`;
 }
 function fdEdFiltrar(){
@@ -2956,9 +2967,9 @@ function fdEdFiltrar(){
 }
 async function fdGuardar(b){
   const lista = (S.fondEd || []).map(f => Object.assign({}, f, {n: String(f.n || "").trim(), esp: String(f.esp || "").trim(), cafci: String(f.cafci || "").trim()})).filter(f => f.n)
-    .map(f => { ["esp", "cafci"].forEach(k => { if (!f[k]) delete f[k]; }); return f; });
+    .map(f => { ["esp", "cafci", "plazo", "acred"].forEach(k => { if (!f[k]) delete f[k]; }); return f; });
   if (!S.db) return;
-  if (!await confirmarCambios(listaCambios(S.fondos.lista || [], lista, f => f.n, [["n","Nombre"],["tipo","Tipo"],["esp","Especie"],["mon","Moneda"],["cafci","Nombre en CAFCI"]]), "de los fondos")) return;
+  if (!await confirmarCambios(listaCambios(S.fondos.lista || [], lista, f => f.n, [["n","Nombre"],["tipo","Tipo"],["esp","Especie"],["mon","Moneda"],["plazo","Rescate"],["acred","Acreditación"],["cafci","Nombre en CAFCI"]]), "de los fondos")) return;
   lista.forEach(f => delete f._o);
   b.disabled = true; b.textContent = "Guardando…";
   try { window.neixQue = "editó los fondos"; const doc = Object.assign({}, S.fondos, {lista}); await S.db.doc("config/fondos").set(doc); S.fondos = doc; S.fondEd = null; S.rend = undefined; try { localStorage.removeItem(RD_KEY); } catch(_) {} toast("Fondos guardados"); render(); }
