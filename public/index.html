@@ -1325,8 +1325,8 @@ const rescateFd = f => { const g = gerFd(f), pz = plazoFd(f), acred = f.acred ||
 /* Recomendaciones de la Mesa por perfil (Bonos): config/recomendaciones, se actualiza todos los lunes desde la ficha o Gestión. */
 const RECO_PERF = [["conservador","Conservador"],["moderado","Moderado"],["agresivo","Agresivo"]];
 const RECO_COL = [["ticker","Ticker"],["desc","Descripción"],["tipo","Tipo"],["pct","%"],["ars","Monto ARS"],["usd","Monto USD"],["tir","TIR"],["dur","Duration"]];
-const RECO_SEC = ["Bonos soberanos, CER y dólar linked", "Letras y otros instrumentos de renta fija", "ONs y créditos corporativos", "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)"];
-const RECO_TIPO = ["Bono", "Letra", "Obligación negociable simple", "Cedear de acciones", "Acciones", "ETF", "ADR"];
+const RECO_SEC = ["Bonos soberanos, CER y dólar linked", "ONs y créditos corporativos"];
+const RECO_TIPO = ["Bono", "Obligación negociable simple"];
 const recoCompat = R => { if (R && R.perfiles) Object.values(R.perfiles).forEach(l => (l || []).forEach(x => { if (x.bono && !x.ticker) { x.ticker = x.bono; x.pct = x.pct || x.peso || ""; x.desc = x.desc || x.comentario || ""; } })); return R; };
 const recoVacio = () => ({fecha: "", nota: "", perfiles: {conservador: [], moderado: [], agresivo: []}});
 const recoVal = v => { v = String(v ?? "").trim(); return !v || v === "0" || v === "-" ? "–" : v; };
@@ -1342,15 +1342,15 @@ function recoHTML(){
    ${hay ? `<div class="seg reco-seg" role="tablist">${RECO_PERF.map(([kk, t]) => `<button role="tab" data-act="recoPerf" data-v="${kk}" aria-pressed="${k === kk}">${t}</button>`).join("")}</div>
    ${l.length ? `<div class="tw reco-tw"><table class="reco-t"><thead><tr>${RECO_COL.map(([c, t]) => `<th class="${["pct","ars","usd","tir","dur"].includes(c) ? "num" : ""}">${t}</th>`).join("")}</tr></thead><tbody>
      ${secs.map(sc => `${sc ? `<tr class="reco-sec"><td colspan="${RECO_COL.length}">${esc(sc)}</td></tr>` : ""}${l.filter(x => (x.seccion || "") === sc).map(x => `<tr><td><b>${esc(x.ticker)}</b></td><td class="reco-d">${esc(x.desc)}</td><td>${x.tipo ? `<span class="reco-tipo ${recoTipoCls(x.tipo)}">${esc(x.tipo)}</span>` : ""}</td>${["pct","ars","usd","tir","dur"].map(c => `<td class="num">${esc(recoVal(x[c]))}</td>`).join("")}</tr>`).join("")}`).join("")}
-     </tbody><tfoot><tr><td colspan="3">Total</td><td class="num">${tot ? tot.toFixed(1) + "%" : ""}</td><td colspan="4"></td></tr></tfoot></table></div>` : `<p class="small muted">Sin instrumentos para este perfil esta semana.</p>`}
-   <p class="tiny muted" style="margin-top:14px">Carteras recomendadas por la Mesa según el perfil del inversor, para uso interno de los asesores. No son una recomendación personalizada al cliente.</p>` : ""}`;
+     </tbody><tfoot><tr><td colspan="3">Total en bonos y ONs</td><td class="num">${tot ? tot.toFixed(1) + "%" : ""}</td><td colspan="4"></td></tr></tfoot></table></div>` : `<p class="small muted">Sin instrumentos para este perfil esta semana.</p>`}
+   <p class="tiny muted" style="margin-top:14px">Bonos y ONs de las carteras que recomienda la Mesa según el perfil del inversor; el % es el peso dentro de la cartera completa. Para uso interno de los asesores. No son una recomendación personalizada al cliente.</p>` : ""}`;
 }
 function recoEditorHTML(enFicha){
   if (!S.recoEd) S.recoEd = Object.assign(recoVacio(), JSON.parse(JSON.stringify(S.reco || {})));
   const R = S.recoEd; RECO_PERF.forEach(([k]) => { R.perfiles[k] = R.perfiles[k] || []; });
   const k = RECO_PERF.some(x => x[0] === S.recoPerf) ? S.recoPerf : "conservador", l = R.perfiles[k];
   const W = {seccion: 190, ticker: 90, desc: 240, tipo: 150, pct: 70, ars: 120, usd: 100, tir: 80, dur: 80};
-  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Recomendaciones de la Mesa · Bonos</h3><p class="small muted" style="margin:4px 0 0">Las carteras por perfil que se ven en la pestaña "Recomendaciones" de la ficha Bonos. Actualizalas cada lunes con la presentación semanal.</p></div></div>
+  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Recomendaciones de la Mesa · Bonos</h3><p class="small muted" style="margin:4px 0 0">Los bonos y ONs que recomienda la Mesa para cada perfil (solo bonos y ONs: sin letras ni acciones). Se ven en la pestaña "Recomendaciones" de la ficha Bonos. Actualizalas cada lunes con la presentación semanal.</p></div></div>
    <datalist id="recoSecs">${RECO_SEC.map(x => `<option value="${esc(x)}">`).join("")}</datalist><datalist id="recoTipos">${RECO_TIPO.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
    <div class="reco-top"><label class="f">Semana del lunes<input class="input" type="date" data-reco="fecha" value="${esc(R.fecha || "")}"></label><label class="f">Fuente<input class="input" data-reco="fuente" value="${esc(R.fuente || "")}" placeholder="Ej.: Semanal Neix · Carteras"></label></div>
    <label class="f" style="margin-bottom:14px">Comentario general (opcional)<input class="input" data-reco="nota" value="${esc(R.nota || "")}" placeholder="Ej.: contexto de la semana"></label>

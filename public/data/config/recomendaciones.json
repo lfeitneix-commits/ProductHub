@@ -27,17 +27,6 @@
         "dur": "0.44"
       },
       {
-        "seccion": "Letras y otros instrumentos de renta fija",
-        "ticker": "S30N6",
-        "desc": "LETRA TESORO NACIONAL CAPITALIZABLE 30/11/26 $",
-        "tipo": "Letra",
-        "pct": "10.0%",
-        "ars": "76.750.000",
-        "usd": "50.000",
-        "tir": "25.82%",
-        "dur": "0.09"
-      },
-      {
         "seccion": "ONs y créditos corporativos",
         "ticker": "MGCRO",
         "desc": "ON PAMPA ENERGIA SA 7,75 VTO. 14/11/37",
@@ -172,50 +161,6 @@
         "usd": "0",
         "tir": "",
         "dur": ""
-      },
-      {
-        "seccion": "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)",
-        "ticker": "NU",
-        "desc": "CEDEAR NU HOLDINGS LTD/CAYMAN ISLANDS",
-        "tipo": "Cedear de acciones",
-        "pct": "15.0%",
-        "ars": "0",
-        "usd": "0",
-        "tir": "",
-        "dur": ""
-      },
-      {
-        "seccion": "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)",
-        "ticker": "PAMP",
-        "desc": "PAMPA ENERGIA S.A. ESCRIT. 1 VOTO",
-        "tipo": "Acciones",
-        "pct": "15.0%",
-        "ars": "0",
-        "usd": "0",
-        "tir": "",
-        "dur": ""
-      },
-      {
-        "seccion": "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)",
-        "ticker": "XLK",
-        "desc": "CEDEAR THE TECHNOLOGY SELECT SECTOR SPDR FUND",
-        "tipo": "Cedear de acciones",
-        "pct": "15.0%",
-        "ars": "0",
-        "usd": "0",
-        "tir": "",
-        "dur": ""
-      },
-      {
-        "seccion": "Letras y otros instrumentos de renta fija",
-        "ticker": "S29E7",
-        "desc": "LETRA TESORO NACIONAL CAPITALIZABLE 29/01/27 $",
-        "tipo": "Letra",
-        "pct": "15.0%",
-        "ars": "0",
-        "usd": "0",
-        "tir": "26.79%",
-        "dur": "0.16"
       }
     ]
   }
