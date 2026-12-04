@@ -120,5 +120,8 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "oculto": true,
+  "fusionadoEn": "bonos-soberanos",
+  "revisionRepo": "2026-12-04T15:00:00Z"
 }

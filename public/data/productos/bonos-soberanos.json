@@ -5,7 +5,7 @@
       "El riesgo es soberano: una reestructuración puede cambiar las condiciones de pago.",
       "Los bonos que se usan para operaciones de cambio pueden tener otros plazos de liquidación."
     ],
-    "bajada": "Bonos del Estado nacional, provincias y municipios, con cupones periódicos y potencial de apreciación si mejora el riesgo país.",
+    "bajada": "Títulos de deuda del Estado y de empresas: renta en pesos o en dólares, cobertura contra inflación o devaluación, y bonos que acompañan la tasa de mercado.",
     "beneficios": [
       [
         "Renta y apreciación",
@@ -36,10 +36,10 @@
     },
     "paraQuien": "Inversores con apetito por riesgo argentino que buscan rentabilidad en pesos o en dólares.",
     "queEs": "Son títulos de deuda emitidos por el Estado nacional, provincial o municipal. Pagan intereses periódicos y devuelven el capital al vencimiento o en cuotas. Sus condiciones de pago se conocen desde la emisión. Además de la renta, su precio puede subir si mejora la percepción de riesgo del país.",
-    "titular": "Renta en dólares con la curva argentina"
+    "titular": "Renta fija pública y corporativa, en pesos o en dólares"
   },
   "estado": "validado",
-  "fuente": "One pager · Bonos soberanos",
+  "fuente": "One pagers · Bonos soberanos, provinciales y municipales; ON (Banca Corporativa); Bonos CER y dollar linked; Bonos a tasa variable TAMAR (borrador)",
   "impuestos": [
     "tp_arg"
   ],
@@ -48,48 +48,81 @@
       [
         "Argentina ya defaulteó.",
         "Por eso dimensionamos la posición y la combinamos con riesgo corporativo e internacional."
+      ],
+      [
+        "Prefiero el plazo fijo en dólares.",
+        "Una ON de primera línea paga más, es exenta para persona física y se puede vender cualquier día."
       ]
     ],
     "operativa": [
-      "Compra en ByMA o A3, T+1 en general."
+      "Compra en ByMA o A3, T+1 en general.",
+      "Compra en ByMA o A3 por valor nominal.",
+      "Suscripción en colocaciones primarias.",
+      "Compra en ByMA o A3 desde la cuenta comitente."
     ],
     "perfiles": [
       "Moderados",
-      "Clientes con visión positiva de Argentina"
+      "Clientes con visión positiva de Argentina",
+      "Conservadores y moderados",
+      "Clientes que buscan renta en USD",
+      "Jubilados o rentistas",
+      "Empresas con costos en pesos",
+      "Importadores con deudas atadas al oficial",
+      "Personas con gastos futuros en pesos"
     ],
     "pitch": "Renta en dólares exenta de Ganancias y Bienes Personales, con potencial de apreciación si sigue bajando el riesgo país.",
     "preguntas": [
-      "¿Cuánto riesgo argentino querés tener en tu cartera?"
+      "¿Cuánto riesgo argentino querés tener en tu cartera?",
+      "¿Buscás que la cartera te pague una renta periódica?",
+      "¿En qué moneda gastás?",
+      "¿Tus próximos gastos son en pesos o en dólares?"
     ],
     "relacionados": [
-      "obligaciones-negociables",
-      "bonos-cer-dl",
       "t-bills",
-      "cauciones"
+      "cauciones",
+      "fci",
+      "fideicomisos",
+      "futuros-agro"
     ],
     "senales": [
       "Dólares sin invertir",
-      "Pregunta por el riesgo país"
+      "Pregunta por el riesgo país",
+      "Dólares en cuenta o en el colchón sin invertir",
+      "Busca renta mensual o trimestral",
+      "Cartera concentrada en soberanos",
+      "Pesos inmovilizados que pierden contra la inflación",
+      "Importador con pagos atados al oficial"
     ],
     "video": ""
   },
   "match": {
-    "eventos": [],
+    "eventos": [
+      "excedente_liquidez",
+      "importa_exporta"
+    ],
     "horizonte": [
       "medio",
-      "largo"
+      "largo",
+      "corto"
     ],
     "minimoUSD": null,
     "objetivos": [
       "renta",
-      "crecimiento"
+      "crecimiento",
+      "preservar_usd",
+      "cobertura_inflacion",
+      "cobertura_devaluacion"
     ],
     "perfiles": [
       "moderado",
-      "agresivo"
+      "agresivo",
+      "conservador"
     ],
     "tenencia": [
-      "soberanos"
+      "soberanos",
+      "on",
+      "cer",
+      "dl"
     ],
     "tipos": [
       "persona",
@@ -98,7 +131,7 @@
       "grande"
     ]
   },
-  "nombre": "Bonos soberanos, provinciales y municipales",
+  "nombre": "Bonos",
   "observaciones": [
     "'Rendimientos notablemente superiores a la renta fija internacional' es una afirmación que depende del momento: suavizar o fechar.",
     "Sumar TIR de referencia con fecha y fuente (Mesa/Estrategia)."
@@ -108,8 +141,116 @@
   "ultimaRevision": "2026-11-13",
   "unidades": [
     "Banca Privada",
-    "Financial Advisors"
+    "Financial Advisors",
+    "Banca Corporativa"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "subtitulo": "Soberanos, provinciales y municipales · ONs corporativas · CER y dollar linked · Tasa variable TAMAR",
+  "onePagers": [
+    {
+      "pdf": "onepagers/bonos/soberanos.pdf",
+      "archivo": "Bonos soberanos, provinciales y municipales - Neix.pdf",
+      "titulo": "Bonos soberanos, provinciales y municipales",
+      "kicker": "Renta fija pública · Banca Privada",
+      "desc": "Títulos de deuda del Estado nacional, provincial o municipal. Pagan intereses periódicos y devuelven el capital al vencimiento o en forma amortizable. Generan ingresos previsibles, con condiciones claras desde la emisión, y permiten estrategias de carry con potencial de apreciación si mejora el riesgo país.",
+      "datos": [
+        [
+          "Moneda",
+          "ARS / USD"
+        ],
+        [
+          "Plazo",
+          "Depende del emisor"
+        ],
+        [
+          "Riesgo",
+          "Moderado a alto"
+        ],
+        [
+          "Liquidación",
+          "T0 y T+1"
+        ]
+      ],
+      "nota": "Los bonos en pesos a tasa fija no protegen ante una devaluación o una suba de la inflación."
+    },
+    {
+      "pdf": "onepagers/bonos/on.pdf",
+      "archivo": "Obligaciones negociables - Neix.pdf",
+      "titulo": "Obligaciones negociables (ONs)",
+      "kicker": "Renta fija corporativa · Banca Corporativa",
+      "desc": "Títulos de deuda que emiten las empresas para financiarse. Quien invierte recibe intereses durante el plazo del título. Pensadas para empresas que pueden resignar liquidez para generar intereses en el mediano y largo plazo, asumiendo riesgo corporativo.",
+      "datos": [
+        [
+          "Moneda",
+          "Pesos, MEP, cable y dollar linked"
+        ],
+        [
+          "Plazo",
+          "Mediano y largo"
+        ],
+        [
+          "Riesgo",
+          "Moderado / bajo"
+        ],
+        [
+          "Mercados",
+          "ByMA y A3"
+        ]
+      ]
+    },
+    {
+      "pdf": "onepagers/bonos/cer-dl.pdf",
+      "archivo": "Bonos CER y dollar linked - Neix.pdf",
+      "titulo": "Bonos CER y dollar linked",
+      "kicker": "Renta fija en pesos ajustable · Banca Privada",
+      "desc": "Dos formas de cubrir los pesos. Los CER ajustan el capital a diario por el CER, que replica la inflación (IPC). Los dollar linked ajustan por el tipo de cambio oficial mayorista (A3500): cobertura cambiaria sin acceder directamente al dólar.",
+      "datos": [
+        [
+          "Moneda",
+          "ARS ajustados"
+        ],
+        [
+          "Plazo",
+          "Depende del emisor"
+        ],
+        [
+          "Riesgo",
+          "Moderado"
+        ],
+        [
+          "Cobertura",
+          "Inflación o devaluación"
+        ]
+      ],
+      "nota": "Riesgo soberano y de indexación; en los dollar linked, también de que se administre el tipo de cambio oficial o se impongan restricciones."
+    },
+    {
+      "pdf": "onepagers/bonos/tamar.pdf",
+      "archivo": "Bonos a tasa variable TAMAR - Neix.pdf",
+      "titulo": "Bonos a tasa variable TAMAR",
+      "kicker": "Renta fija en pesos · Banca Privada",
+      "borrador": true,
+      "desc": "Instrumentos en pesos cuyo rendimiento se ajusta con la TAMAR, la tasa mayorista que publica el BCRA: si las tasas suben, el cupón acompaña. Incluye Bonos TAMAR y LETAMAR del Tesoro, duales y ON a TAMAR de empresas. Sirven para protegerse de subas de tasa, seguir la tasa de mercado sin renovar plazos fijos o cauciones, y diversificar en pesos.",
+      "datos": [
+        [
+          "Referencia",
+          "TAMAR"
+        ],
+        [
+          "Moneda",
+          "Pesos"
+        ],
+        [
+          "Rendimiento",
+          "TAMAR + margen"
+        ],
+        [
+          "Emisores",
+          "Tesoro y empresas"
+        ]
+      ]
+    }
+  ],
+  "revisionRepo": "2026-12-04T15:00:00Z"
 }

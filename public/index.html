@@ -191,6 +191,13 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .keyfacts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2);padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
 .keyfacts b{color:var(--ink);font-weight:600}
 .pb3 .panel h3{font-size:14.5px;margin-bottom:8px}
+.p-sub{color:var(--dark-2);font-size:15px;line-height:1.5;margin-top:10px;max-width:46ch}.ops-k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--arena)}.card-sub{margin:-2px 0 6px}
+.ops-h{margin-bottom:16px}.ops-h h2{font-size:20px;font-weight:500;margin-bottom:4px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-bottom:36px}
+.ops-c{border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+.ops-c h3{font-size:17px;font-weight:500;line-height:1.3}.ops-c>p{font-size:14px;color:var(--ink-2);line-height:1.5}
+.ops-d{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:2px 0}.ops-d dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3,var(--ink-2))}.ops-d dd{font-size:13px;margin:0}
+.ops-c .note{color:var(--arena)}.ops-c .btn-row{margin-top:auto;padding-top:6px;flex-wrap:wrap;gap:6px}.ops-c .btn-row .btn{padding:6px 12px;font-size:12.5px;min-height:0}
 .opstrip{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:36px;font-size:13px}
 .opstrip div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.opstrip b{font-weight:500}.opstrip span{color:var(--ink-2)}
 .opimg{margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -1080,7 +1087,7 @@ function filtrar(sinNecesidades){   // sinNecesidades: para contar cuántos hay 
     if (S.fEstado && estadoDe(p).k !== S.fEstado) return false;
     if (S.fFav && !S.fav.includes(p.id)) return false;
     if (needs.length && !needs.some(n=>p.match.objetivos.some(o=>n.objs.includes(o)))) return false;
-    if (q) { const hay = sinAcento(p.nombre+" "+p.cliente.titular+" "+p.categoria+" "+p.interno.perfiles.join(" ")+" "+p.unidades.join(" ")+" "+ventajas(p).map(v=>v.join(" ")).join(" ")+" "+needsDe(p).map(n=>n.label).join(" ")+" "+p.match.objetivos.map(o=>OBJ[o]||"").join(" ")); if (!q.split(/\s+/).every(w=>hay.includes(w))) return false; }
+    if (q) { const hay = sinAcento(p.nombre+" "+(p.subtitulo||"")+" "+(p.onePagers||[]).map(o=>o.titulo).join(" ")+" "+p.cliente.titular+" "+p.categoria+" "+p.interno.perfiles.join(" ")+" "+p.unidades.join(" ")+" "+ventajas(p).map(v=>v.join(" ")).join(" ")+" "+needsDe(p).map(n=>n.label).join(" ")+" "+p.match.objetivos.map(o=>OBJ[o]||"").join(" ")); if (!q.split(/\s+/).every(w=>hay.includes(w))) return false; }
     return true;
   });
 }
@@ -1133,8 +1140,8 @@ const favBtn = (id, grande) => `<button class="fav${grande ? " fav-g" : ""}" typ
 function card(p, conTipo){
   const e = estadoDe(p);
   return `<a class="card" href="#p-${p.id}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="units">${units(p)}</span><span class="btn-row" style="gap:6px">${favBtn(p.id)}</span></div>
-  ${conTipo ? `<span class="card-tipo">${esc(p.categoria)}</span>` : ""}<h3>${esc(p.nombre)}</h3><p class="tit">${esc(p.cliente.titular)}</p>
-  <div class="foot"><span class="btn-row" style="gap:6px">${p.onePager?`<span class="optag">One pager</span>`:""}<span class="tiny muted">${p.simulador?"Con simulador":""}</span></span>${risk(p.riesgoNivel)}</div></a>`;
+  ${conTipo ? `<span class="card-tipo">${esc(p.categoria)}</span>` : ""}<h3>${esc(p.nombre)}</h3>${p.subtitulo ? `<p class="tiny muted card-sub">${esc(p.subtitulo)}</p>` : ""}<p class="tit">${esc(p.cliente.titular)}</p>
+  <div class="foot"><span class="btn-row" style="gap:6px">${(p.onePagers || []).length ? `<span class="optag">${p.onePagers.length} one pagers</span>` : p.onePager?`<span class="optag">One pager</span>`:""}<span class="tiny muted">${p.simulador?"Con simulador":""}</span></span>${risk(p.riesgoNivel)}</div></a>`;
 }
 
 /* ── Ficha ── */
@@ -1144,11 +1151,11 @@ function vProducto(id){
   const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]];
   if (S.view !== "interno") S.view = "cliente";
   return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
-   <span class="kicker">${esc(p.categoria)}</span><h1>${esc(p.nombre)}</h1></div>
+   <span class="kicker">${esc(p.categoria)}</span><h1>${esc(p.nombre)}</h1>${p.subtitulo ? `<p class="p-sub">${esc(p.subtitulo)}</p>` : ""}</div>
    <div style="min-width:0"><div class="units" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">${units(p)}</div><p class="lead">${esc(p.cliente.titular)}<span>${esc(p.cliente.bajada)}</span></p>
    <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button>${favBtn(p.id, true)}</div></div></div>
   <div class="p-bar"><div class="seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${t}</button>`).join("")}</div>
-   <div class="btn-row">${p.sinOnePager && !p.onePager ? "" : `<button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Mail</button>`}${PROD_SIM[p.id]?`<button class="btn" data-act="irSim">${ico("_calc")}Simular</button>`:""}</div></div>
+   <div class="btn-row">${(p.sinOnePager && !p.onePager) || (p.onePagers || []).length ? "" : `<button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Mail</button>`}${PROD_SIM[p.id]?`<button class="btn" data-act="irSim">${ico("_calc")}Simular</button>`:""}</div></div>
   ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : playbook(p), lado = aside(p, e, S.view==="cliente");
      return lado ? `<div class="p-grid"><div style="min-width:0">${cuerpo}</div>${lado}</div>` : `<div class="p-grid full"><div style="min-width:0">${cuerpo}</div></div>`; })()}`;
 }
@@ -1163,6 +1170,7 @@ function aside(p, e, conNota){
 }
 function facts(f){ return `<dl class="facts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Riesgo",f.riesgo],["Monto",f.minimo],["Liquidez",f.liquidez],["Dónde opera",f.mercado]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`; }
 function clienteView(p){
+  if ((p.onePagers || []).length) return onePagersHTML(p);
   const o = p.onePager;
   if (!o && p.sinOnePager) return "";   // fichas sin one pager (por ejemplo, NEIX Connect)
   if (!o) return `<div class="opstrip"><div><b>One pager</b><span>Armado con el contenido de esta ficha</span></div><span class="btn-row"><button class="btn ghost" data-act="opVer" data-id="${p.id}">Ver one pager</button><button class="btn" data-act="dlOnePager" data-id="${p.id}">${ico("_dl")}Descargar PDF</button></span></div>${onePager(p)}`;
@@ -3403,7 +3411,16 @@ document.addEventListener("keydown", e => { if (e.key==="Enter" && e.target.id==
 /* ── Arranque ── */
 /* One pagers originales (config/onepagers: id -> ruta, o {pdf, fecha}) para fichas sin uno subido desde Gestión. */
 function conOnePager(p){ const r = S.onepagers && S.onepagers[p.id]; if (!p.onePager && r && !p.onePagerQuitado) { const o = typeof r === "string" ? {pdf:r} : r; p.onePager = {pdf:o.pdf, archivo:p.nombre+" - Neix.pdf", fecha:o.fecha||p.ultimaRevision||"", repo:true}; } return p; }
-function setProductos(list){ S.raw = list; S.ocultos = list.filter(p => p.oculto).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")); list = list.filter(p => !p.oculto).map(p=>conOnePager(Object.assign({}, p))); S.productos = list.sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")); S.byId = {}; list.forEach(p=>S.byId[p.id]=p); }
+function setProductos(list){ S.raw = list; S.ocultos = list.filter(p => p.oculto).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")); list = list.filter(p => !p.oculto).map(p=>conOnePager(Object.assign({}, p))); S.productos = list.sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")); S.byId = {}; list.forEach(p=>S.byId[p.id]=p);
+  S.ocultos.forEach(p => { if (p.fusionadoEn && S.byId[p.fusionadoEn] && !S.byId[p.id]) S.byId[p.id] = S.byId[p.fusionadoEn]; });   // las fichas unificadas (ej. CER/DL y ONs en Bonos) siguen respondiendo por su id
+  list.forEach(p => (p.onePagers || []).forEach((o, i) => { S.byId[opId(p, i)] = Object.assign({}, p, {id: opId(p, i), nombre: o.titulo, onePager: {pdf: o.pdf, archivo: o.archivo, fecha: p.ultimaRevision || "", repo: true}, cliente: Object.assign({}, p.cliente, {titular: String(o.desc || "").split(/(?<=\.)\s/)[0].replace(/\.$/, "")}), onePagers: null}); })); }
+const opId = (p, i) => p.id + "~op" + i;   // cada one pager de una ficha con varios (Bonos) se comparte/descarga como una ficha virtual
+function onePagersHTML(p){
+  return `<div class="ops-h"><h2>One pagers oficiales</h2><p class="small muted">${p.onePagers.length} one pagers: abrilos, descargalos o mandalos al cliente.</p></div><div class="ops">${p.onePagers.map((o, i) => { const id = opId(p, i); return `<article class="ops-c">
+   <span class="ops-k">${esc(o.kicker || "")}</span><h3>${esc(o.titulo)}${o.borrador ? ` <span class="pill warn">Borrador para validar</span>` : ""}</h3>
+   <p>${esc(o.desc)}</p>${(o.datos || []).length ? `<dl class="ops-d">${o.datos.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}${o.nota ? `<p class="note small">${esc(o.nota)}</p>` : ""}
+   <div class="btn-row"><button class="btn" data-act="opVer" data-id="${id}">Ver</button><button class="btn" data-act="dlPdf" data-id="${id}">${ico("_dl")}PDF</button><button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${id}">${ico("_mail")}Mail</button></div></article>`; }).join("")}</div>`;
+}
 /* ── Acceso de editores (Firebase: link al mail) ── */
 function vIngresar(){
   const ses = S.ses || {}, rt = window.neixRuntime || {};
