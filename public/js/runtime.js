@@ -187,8 +187,21 @@
     const assets = { async upload(file, producto) {
       if (await cargarRemoto()) {
         const MB = (file.size / 1048576).toFixed(1).replace(".", ",");
-        const pesado = () => Object.assign(new Error(`El PDF pesa ${MB} MB y el máximo para subir es 4 MB. Reducilo (en Acrobat: Archivo › Reducir el tamaño del PDF) y probá de nuevo.`), { code: "upload_failed" });
-        if (file.size > 4 * 1024 * 1024) throw pesado();
+        const pesado = () => Object.assign(new Error(`El PDF pesa ${MB} MB y el máximo es 100 MB. Reducilo (en Acrobat: Archivo › Reducir el tamaño del PDF) y probá de nuevo.`), { code: "upload_failed" });
+        if (file.size > 100 * 1024 * 1024) throw pesado();
+        if (file.size > 3.5 * 1024 * 1024) {
+          // Más de ~4 MB no entra por la función: el navegador sube directo a Vercel Blob con un permiso de api/subir.
+          const ruta = "onepagers/" + String(producto || "producto").replace(/[^A-Za-z0-9._-]/g, "-") + ".pdf";
+          try {
+            const { upload } = await import("/js/blob-client.js");
+            const b = await upload(ruta, file, { access: "private", handleUploadUrl: "/api/subir", contentType: "application/pdf", multipart: file.size > 8 * 1024 * 1024 });
+            return { id: "api/archivo?p=" + encodeURIComponent(b.pathname) };
+          } catch (err) {
+            console.error(err);
+            const m = String(err && err.message || "");
+            throw Object.assign(new Error(/401|sesi/i.test(m) ? "Tu sesión venció: volvé a entrar al Hub y probá de nuevo." : /403|editor/i.test(m) ? "Solo los editores pueden subir archivos." : "No pudimos subir el PDF (" + MB + " MB). Probá de nuevo en un rato."), { code: "upload_failed" });
+          }
+        }
         const r = await fetch("api/subir", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "x-producto": producto || "producto" }, body: file });
         const j = await r.json().catch(() => ({}));
         if (r.status === 413) throw pesado();

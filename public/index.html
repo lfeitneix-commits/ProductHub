@@ -1657,7 +1657,6 @@ async function enlazarPDF(file){
     }
     if (!n) return file;
     const out = await doc.save();
-    if (out.length > 4 * 1024 * 1024 && out.length > file.size) return file;   // si con los links pasa el máximo de subida, va el original
     return new File([out], file.name, {type: "application/pdf"});
   } catch (e) { console.warn("No se pudieron agregar los links al PDF", e); return file; }
 }

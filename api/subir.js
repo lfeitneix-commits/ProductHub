@@ -1,9 +1,12 @@
 // POST /api/subir  (solo EDITORES)  cuerpo: el PDF (application/octet-stream), encabezado x-producto: id
 // Guarda el one pager en Vercel Blob como archivo PRIVADO y devuelve la ruta para verlo desde el Hub (/api/archivo).
+// PDFs de más de 4 MB: el navegador pide acá un permiso (JSON de @vercel/blob/client) y sube el archivo directo a Blob.
 import { put } from "@vercel/blob";
+import { handleUpload } from "@vercel/blob/client";
 import { hayArchivos, quien, idValido } from "../lib/datos.js";
 
 const MAX = 4 * 1024 * 1024; // las funciones de Vercel aceptan hasta 4,5 MB por pedido
+const MAX_DIRECTO = 100 * 1024 * 1024; // subida directa a Blob (sin pasar por la función)
 
 async function leerCuerpo(req) {
   if (Buffer.isBuffer(req.body)) return req.body;
@@ -19,6 +22,24 @@ export default async function handler(req, res) {
   if (!u) return res.status(401).json({ error: "Iniciá sesión con tu cuenta de Neix" });
   if (!u.editor) return res.status(403).json({ error: "Solo los editores pueden subir archivos" });
   if (!hayArchivos()) return res.status(503).json({ error: "Falta conectar Vercel Blob" });
+  if (String(req.headers["content-type"] || "").includes("application/json")) {
+    // Permiso para subida directa: solo PDFs, dentro de onepagers/, con sufijo al azar.
+    try {
+      const body = typeof req.body === "object" && req.body ? req.body : JSON.parse((await leerCuerpo(req)).toString("utf8") || "{}");
+      if (body.type !== "blob.generate-client-token") return res.status(400).json({ error: "Pedido inválido" });
+      const r = await handleUpload({
+        request: req, body,
+        onBeforeGenerateToken: async (pathname) => {
+          if (!/^onepagers\/[A-Za-z0-9._-]+\.pdf$/.test(pathname)) throw new Error("Ruta inválida");
+          return { allowedContentTypes: ["application/pdf"], maximumSizeInBytes: MAX_DIRECTO, addRandomSuffix: true };
+        },
+      });
+      return res.status(200).json(r);
+    } catch (e) {
+      console.error(e);
+      return res.status(400).json({ error: "No pudimos autorizar la subida" });
+    }
+  }
   const id = String(req.headers["x-producto"] || "");
   if (!idValido(id)) return res.status(400).json({ error: "Producto inválido" });
   try {
