@@ -184,12 +184,13 @@
       ? { canEdit: async () => true, id: async () => "editor-local", me: async () => ({ name: "", email: "" }), search: async () => [], profiles: async (ids) => perfiles(ids) }
       : null;
     // Archivos: con base conectada se guardan en Vercel Blob (privados, /api/archivo); si no, URL temporal del navegador.
-    const assets = { async upload(file, producto) {
+    const assets = { async upload(file, producto, opc) {
       if (await cargarRemoto()) {
         const MB = (file.size / 1048576).toFixed(1).replace(".", ",");
         const pesado = () => Object.assign(new Error(`El PDF pesa ${MB} MB y el máximo es 100 MB. Reducilo (en Acrobat: Archivo › Reducir el tamaño del PDF) y probá de nuevo.`), { code: "upload_failed" });
         if (file.size > 100 * 1024 * 1024) throw pesado();
-        if (file.size > 3.5 * 1024 * 1024) {
+        const imagen = opc && opc.tipo === "imagen";
+        if (!imagen && file.size > 3.5 * 1024 * 1024) {
           // Más de ~4 MB no entra por la función: el navegador sube directo a Vercel Blob con un permiso de api/subir.
           const ruta = "onepagers/" + String(producto || "producto").replace(/[^A-Za-z0-9._-]/g, "-") + ".pdf";
           try {
@@ -202,7 +203,7 @@
             throw Object.assign(new Error(/401|sesi/i.test(m) ? "Tu sesión venció: volvé a entrar al Hub y probá de nuevo." : /403|editor/i.test(m) ? "Solo los editores pueden subir archivos." : "No pudimos subir el PDF (" + MB + " MB). Detalle: " + (m || "sin detalle").slice(0, 160)), { code: "upload_failed" });
           }
         }
-        const r = await fetch("api/subir", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "x-producto": producto || "producto" }, body: file });
+        const r = await fetch("api/subir", { method: "POST", credentials: "same-origin", headers: Object.assign({ "Content-Type": "application/octet-stream", "x-producto": producto || "producto" }, imagen ? { "x-tipo": "imagen" } : {}), body: file });
         const j = await r.json().catch(() => ({}));
         if (r.status === 413) throw pesado();
         if (!r.ok || !j.id) { const e = new Error(j.error || (r.status === 401 ? "Tu sesión venció: volvé a entrar al Hub y probá de nuevo." : r.status === 403 ? "Solo los editores pueden subir archivos." : "subir")); e.code = "upload_failed"; throw e; }

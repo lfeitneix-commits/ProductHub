@@ -3278,7 +3278,7 @@ async function instEnviarGo(){
 function vInstructivos(){
   const l = (S.instructivos || []).map((x, i) => ({x, i, u: instUrl(x)})).filter(o => !o.x.oculto);
   const tarjeta = ({x, i, u}) => { const vid = esVideo(u), pdf = esArchivoHub(u) || esPdfHub(u), m = INST_META[u] || {}, tipo = vid ? "Video" + (m.dur ? " · " + m.dur : "") : pdf ? "PDF" : u ? "Link" : "Próximamente";
-    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf, ico(vid ? "_inst" : pdf ? "_doc" : "_link"));
+    const img = x.portada ? `<img class="inst-auto" src="${esc(blobUrl(x.portada))}" alt="" loading="lazy">` : m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf, ico(vid ? "_inst" : pdf ? "_doc" : "_link"));
     const cuerpo = `<span class="inst-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</span><span class="inst-tx"><b>${esc(tituloInst(x))}</b><span class="tiny muted">${tipo}</span></span>`;
     if (!u) return `<div class="inst-card off">${cuerpo}</div>`;
     const abrir = vid || pdf ? `<a class="inst-open" href="${esc(u)}" data-act="instVer" data-v="${i}">${cuerpo}</a>` : `<a class="inst-open" href="${esc(u)}" target="_blank" rel="noopener">${cuerpo}</a>`;
@@ -3349,7 +3349,7 @@ function instEditorHTML(){
   const l = S.instEd;
   const tarjeta = (x, i) => {
     const u = instUrl(x), vid = esVideoHub(u), pdfHub = esPdfHub(u), pdf = esArchivoHub(x.url), m = INST_META[u] || {};
-    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf || pdfHub, ico(pdf ? "_doc" : u ? "_link" : "_inst"));
+    const img = x.portada ? `<img class="inst-auto" src="${esc(blobUrl(x.portada))}" alt="" loading="lazy">` : m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf || pdfHub, ico(pdf ? "_doc" : u ? "_link" : "_inst"));
     const tipo = vid ? "Video del Hub" + (m.dur ? " · " + m.dur : "") : pdfHub ? "PDF del Hub" : pdf ? "PDF cargado" : u ? "Link" : "Sin contenido todavía";
     return `<div class="ie-card"><div class="ie-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</div><div class="ie-in">
       <input class="input" data-inst="${i}" data-f="titulo" value="${esc(x.titulo || "")}" placeholder="Título del instructivo" aria-label="Título">
@@ -3358,6 +3358,7 @@ function instEditorHTML(){
       <div class="ie-acc">${vid || pdfHub ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">${vid ? "Ver video" : "Ver PDF"}</button>`
         : pdf ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">Ver PDF</button><button class="mini" type="button" data-act="instSinPdf" data-v="${i}">Quitar PDF</button>`
         : `<label class="mini">${ico("_up")}Subir PDF<input type="file" accept="application/pdf" data-instpdf="${i}" hidden></label>`}
+        <label class="mini">${ico("_up")}${x.portada ? "Cambiar portada" : "Subir portada"}<input type="file" accept="image/*" data-instimg="${i}" hidden></label>${x.portada ? `<button class="mini" type="button" data-act="instSinPortada" data-v="${i}">Quitar portada</button>` : ""}
         <button class="mini ie-del" type="button" data-act="instDel" data-v="${i}" aria-label="Eliminar ${esc(x.titulo || "instructivo")}">${ico("_trash")}Eliminar</button></div></div></div>`;
   };
   return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Instructivos generales</h3><p class="small muted" style="margin:4px 0 0">Se muestran en la sección Instructivos del menú. Cada uno puede tener un link o un PDF. Los videos los suma quien mantiene el Hub.</p></div>
@@ -3366,12 +3367,12 @@ function instEditorHTML(){
     <div class="eq-pie"><span class="tiny muted">Los cambios se ven en Instructivos cuando tocás Guardar.</span><button class="btn primary" type="button" data-act="instSave">Guardar instructivos</button></div></div>`;
 }
 async function instGuardar(b){
-  const lista = (S.instEd || []).map(x => Object.assign(x.oculto ? {titulo: String(x.titulo || "").trim(), url: "", oculto: true} : {titulo: String(x.titulo || "").trim(), url: String(x.url || "").trim()}, x.seccion === "bancos" || x.seccion === "onboarding" ? {seccion: x.seccion} : {}, x.sub ? {sub: x.sub} : {})).filter(x => x.titulo || x.url);
+  const lista = (S.instEd || []).map(x => Object.assign(x.oculto ? {titulo: String(x.titulo || "").trim(), url: "", oculto: true} : {titulo: String(x.titulo || "").trim(), url: String(x.url || "").trim()}, x.seccion === "bancos" || x.seccion === "onboarding" ? {seccion: x.seccion} : {}, x.sub ? {sub: x.sub} : {}, x.portada && !x.oculto ? {portada: x.portada} : {})).filter(x => x.titulo || x.url);
   const mala = lista.find(x => x.url && !esArchivoHub(x.url) && !esDelHub(x.url) && !/^https?:\/\//i.test(x.url));
   if (mala) { toast(`El link de "${mala.titulo || "un instructivo"}" tiene que empezar con https://`); return; }
   if (!S.db) return;
   const vivos = (S.instEd || []).filter(x => !x.oculto && (String(x.titulo || "").trim() || String(x.url || "").trim()));
-  const cInst = listaCambios(S.instructivos || [], vivos, x => String(x.titulo || "").trim(), [["titulo","Título"],["url","Link o PDF"],["seccion","Sección"]]).map(c => Object.assign(c, {nota: c.nota && c.nota.replace(/api\/archivo[^ ·]*/g, "PDF cargado")}));
+  const cInst = listaCambios(S.instructivos || [], vivos, x => String(x.titulo || "").trim(), [["titulo","Título"],["url","Link o PDF"],["seccion","Sección"],["portada","Portada"]]).map(c => Object.assign(c, {nota: c.nota && c.nota.replace(/api\/archivo[^ ·]*\.jpg/g, "imagen cargada").replace(/api\/archivo[^ ·]*/g, "PDF cargado")}));
   if (!await confirmarCambios(cInst, "de los instructivos")) return;
   b.disabled = true; b.textContent = "Guardando…";
   try { window.neixQue = "editó los instructivos"; await S.db.doc("config/instructivos").set({lista}); S.instructivos = instMezcla(lista); S.instEd = null; toast("Instructivos guardados"); render(); }
@@ -3383,6 +3384,21 @@ async function instSubirPdf(i, file){
   toast("Subiendo PDF…");
   try { const a = await S.assets.upload(await enlazarPDF(file), "instructivo"); S.instEd[i].url = a.id; if (!S.instEd[i].titulo) S.instEd[i].titulo = file.name.replace(/\.pdf$/i, ""); toast("PDF cargado. Tocá Guardar instructivos."); render(); }
   catch(e) { toast(e && e.message && e.message !== "subir" ? e.message : "No se pudo subir el PDF"); }
+}
+/* Portada a mano: la imagen se achica a 960 px de ancho (JPEG) y se guarda como archivo privado del Hub. */
+async function instSubirPortada(i, file){
+  if (!file || !S.assets) return;
+  if (!/^image\//.test(file.type)) { toast("Tiene que ser una imagen (JPG o PNG)"); return; }
+  toast("Subiendo portada…");
+  try {
+    const bmp = await createImageBitmap(file), esc2 = Math.min(1, 960 / bmp.width);
+    const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * esc2); cv.height = Math.round(bmp.height * esc2);
+    const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
+    const a = await S.assets.upload(new File([blob], "portada.jpg", {type: "image/jpeg"}), "portada", {tipo: "imagen"});
+    if (!S.instEd || !S.instEd[i]) return;
+    S.instEd[i].portada = a.id; toast("Portada cargada. Tocá Guardar instructivos."); render();
+  } catch(e) { toast(e && e.message && e.message !== "subir" ? e.message : "No se pudo subir la portada"); }
 }
 
 /* ── Alta y baja de productos desde Gestión ── */
@@ -3481,6 +3497,7 @@ document.addEventListener("click", e => {
   else if (a==="instAdd") { S.instEd.push({titulo:"", url:""}); render(); }
   else if (a==="instDel") { const x = S.instEd[+v]; if (x && INST_VIDEO[claveInst(x.titulo)]) { x.oculto = true; x.url = ""; } else S.instEd.splice(+v, 1); render(); }
   else if (a==="instSinPdf") { S.instEd[+v].url = ""; render(); }
+  else if (a==="instSinPortada") { delete S.instEd[+v].portada; render(); }
   else if (a==="instSave") instGuardar(b);
   else if (a==="prodNuevo") prodNuevo();
   else if (a==="prodCrear") prodCrear(b);
@@ -3611,6 +3628,7 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.eu && S.ed) { const u = new Set(S.ed.p.unidades || []); t.checked ? u.add(t.dataset.eu) : u.delete(t.dataset.eu); S.ed.p.unidades = Object.keys(UNI).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
   if ((t.id === "shDoc" || t.id === "shPres") && S.envio && S.envio.tipo === "prop") { S.envio.sel[t.id === "shDoc" ? "doc" : "pres"] = t.checked; propListo(); return; }
   if (t.dataset.instpdf !== undefined) { instSubirPdf(+t.dataset.instpdf, t.files[0]); return; }
+  if (t.dataset.instimg !== undefined) { instSubirPortada(+t.dataset.instimg, t.files[0]); return; }
   if (t.id === "fd_fam") { S.fdFam = t.value; fondosFiltrar(); return; }
   if (t.dataset.opq) { upOPArchivo(t.dataset.opq, t.files[0]); t.value = ""; return; }
   if (t.dataset.fd !== undefined && S.fondEd && t.tagName === "SELECT") { S.fondEd[+t.dataset.fd][t.dataset.f] = t.value; return; }

@@ -58,8 +58,9 @@ export default async function handler(req, res) {
   try {
     const buf = await leerCuerpo(req);
     if (buf.length > MAX) return res.status(413).json({ error: "El PDF supera los 4 MB" });
-    if (buf.subarray(0, 5).toString("latin1") !== "%PDF-") return res.status(400).json({ error: "Tiene que ser un PDF" });
-    const b = await put(`onepagers/${id}.pdf`, buf, { access: "private", contentType: "application/pdf", addRandomSuffix: true });
+    const imagen = req.headers["x-tipo"] === "imagen";   // portada de un instructivo (JPEG)
+    if (imagen ? !(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) : buf.subarray(0, 5).toString("latin1") !== "%PDF-") return res.status(400).json({ error: imagen ? "Tiene que ser una imagen JPG" : "Tiene que ser un PDF" });
+    const b = await put(`onepagers/${id}.${imagen ? "jpg" : "pdf"}`, buf, { access: "private", contentType: imagen ? "image/jpeg" : "application/pdf", addRandomSuffix: true });
     return res.status(200).json({ id: "api/archivo?p=" + encodeURIComponent(b.pathname) });
   } catch (e) {
     if (e.code === 413) return res.status(413).json({ error: "El PDF supera los 4 MB" });
