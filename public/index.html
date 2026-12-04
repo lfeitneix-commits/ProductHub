@@ -1169,7 +1169,7 @@ function card(p, conTipo){
 function vProducto(id){
   const p = S.byId[id]; if (!p) return stateMsg("No encontramos esa ficha", "Volvé a Productos.");
   const e = estadoDe(p), inProp = S.prop.items.some(i=>i.id===id);
-  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]].concat(p.recomendaciones || p.id === "bonos-soberanos" ? [["reco","Recomendaciones"]] : []);
+  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]].concat(p.recomendaciones || p.id === "bonos-soberanos" ? [["reco","Recomendaciones"]] : []).concat(p.instructivos || INST_FICHA[p.id] ? [["inst","Instructivos"]] : []);
   if (!tabs.some(t => t[0] === S.view)) S.view = "cliente";
   return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
    <span class="kicker">${esc(p.categoria)}</span><h1>${esc(p.nombre)}</h1>${p.subtitulo ? `<p class="p-sub">${esc(p.subtitulo)}</p>` : ""}</div>
@@ -1177,7 +1177,7 @@ function vProducto(id){
    <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button>${favBtn(p.id, true)}</div></div></div>
   <div class="p-bar"><div class="seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${t}</button>`).join("")}</div>
    <div class="btn-row">${(p.sinOnePager && !p.onePager) || (p.onePagers || []).length ? "" : `<button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Mail</button>`}${PROD_SIM[p.id]?`<button class="btn" data-act="irSim">${ico("_calc")}Simular</button>`:""}</div></div>
-  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : S.view==="reco" ? recoHTML() : playbook(p), lado = S.view==="reco" ? "" : aside(p, e, S.view==="cliente");
+  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : S.view==="reco" ? recoHTML() : S.view==="inst" ? instFichaHTML(p) : playbook(p), lado = S.view==="reco" || S.view==="inst" ? "" : aside(p, e, S.view==="cliente");
      return lado ? `<div class="p-grid"><div style="min-width:0">${cuerpo}</div>${lado}</div>` : `<div class="p-grid full"><div style="min-width:0">${cuerpo}</div></div>`; })()}`;
 }
 /* Columna lateral de la ficha. La nota para Marketing va en "Para el cliente"; en las otras pestañas, solo los pendientes del relevamiento (editores). */
@@ -3275,14 +3275,30 @@ async function instEnviarGo(){
   await copiar(texto); cerrarEnvio();
   toast("Se descargó el archivo: adjuntalo en WhatsApp o en el mail. El mensaje quedó copiado.");
 }
-function vInstructivos(){
-  const l = (S.instructivos || []).map((x, i) => ({x, i, u: instUrl(x)})).filter(o => !o.x.oculto);
-  const tarjeta = ({x, i, u}) => { const vid = esVideo(u), pdf = esArchivoHub(u) || esPdfHub(u), m = INST_META[u] || {}, tipo = vid ? "Video" + (m.dur ? " · " + m.dur : "") : pdf ? "PDF" : u ? "Link" : "Próximamente";
+function instTarjeta({x, i, u}){ const vid = esVideo(u), pdf = esArchivoHub(u) || esPdfHub(u), m = INST_META[u] || {}, tipo = vid ? "Video" + (m.dur ? " · " + m.dur : "") : pdf ? "PDF" : u ? "Link" : "Próximamente";
     const img = x.portada ? `<img class="inst-auto" src="${esc(blobUrl(x.portada))}" alt="" loading="lazy">` : m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf, ico(vid ? "_inst" : pdf ? "_doc" : "_link"));
     const cuerpo = `<span class="inst-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</span><span class="inst-tx"><b>${esc(tituloInst(x))}</b><span class="tiny muted">${tipo}</span></span>`;
     if (!u) return `<div class="inst-card off">${cuerpo}</div>`;
     const abrir = vid || pdf ? `<a class="inst-open" href="${esc(u)}" data-act="instVer" data-v="${i}">${cuerpo}</a>` : `<a class="inst-open" href="${esc(u)}" target="_blank" rel="noopener">${cuerpo}</a>`;
-    return `<div class="inst-card">${abrir}<div class="inst-acc"><button class="btn" type="button" data-act="instEnviar" data-v="${i}">${ico("_send")}Enviar al cliente</button></div></div>`; };
+    return `<div class="inst-card">${abrir}<div class="inst-acc"><button class="btn" type="button" data-act="instEnviar" data-v="${i}">${ico("_send")}Enviar al cliente</button></div></div>`;
+}
+/* Instructivos que se muestran dentro de una ficha (pestaña "Instructivos"): palabras clave del título, en orden. */
+const INST_FICHA = {"facturas-fce": ["epyme", "fce"]};
+function instDeFicha(p){
+  const claves = (p.instructivos || INST_FICHA[p.id] || []).map(k => claveInst(k));
+  if (!claves.length) return [];
+  const l = (S.instructivos || []).map((x, i) => ({x, i, u: instUrl(x)})).filter(o => !o.x.oculto && o.u);
+  const pos = o => claves.findIndex(k => claveInst(o.x.titulo).includes(k));
+  return l.filter(o => pos(o) >= 0).sort((a, b) => pos(a) - pos(b) || (esVideo(b.u) ? 1 : 0) - (esVideo(a.u) ? 1 : 0));
+}
+function instFichaHTML(p){
+  const l = instDeFicha(p);
+  return `<div class="panel"><h3 class="ph">Instructivos</h3><p class="small muted" style="margin:0 0 14px">Guías para acompañar al cliente con este producto. Podés verlas o enviárselas.</p>
+    ${l.length ? `<div class="inst-grid">${l.map(instTarjeta).join("")}</div>` : `<div class="empty">Todavía no hay instructivos para este producto.</div>`}</div>`;
+}
+function vInstructivos(){
+  const l = (S.instructivos || []).map((x, i) => ({x, i, u: instUrl(x)})).filter(o => !o.x.oculto);
+  const tarjeta = instTarjeta;
   const sec = INST_SECCIONES.some(x => x[0] === S.instSec) ? S.instSec : "plataformas", actual = INST_SECCIONES.find(x => x[0] === sec), xs = l.filter(o => seccionInst(o.x) === sec);
   const botones = `<div class="needs inst-tabs" role="tablist" aria-label="Tipo de instructivo">${INST_SECCIONES.map(([k, t]) =>
     `<button class="need" role="tab" data-act="instSec" data-v="${k}" aria-pressed="${sec === k}"><span class="ic">${ico(k === "bancos" ? "Productos bancarios" : k === "onboarding" ? "_cli" : "_inst")}</span><b>${esc(t)}</b></button>`).join("")}</div>`;
