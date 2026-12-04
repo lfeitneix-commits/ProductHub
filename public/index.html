@@ -2632,7 +2632,8 @@ function deckSlides(cfg){
 
   if (prop) {
     marcas.i2 = out.length; marcas.p1 = out.length + 1;
-    out.push(parte("II", cli ? `Propuesta<br>para ${esc(cli)}` : "La<br>propuesta", items.length ? `${items.length === 1 ? "Una línea" : items.length + " líneas"} de trabajo a partir de lo que conversamos.` : "A partir de lo que conversamos."));
+    // Sin la parte institucional no hacen falta separador ni índice: repetirían la portada ("Propuesta para …").
+    if (P.inst) out.push(parte("II", cli ? `Propuesta<br>para ${esc(cli)}` : "La<br>propuesta", items.length ? `${items.length === 1 ? "Una línea" : items.length + " líneas"} de trabajo a partir de lo que conversamos.` : "A partir de lo que conversamos."));
     if ((P.conversamos || []).length) out.push(`<div class="sl lt">${fondo(1280, 720, "lt", "inset:0")}${banda(250, "Propuesta", "Lo que conversamos")}
       ${(() => { const l = P.conversamos.slice(0, 6), n = l.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, chico = n > 3 && n !== 4;   // repartidos parejo en el ancho
         return `<div class="cvg${chico ? "" : " cvg-g"}" style="grid-template-columns:repeat(${cols},1fr)">${l.map(x => `<div><b>${esc(x.t || "")}</b><span>${esc(recortar(x.d || "", chico ? 200 : 300))}</span></div>`).join("")}</div>`; })()}${pie(true)}</div>`);
@@ -2664,7 +2665,8 @@ function deckSlides(cfg){
       <div class="ben">${(c.beneficios||[]).slice(0,3).map(b=>`<div><b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join("")}</div></div>${pie(true)}</div>`);
   });
 
-  if (prop) {   // Contenido, como en la presentación de Holcim, con las páginas de cada parte
+  if (prop && !marcas.i1) out.splice(out.indexOf("%%CONTENIDO%%"), 1);
+  else if (prop) {   // Contenido, como en la presentación de Holcim, con las páginas de cada parte
     const fin = out.length, pg = n => String(n).padStart(2, "0"), filas = [];
     if (marcas.i1) filas.push(["I", "Neix", "Quiénes somos, trayectoria, cifras relevantes y unidades de negocio.", marcas.i1, marcas.i2]);
     filas.push([marcas.i1 ? "II" : "I", cli ? `Propuesta para ${cli}` : "La propuesta", [(P.conversamos || []).length ? "Lo que conversamos" : "", P.analisis ? "el análisis de la cartera" : "", items.length ? (items.length === 1 ? "la línea de trabajo que proponemos" : `las ${items.length} líneas de trabajo que proponemos`) : ""].filter(Boolean).join(", ").replace(/^./, m => m.toUpperCase()) + ".", marcas.p1, fin]);
