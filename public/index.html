@@ -3318,7 +3318,7 @@ const ytId = u => { const m = String(u || "").match(/(?:youtube\.com\/(?:watch\?
 function instPortadaHTML(u, pdf, icono){
   const yt = ytId(u); if (yt) return `<img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy">`;
   if (pdf && u) { const k = blobUrl(u), c = PORTADAS[k] || (() => { try { return localStorage.getItem("neix-portada|" + k); } catch(_) { return null; } })();
-    if (c) return `<img src="${c}" alt="" loading="lazy">`;
+    if (c) return `<img class="inst-auto" src="${c}" alt="" loading="lazy">`;
     return `<span class="inst-ph" data-portada="${esc(k)}">${icono}</span>`; }
   return `<span class="inst-ph">${icono}</span>`;
 }
