@@ -1324,10 +1324,10 @@ const rescateFd = f => { const g = gerFd(f), pz = plazoFd(f), acred = f.acred ||
 /* FCI (Para el asesor): rendimiento, patrimonio y rating se ven en la plataforma de la Mesa. La tabla propia (fondosHTML) quedó sin uso. */
 /* Recomendaciones de la Mesa por perfil (Bonos): config/recomendaciones, se actualiza todos los lunes desde la ficha o Gestión. */
 const RECO_PERF = [["conservador","Conservador"],["moderado","Moderado"],["agresivo","Agresivo"]];
-const RECO_COL = [["ticker","Ticker"],["desc","Descripción"],["tipo","Tipo"],["pct","%"],["ars","Monto ARS"],["usd","Monto USD"],["tir","TIR"],["dur","Duration"]];
+const RECO_COL = [["ticker","Ticker"],["desc","Descripción"],["tipo","Tipo"],["ars","Monto ARS"],["usd","Monto USD"],["tir","TIR"],["dur","Duration"]];
 const RECO_SEC = ["Bonos soberanos, CER y dólar linked", "ONs y créditos corporativos"];
 const RECO_TIPO = ["Bono", "Obligación negociable simple"];
-const recoCompat = R => { if (R && R.perfiles) Object.values(R.perfiles).forEach(l => (l || []).forEach(x => { if (x.bono && !x.ticker) { x.ticker = x.bono; x.pct = x.pct || x.peso || ""; x.desc = x.desc || x.comentario || ""; } })); return R; };
+const recoCompat = R => { if (R && R.perfiles) Object.values(R.perfiles).forEach(l => (l || []).forEach(x => { if (x.bono && !x.ticker) { x.ticker = x.bono; x.desc = x.desc || x.comentario || ""; } })); return R; };
 const recoVacio = () => ({fecha: "", nota: "", perfiles: {conservador: [], moderado: [], agresivo: []}});
 const recoVal = v => { v = String(v ?? "").trim(); return !v || v === "0" || v === "-" ? "–" : v; };
 const recoTipoCls = t => /letra/i.test(t) ? "le" : /obligaci|^on\b/i.test(t) ? "on" : /cedear|acci|etf|adr/i.test(t) ? "rv" : "bo";
@@ -1336,20 +1336,20 @@ function recoHTML(){
   const R = S.reco || recoVacio(), P = R.perfiles || {}, hay = RECO_PERF.some(([k]) => (P[k] || []).length);
   const vieja = R.fecha && (Date.now() - new Date(R.fecha + "T12:00:00").getTime()) / 864e5 > 8;
   const k = RECO_PERF.some(x => x[0] === S.recoPerf) ? S.recoPerf : "conservador", l = P[k] || [];
-  const secs = [...new Set(l.map(x => x.seccion || ""))], tot = l.reduce((a, x) => a + (parseFloat(String(x.pct).replace(",", ".")) || 0), 0);
+  const secs = [...new Set(l.map(x => x.seccion || ""))];
   return `<div class="reco-h"><div><h2>Recomendaciones de la Mesa</h2><p class="small muted">${R.fecha ? `Semana del lunes ${fdate(R.fecha)}` : "Todavía no hay recomendaciones cargadas"}${R.fuente ? ` · ${esc(R.fuente)}` : ""}${vieja ? ` · <span style="color:var(--arena)">tiene más de una semana</span>` : ""}</p></div>${puedeGestionar() ? `<button class="btn" data-act="recoEd">${hay ? "Actualizar recomendaciones" : "Cargar recomendaciones"}</button>` : ""}</div>
    ${R.nota ? `<p class="reco-nota">${esc(R.nota)}</p>` : ""}
    ${hay ? `<div class="seg reco-seg" role="tablist">${RECO_PERF.map(([kk, t]) => `<button role="tab" data-act="recoPerf" data-v="${kk}" aria-pressed="${k === kk}">${t}</button>`).join("")}</div>
-   ${l.length ? `<div class="tw reco-tw"><table class="reco-t"><thead><tr>${RECO_COL.map(([c, t]) => `<th class="${["pct","ars","usd","tir","dur"].includes(c) ? "num" : ""}">${t}</th>`).join("")}</tr></thead><tbody>
-     ${secs.map(sc => `${sc ? `<tr class="reco-sec"><td colspan="${RECO_COL.length}">${esc(sc)}</td></tr>` : ""}${l.filter(x => (x.seccion || "") === sc).map(x => `<tr><td><b>${esc(x.ticker)}</b></td><td class="reco-d">${esc(x.desc)}</td><td>${x.tipo ? `<span class="reco-tipo ${recoTipoCls(x.tipo)}">${esc(x.tipo)}</span>` : ""}</td>${["pct","ars","usd","tir","dur"].map(c => `<td class="num">${esc(recoVal(x[c]))}</td>`).join("")}</tr>`).join("")}`).join("")}
-     </tbody><tfoot><tr><td colspan="3">Total en bonos y ONs</td><td class="num">${tot ? tot.toFixed(1) + "%" : ""}</td><td colspan="4"></td></tr></tfoot></table></div>` : `<p class="small muted">Sin instrumentos para este perfil esta semana.</p>`}
-   <p class="tiny muted" style="margin-top:14px">Bonos y ONs de las carteras que recomienda la Mesa según el perfil del inversor; el % es el peso dentro de la cartera completa. Para uso interno de los asesores. No son una recomendación personalizada al cliente.</p>` : ""}`;
+   ${l.length ? `<div class="tw reco-tw"><table class="reco-t"><thead><tr>${RECO_COL.map(([c, t]) => `<th class="${["ars","usd","tir","dur"].includes(c) ? "num" : ""}">${t}</th>`).join("")}</tr></thead><tbody>
+     ${secs.map(sc => `${sc ? `<tr class="reco-sec"><td colspan="${RECO_COL.length}">${esc(sc)}</td></tr>` : ""}${l.filter(x => (x.seccion || "") === sc).map(x => `<tr><td><b>${esc(x.ticker)}</b></td><td class="reco-d">${esc(x.desc)}</td><td>${x.tipo ? `<span class="reco-tipo ${recoTipoCls(x.tipo)}">${esc(x.tipo)}</span>` : ""}</td>${["ars","usd","tir","dur"].map(c => `<td class="num">${esc(recoVal(x[c]))}</td>`).join("")}</tr>`).join("")}`).join("")}
+     </tbody></table></div>` : `<p class="small muted">Sin instrumentos para este perfil esta semana.</p>`}
+   <p class="tiny muted" style="margin-top:14px">Bonos y ONs de las carteras que recomienda la Mesa según el perfil del inversor. Para uso interno de los asesores. No son una recomendación personalizada al cliente.</p>` : ""}`;
 }
 function recoEditorHTML(enFicha){
   if (!S.recoEd) S.recoEd = Object.assign(recoVacio(), JSON.parse(JSON.stringify(S.reco || {})));
   const R = S.recoEd; RECO_PERF.forEach(([k]) => { R.perfiles[k] = R.perfiles[k] || []; });
   const k = RECO_PERF.some(x => x[0] === S.recoPerf) ? S.recoPerf : "conservador", l = R.perfiles[k];
-  const W = {seccion: 190, ticker: 90, desc: 240, tipo: 150, pct: 70, ars: 120, usd: 100, tir: 80, dur: 80};
+  const W = {seccion: 190, ticker: 90, desc: 240, tipo: 150, ars: 120, usd: 100, tir: 80, dur: 80};
   return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Recomendaciones de la Mesa · Bonos</h3><p class="small muted" style="margin:4px 0 0">Los bonos y ONs que recomienda la Mesa para cada perfil (solo bonos y ONs: sin letras ni acciones). Se ven en la pestaña "Recomendaciones" de la ficha Bonos. Actualizalas cada lunes con la presentación semanal.</p></div></div>
    <datalist id="recoSecs">${RECO_SEC.map(x => `<option value="${esc(x)}">`).join("")}</datalist><datalist id="recoTipos">${RECO_TIPO.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
    <div class="reco-top"><label class="f">Semana del lunes<input class="input" type="date" data-reco="fecha" value="${esc(R.fecha || "")}"></label><label class="f">Fuente<input class="input" data-reco="fuente" value="${esc(R.fuente || "")}" placeholder="Ej.: Semanal Neix · Carteras"></label></div>
@@ -1359,7 +1359,7 @@ function recoEditorHTML(enFicha){
      ${l.map((x, i) => `<tr>${["seccion"].concat(RECO_COL.map(c => c[0])).map(c => `<td data-l="${c}"><input class="input" style="min-width:${W[c]}px" data-rp="${k}" data-i="${i}" data-f="${c}" value="${esc(x[c] || "")}" ${c === "seccion" ? 'list="recoSecs"' : c === "tipo" ? 'list="recoTipos"' : ""}></td>`).join("")}<td><button class="btn ghost icon" data-act="recoDel" data-v="${k}" data-i="${i}" aria-label="Quitar">✕</button></td></tr>`).join("")}
      ${l.length ? "" : `<tr><td colspan="10" class="muted small">Sin instrumentos en este perfil.</td></tr>`}</tbody></table></div>
    <button class="btn ghost ed-add" data-act="recoAdd" data-v="${k}">${ico("_plus")}Agregar instrumento</button>
-   <div class="eq-pie"><span class="tiny muted">El total del perfil se calcula con la columna %.</span><span class="btn-row">${enFicha ? `<button class="btn ghost" data-act="recoCancel">Cancelar</button>` : ""}<button class="btn primary" data-act="recoSave">Guardar recomendaciones</button></span></div></div>`;
+   <div class="eq-pie"><span class="tiny muted"></span><span class="btn-row">${enFicha ? `<button class="btn ghost" data-act="recoCancel">Cancelar</button>` : ""}<button class="btn primary" data-act="recoSave">Guardar recomendaciones</button></span></div></div>`;
 }
 async function recoGuardar(b){
   const R = S.recoEd; if (!R || !S.db) return;
@@ -1370,7 +1370,7 @@ async function recoGuardar(b){
   const A = S.reco || recoVacio(), cambios = [];
   if (A.fecha !== doc.fecha) cambios.push({tit: "Semana", antes: A.fecha ? fdate(A.fecha) : "", despues: fdate(doc.fecha)});
   if ((A.nota || "") !== doc.nota) cambios.push({tit: "Comentario general", antes: A.nota || "", despues: doc.nota});
-  RECO_PERF.forEach(([k, t]) => { const f = x => [x.ticker, x.pct].filter(Boolean).join(" · "), a = ((A.perfiles || {})[k] || []), n = doc.perfiles[k], fa = a.map(f), fn = n.map(f);
+  RECO_PERF.forEach(([k, t]) => { const f = x => x.ticker || x.desc, a = ((A.perfiles || {})[k] || []), n = doc.perfiles[k], fa = a.map(f), fn = n.map(f);
     const mas = fn.filter(x => !fa.includes(x)), menos = fa.filter(x => !fn.includes(x));
     if (mas.length || menos.length) cambios.push({tit: t, mas, menos}); else if (JSON.stringify(a) !== JSON.stringify(n)) cambios.push({tit: t, nota: "se actualizaron montos, TIR, duration u otros datos"}); });
   if (!cambios.length) { toast("No hay cambios para guardar"); return; }
@@ -3467,7 +3467,7 @@ document.addEventListener("click", e => {
   else if (a==="gesSub") { S.gesSub = v; render(); }
   else if (a==="recoEd") { S.recoEd = null; recoEditorHTML(true); render(); }
   else if (a==="recoCancel") { S.recoEd = null; render(); }
-  else if (a==="recoAdd") { const l = S.recoEd.perfiles[v], ult = l[l.length - 1]; l.push({seccion: ult ? ult.seccion || "" : "", ticker: "", desc: "", tipo: "", pct: "", ars: "", usd: "", tir: "", dur: ""}); render(); const ins = document.querySelectorAll(`[data-rp="${v}"][data-f="ticker"]`); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (a==="recoAdd") { const l = S.recoEd.perfiles[v], ult = l[l.length - 1]; l.push({seccion: ult ? ult.seccion || "" : "", ticker: "", desc: "", tipo: "", ars: "", usd: "", tir: "", dur: ""}); render(); const ins = document.querySelectorAll(`[data-rp="${v}"][data-f="ticker"]`); if (ins.length) ins[ins.length - 1].focus(); }
   else if (a==="recoPerf") { S.recoPerf = v; render(); }
   else if (a==="recoDel") { S.recoEd.perfiles[v].splice(+b.dataset.i, 1); render(); }
   else if (a==="recoSave") recoGuardar(b);
