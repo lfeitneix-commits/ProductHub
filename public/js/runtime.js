@@ -117,6 +117,11 @@
         if (!(id in store.config)) {
           const remoto = await cargarRemoto();
           store.config[id] = remoto && remoto.config && remoto.config[id] ? dec(remoto.config[id]) : CONFIG_FILES[id] ? await getJSON(CONFIG_FILES[id]).catch(() => null) : null;
+          // Recomendaciones: si el archivo del repo es de una semana más nueva que lo guardado en Gestión, manda el del repo.
+          if (id === "recomendaciones" && remoto && remoto.config && remoto.config[id]) {
+            const repo = await getJSON(CONFIG_FILES[id]).catch(() => null), g = store.config[id] || {};
+            if (repo && repo.fecha && (!g.fecha || repo.fecha > g.fecha)) store.config[id] = repo;
+          }
         }
         return store.config[id];
       }
