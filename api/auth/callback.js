@@ -50,7 +50,10 @@ export default async function handler(req, res) {
   if (!rol) return pagina(res, 403, "Tu cuenta no tiene acceso", `Ingresaste como ${(email || "una cuenta sin mail").replace(/[<>&"]/g, "")}. Si sos FA de Neix, pedile a tu contacto en Neix que te sume con este mail. Si sos de Neix, entrá con tu cuenta @neix.com.ar.`);
 
   const dura = segundosHastaFinDelDia();
-  const sesion = await firmar({ email, nombre, rol, sid: azar().slice(0, 12), exp: Math.floor(ahora + dura) });   // sid: cada ingreso es una sesión nueva (el navegador borra los borradores de la anterior)
+  // Habilitar el envío por Outlook no es un ingreso nuevo: conserva la sesión (sid) para que el navegador no borre la propuesta en curso.
+  const previa = estado.mail ? await verificar(leerCookie(req.headers.cookie, SESION)).catch(() => null) : null;
+  const sid = previa && previa.email === email && previa.sid ? previa.sid : azar().slice(0, 12);
+  const sesion = await firmar({ email, nombre, rol, sid, exp: Math.floor(ahora + dura) });   // sid: cada ingreso es una sesión nueva (el navegador borra los borradores de la anterior)
   const cookies = [cookie(SESION, sesion, dura), cookie(ESTADO, "", 0)];
   if (rol === "neix" && estado.mail && tok.refresh_token) cookies.push(cookie(MAIL, await cifrar({ rt: tok.refresh_token, email }), DIAS_SESION * 86400));   // para enviar mails desde su casilla
   res.setHeader("Set-Cookie", cookies);

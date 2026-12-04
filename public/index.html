@@ -199,6 +199,10 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .ops-c h3{font-size:17px;font-weight:500;line-height:1.3}.ops-c>p{font-size:14px;color:var(--ink-2);line-height:1.5}
 .ops-d{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:2px 0}.ops-d dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3,var(--ink-2))}.ops-d dd{font-size:13px;margin:0}
 .ops-c .note{color:var(--arena)}.ops-c .btn-row{margin-top:auto;padding-top:6px;flex-wrap:wrap;gap:6px}.ops-c .btn-row .btn{padding:6px 12px;font-size:12.5px;min-height:0}
+.env-av{display:grid;gap:10px;margin:0 0 22px}.env-it{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:var(--surface)}
+.env-it b{display:block;font-weight:500;font-size:14px}.env-it span{font-size:12.5px;color:var(--ink-2)}.env-ic{width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}.env-ic .ico{width:17px;height:17px}
+.env-it.ok{background:var(--surface-2)}.env-it.ok .env-ic{background:var(--surface)}
+@media (max-width:640px){.env-it{grid-template-columns:auto 1fr}.env-it .btn{grid-column:1/-1;justify-self:start}}
 .opstrip{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:36px;font-size:13px}
 .opstrip div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.opstrip b{font-weight:500}.opstrip span{color:var(--ink-2)}
 .opimg{margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -2274,12 +2278,21 @@ const PP_CSS = `
 .pp .pp-glance td:first-child{color:var(--paper-arena)}
 @media (max-width:600px){.pp-cover{padding:24px 20px}.pp-body{padding:4px 20px 24px}.pp-item{grid-template-columns:minmax(0,1fr)}.pp-steps{grid-template-columns:minmax(0,1fr)}.pp-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-glance .hide-s{display:none}.pp-cover h1{font-size:28px}}
 `;
+/* Aviso "antes de enviar": WhatsApp Web en la compu y el envío por Outlook habilitado de entrada (así no se corta el trabajo). */
+function envioAvisoHTML(){
+  const wa = !esCelular(), mailOk = S.me && S.me.email && S.me.rol !== "fa", habil = mailOk && S.me.mail;
+  if (!wa && (!mailOk || habil)) return "";
+  const next = encodeURIComponent(location.pathname + location.hash);
+  return `<div class="env-av">${mailOk ? `<div class="env-it${habil ? " ok" : ""}"><span class="env-ic">${ico("_mail")}</span><div><b>${habil ? "Envío por Outlook habilitado" : "Antes de empezar: habilitá el envío por Outlook"}</b><span>${habil ? `Los mails salen desde tu casilla (${esc(S.me.email)}) con el PDF adjunto y quedan en tus Enviados.` : "Hacelo ahora, antes de armar la propuesta: Microsoft te pide permiso una sola vez y volvés acá. Lo que tengas armado se conserva."}</span></div>${habil ? "" : `<a class="btn primary" href="/api/auth/login?mail=1&next=${next}">${ico("_mail")}Habilitar Outlook</a>`}</div>` : ""}
+   ${wa ? `<div class="env-it"><span class="env-ic">${ico("_wa")}</span><div><b>Para WhatsApp, tené WhatsApp Web abierto en la compu</b><span>El envío se abre en WhatsApp Web: iniciá sesión en este navegador (escaneando el QR con tu celular) antes de mandar. El PDF se descarga para que lo arrastres al chat.</span></div><a class="btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">Abrir WhatsApp Web</a></div>` : ""}</div>`;
+}
 function vPropuesta(){
   const P = S.prop, sug = {};
   P.items.forEach(it => { const p = S.byId[it.id]; if (!p) return; p.interno.relacionados.forEach(r => { if (!P.items.some(i=>i.id===r) && S.byId[r]) (sug[r] = sug[r] || []).push(p.nombre); }); });
   return `<div class="page-head"><div><div class="eyebrow">Propuesta</div><h1>Armá la propuesta</h1>
   <p class="muted">Sumá productos, contá por qué tienen sentido para este cliente y exportala lista para enviar.</p></div>
   <div class="btn-row"><button class="btn ghost" data-act="borrarProp" ${P.items.length || P.cliente || P.mensaje || P.asesor || P.mail || P.tel || (P.conversamos || []).some(Boolean) ? "" : "disabled"}>${ico("_trash")}Borrar todo</button><button class="btn" data-act="share" data-v="wa" data-k="prop" ${P.items.length?"":"disabled"}>${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="prop" ${P.items.length?"":"disabled"}>${ico("_mail")}Mail</button><button class="btn primary" data-act="dlProp" ${P.items.length?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
+  ${envioAvisoHTML()}
   <div class="pr-grid"><div class="stack">
    ${P.analisis ? `<div class="panel ia-prop" style="margin:0"><div><b>Incluye el análisis de cartera</b><span>Hecho el ${fdate(P.analisis.fecha)} desde Cliente. Va antes de los productos.</span></div><button class="btn ghost" data-act="iaPropQuitar">Quitar</button></div>` : ""}
    <div class="panel stack"><h3 style="margin:0">Para quién</h3>
@@ -2427,6 +2440,7 @@ function vPresentaciones(){
   const cats = CAT_ORDER.filter(c=>byCat[c]).concat(Object.keys(byCat).filter(c=>!CAT_ORDER.includes(c)));
   return `<div class="page-head"><div><div class="eyebrow">Presentaciones</div><h1>Armá una presentación</h1><p>La presentación institucional de Neix más los productos que elijas, en el formato de marca. Se descarga en PDF.</p></div>
   <div class="btn-row"><button class="btn ghost" data-act="borrarPz" ${P.items.length || P.cliente || P.asesor || P.mail || P.tel || P.titulo !== JSON.parse(PZ0).titulo ? "" : "disabled"}>${ico("_trash")}Borrar todo</button><button class="btn" data-act="share" data-v="wa" data-k="pz" ${P.items.length?"":"disabled"}>${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="pz" ${P.items.length?"":"disabled"}>${ico("_mail")}Mail</button><button class="btn primary" data-act="pzPDF" ${P.items.length?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
+  ${envioAvisoHTML()}
   <div class="pz-grid"><div class="stack">
    <div class="panel stack"><h3 style="margin:0">Portada</h3>
     <label class="f" for="pz_titulo">Título<input class="input" id="pz_titulo" data-pz="titulo" value="${esc(P.titulo)}"></label>
@@ -2707,6 +2721,7 @@ function abrirEnvio(canal, tipo, id){
     <div class="att" id="shAtt">${tipo === "prop" ? "Preparando el documento y la presentación…" : "Preparando el archivo…"}</div>
     ${directo ? (S.me.mail ? `<p class="tiny muted" style="margin:0">Sale desde tu casilla de Outlook (${esc(S.me.email)}) con el PDF adjunto, y queda en tus Enviados.</p>`
       : `<div class="habil"><b>Mandalo directo desde tu Outlook</b><span>Habilitalo una sola vez: Microsoft te pide permiso y volvés acá. Mientras tanto, podés enviarlo como antes.</span><a class="btn" href="/api/auth/login?mail=1&next=${encodeURIComponent(location.pathname + location.hash)}">${ico("_mail")}Habilitar envío desde Outlook</a></div>`) : ""}
+    ${wa && !esCelular() ? `<p class="tiny" style="margin:0;color:var(--arena)">Necesitás WhatsApp Web abierto y con sesión iniciada en este navegador (<a href="https://web.whatsapp.com/" target="_blank" rel="noopener">web.whatsapp.com</a>).</p>` : ""}
     <p class="tiny muted" style="margin:0${directo && S.me.mail ? ";display:none" : ""}">${cel ? `Al tocar Enviar se abre el menú para compartir con el PDF adjunto: elegí ${wa?"WhatsApp":"Outlook"} y el contacto. El mensaje queda copiado; si no aparece, pegalo con Ctrl+V.` : `Este navegador no permite adjuntar archivos: se abre ${wa?"WhatsApp":"tu mail"} con el mensaje${tipo==="op"&&p&&p.onePager?" y el link al PDF":""}, y el PDF se descarga para arrastrarlo. Para adjuntarlo directo, usá Chrome o Edge.`}</p>
     <div class="btn-row" style="justify-content:flex-end"><button class="btn ghost" data-act="shClose">Cancelar</button>${directo && S.me.mail ? `<button class="btn ghost" data-act="shSend" data-viejo="1" id="shOld" disabled title="Abre tu mail o el menú de compartir, como antes">Usar Outlook</button>` : ""}<button class="btn primary" id="shSend" data-act="shSend" disabled>${wa?ico("_wa"):ico("_mail")}Enviar</button></div></div>`;
   document.body.appendChild(div);
