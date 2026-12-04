@@ -356,6 +356,7 @@ th.fds-th:not(.r) button{margin:-4px 0 -4px -9px}
 .sim-prod{scroll-margin-top:90px}
 .fds-mm{margin:2px 0 10px}.fds-r1{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.fds-r1 b{font-weight:500}.fds-corte{font-size:12px;color:var(--ink-2);white-space:nowrap}.fds-src{font-size:12px;color:var(--ink-3);text-decoration:none}.fds-src:hover{color:var(--ink)}
 .oper{list-style:none;padding-left:0;margin:0;display:grid;gap:9px;font-size:14px;line-height:1.5}.oper li{padding-left:16px;position:relative}.oper li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--ink-3)}.oper b{font-weight:600}
+.curvas-v{width:100%;border-radius:var(--r);background:#000;display:block;margin-top:4px}
 .fds-cr{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:14px 0;padding:14px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);text-decoration:none}.fds-cr>span:first-child{display:grid;gap:3px}.fds-cr b{font-weight:500;font-size:15px}.fds-cr .small{opacity:.8}.fds-cr-go{white-space:nowrap;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;background:var(--bg);color:var(--ink)}.fds-cr:hover .fds-cr-go{opacity:.9}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
@@ -1309,6 +1310,16 @@ const rescateFd = f => { const g = gerFd(f), pz = plazoFd(f), acred = f.acred ||
   const src = g.fuente && !f.corte && !f.acred ? `<a class="fds-src" href="${esc(g.fuente)}" target="_blank" rel="noopener" title="Fuente: ${esc(g.gestora || "sociedad gerente")}${det ? ". " + esc(det) : ""}" aria-label="Fuente">↗</a>` : "";
   return `<span class="fds-r1"${det ? ` title="${esc(det)}"` : ""}>${pz ? `<b>${esc(pz)}</b>` : ""}${ac ? `<span class="fds-ac fds-ac-${ac}">${esc(acred.toLowerCase())}</span>` : ""}${corte ? `<span class="fds-corte">hasta ${esc(corte.replace(/^(\d{1,2}:\d{2})/, "$1 h"))}${det && /2023/.test(det) ? " (2023)" : ""}</span>` : ""}${src}</span>`; };
 /* FCI (Para el asesor): rendimiento, patrimonio y rating se ven en la plataforma de la Mesa. La tabla propia (fondosHTML) quedó sin uso. */
+/* Curvas (Bonos): link al dashboard y video de dónde buscarlas. Editable en Gestión > Para el asesor. */
+function curvasHTML(i){
+  const c = i.curvas || {}, link = String(c.link || "").trim(), vid = String(c.video || "").trim();
+  if (!link && !vid) return "";
+  const archivo = /\.(mp4|webm|mov)(\?|$)/i.test(vid) || /^(\/_blob\/|api\/archivo)/.test(vid);
+  return `<div class="panel curvas"><h3>Curvas: TIR, duration y volumen</h3>${c.texto ? `<p class="small muted" style="margin-bottom:12px">${esc(c.texto)}</p>` : ""}
+   ${link ? `<a class="fds-cr" style="margin-top:0" href="${esc(link)}" target="_blank" rel="noopener"><span><b>Dashboard de Neix</b><span class="small">${esc(link.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</span></span><span class="fds-cr-go">Abrir ↗</span></a>` : ""}
+   ${vid ? (archivo ? `<video class="curvas-v" controls preload="metadata" src="${esc(blobUrl(vid))}"></video>` : `<a class="btn" href="${esc(vid)}" target="_blank" rel="noopener">${ico("_inst")}Ver el video ↗</a>`)
+         : S.canEdit ? `<p class="tiny muted">Falta el video de dónde buscar las curvas: se carga en Gestión › Para el asesor.</p>` : ""}</div>`;
+}
 const fondosLinkHTML = () => `<a class="fds-cr" href="https://cashflows-rating.vercel.app/" target="_blank" rel="noopener"><span><b>Rendimiento, patrimonio y rating de los fondos</b><span class="small">Para verlos, entrá acá y filtrá por los operados en Neix.</span></span><span class="fds-cr-go">Abrir ↗</span></a>`;
 function fondosHTML(){
   if (S.fdPlazos === undefined) { S.fdPlazos = null; fetch("data/config/fondos-plazos.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fdPlazos = j || {plazos: {}}; const r = route(); if (r.startsWith("p-fci") || r === "gestion") softRender(); }); }
@@ -1362,7 +1373,7 @@ function playbook(p){
    ${simProdHTML(p)}
    ${(i.operacion || []).filter(Boolean).length ? `<div class="panel"><h3>Cómo es la operación</h3><ul class="clean oper">${i.operacion.filter(Boolean).map(x => { const m = String(x).match(/^([^:]{2,40}):\s+(.*)$/); return `<li>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(x)}</li>`; }).join("")}</ul></div>` : ""}
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
-   ${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
+   ${curvasHTML(i)}${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
    <div><div class="panel"><h3>Encaje</h3><dl class="kv"><dt>Clientes</dt><dd>${p.match.tipos.map(t=>TIPO[t]).join(", ")}</dd><dt>Objetivos</dt><dd>${p.match.objetivos.map(o=>OBJ[o]).join(", ")}</dd><dt>Mínimo</dt><dd>${p.match.minimoUSD?usd(p.match.minimoUSD):"Sin mínimo relevante"}</dd></dl></div></div>
 
@@ -1383,7 +1394,7 @@ const ED = {
   cab: [["nombre","Nombre","text"],["subtitulo","Subtítulo","text","opcional, va debajo del nombre"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
   cli: [["cliente.titular","Titular","text","qué le resuelve al cliente, en una frase"],["cliente.bajada","Bajada","area"],["cliente.queEs","De qué se trata","area"],["cliente.paraQuien","Para quién es","area"],["cliente.beneficios","Beneficios","pairs"],["cliente.comoFunciona","Cómo funciona","list","Paso"],["cliente.aTener","Lo que tenés que saber","list","Aclaración"],["cliente.enNeix","En Neix","area"]],
   dat: [["cliente.ficha.moneda","Moneda","text"],["cliente.ficha.plazo","Plazo","text"],["cliente.ficha.riesgo","Riesgo (texto)","text"],["riesgoNivel","Nivel de riesgo","riesgo"],["cliente.ficha.minimo","Monto mínimo","text"],["cliente.ficha.liquidez","Liquidez","text"],["cliente.ficha.mercado","Dónde opera","text"],["impuestos","Tratamiento impositivo","imp","instrumentos del cuadro impositivo que aplican a este producto"]],
-  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.operacion","Cómo es la operación","list","Punto"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
+  ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.operacion","Cómo es la operación","list","Punto"],["interno.curvas.link","Curvas · link al dashboard","text","opcional"],["interno.curvas.texto","Curvas · texto","text","opcional"],["interno.curvas.video","Curvas · video","text","link al video (YouTube, Drive) o archivo .mp4"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
 };
 function edEstado(id){
   if (!S.ed || S.ed.id !== id) { const p = JSON.parse(JSON.stringify(S.byId[id])); ["cliente.beneficios","cliente.comoFunciona","cliente.aTener","interno.ventajas","interno.operacion","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => { if (!Array.isArray(getP(p, k))) setP(p, k, []); }); S.ed = {id, p, sec: (S.ed && S.ed.sec) || "cab", dirty: false}; }

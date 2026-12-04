@@ -93,7 +93,12 @@
       "Pesos inmovilizados que pierden contra la inflación",
       "Importador con pagos atados al oficial"
     ],
-    "video": ""
+    "video": "",
+    "curvas": {
+      "link": "https://dashboard.neix.com.ar/",
+      "texto": "En el dashboard de Neix están las curvas de bonos: TIR, duration, volumen y más de cada título.",
+      "video": ""
+    }
   },
   "match": {
     "eventos": [
@@ -251,5 +256,5 @@
       ]
     }
   ],
-  "revisionRepo": "2026-12-04T17:00:00Z"
+  "revisionRepo": "2026-12-04T19:00:00Z"
 }
