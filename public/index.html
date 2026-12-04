@@ -898,6 +898,7 @@ const S = {
   }
 };
 const LS = "neix-hub-v2";
+S.prop.inst = false;   // la parte institucional de Neix es opcional
 const PROP0 = JSON.stringify(S.prop);   // propuesta vacía (para "Borrar todo" y al cambiar de sesión)
 try { const sv = JSON.parse(localStorage.getItem(LS) || "null"); if (sv) { if (sv.prop) S.prop = Object.assign(S.prop, sv.prop); if (sv.cliente) S.cliente = Object.assign(blankCliente(), sv.cliente, {consultando:false}); if (sv.persona) S.persona = sv.persona === "Persona humana" ? "Persona física" : sv.persona; } } catch(e) {}
 try { S.propFmt = localStorage.getItem("neix-hub-propfmt") === "pres" ? "pres" : "doc"; } catch(_) { S.propFmt = "doc"; }
@@ -2393,6 +2394,7 @@ function vPropuesta(){
     <label class="f" for="pr_asesor">Asesor<input class="input" id="pr_asesor" data-pf="asesor" value="${esc(P.asesor)}" placeholder="Tu nombre" list="asesoresList" autocomplete="off"></label>${asesoresList()}
     <label class="f" for="pr_mail">Mail<input class="input" id="pr_mail" data-pf="mail" type="email" value="${esc(P.mail||"")}" placeholder="nombre@neix.com.ar"></label>
     <label class="f" for="pr_tel">Teléfono<input class="input" id="pr_tel" data-pf="tel" type="tel" value="${esc(P.tel||"")}" placeholder="+54 9 11 …"></label>
+    <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pr_inst" ${P.inst?"checked":""}> Incluir la presentación institucional de Neix (opcional)</label>
     ${S.propFmt==="pres" ? "" : `<label class="f" for="pr_msg">Tu mensaje<textarea class="input" id="pr_msg" data-pf="mensaje" placeholder="Retomá lo que conversaron: qué te contó, qué busca y por qué estas ideas tienen sentido para su momento.">${esc(P.mensaje)}</textarea></label>`}</div>
    ${S.propFmt==="pres" ? conversamosHTML() : ""}
    <div class="panel stack"><h3 style="margin:0">Productos (${P.items.length})</h3>
@@ -2412,8 +2414,8 @@ function propDoc(){
    <div class="pp-meta"><span>${esc(fecha)}</span>${P.asesor?`<span>Tu asesor: ${esc(P.asesor)}</span>`:""}<span>${items.length} ${items.length===1?"producto":"productos"}</span></div></div>
   <div class="pp-body">
    ${P.mensaje||objs.length?`<div class="pp-sec">${P.mensaje?`<p class="pp-msg">${esc(P.mensaje)}</p>${P.asesor?`<p class="pp-firma">${esc(P.asesor)}</p>`:""}`:""}${objs.length?`<div style="margin-top:${P.mensaje?"16px":"0"}"><div class="ey">Lo que buscás</div><div class="pp-obj">${objs.map(o=>`<span>${esc(o)}</span>`).join("")}</div></div>`:""}</div>`:""}
-   <div class="pp-sec pp-neix"><div class="ey">Quiénes somos</div><p style="margin-top:8px">Neix es una ALyC boutique que acompaña a familias, empresas e inversores desde hace 18 años. Trabajamos con cuatro equipos especializados (Banca Privada, Banca Corporativa, Financial Advisors y Mercado de Capitales) y una misma forma de hacer las cosas: atención cercana, mirada de largo plazo y ejecución propia en el mercado.</p>
-    <div class="pp-nums"><div><b>18</b>años en el mercado de capitales</div><div><b>Top 5</b>en ByMA</div><div><b>Top 10</b>en A3 Mercados</div><div><b>7°</b>año consecutivo Great Place to Work</div></div></div>
+   ${P.inst ? `<div class="pp-sec pp-neix"><div class="ey">Quiénes somos</div><p style="margin-top:8px">Neix es una ALyC boutique que acompaña a familias, empresas e inversores desde hace 18 años. Trabajamos con cuatro equipos especializados (Banca Privada, Banca Corporativa, Financial Advisors y Mercado de Capitales) y una misma forma de hacer las cosas: atención cercana, mirada de largo plazo y ejecución propia en el mercado.</p>
+    <div class="pp-nums"><div><b>18</b>años en el mercado de capitales</div><div><b>Top 5</b>en ByMA</div><div><b>Top 10</b>en A3 Mercados</div><div><b>7°</b>año consecutivo Great Place to Work</div></div></div>` : ""}
    ${analisisDoc(P.analisis)}
    <div class="pp-sec"><div class="ey">Tu propuesta en una mirada</div><table class="pp-glance"><thead><tr><th></th><th>Producto</th><th class="hide-s">Moneda</th><th class="hide-s">Plazo</th><th>Riesgo</th></tr></thead><tbody>
     ${items.map(({p},i)=>`<tr><td>${String(i+1).padStart(2,"0")}</td><td><b>${esc(p.nombre)}</b><br><span style="color:var(--paper-ink-2)">${esc(p.cliente.titular)}</span></td><td class="hide-s">${esc(p.cliente.ficha.moneda)}</td><td class="hide-s">${esc(p.cliente.ficha.plazo)}</td><td>${esc(RISK_TXT[p.riesgoNivel])}</td></tr>`).join("")}</tbody></table></div>
@@ -2498,9 +2500,9 @@ const findAsesor = n => { const k = normNom(n); return k ? asesoresTodos().find(
 const asesoresList = () => `<datalist id="asesoresList">${asesoresTodos().map(a=>`<option value="${esc(a.nombre)}">${esc(a.area||"")}</option>`).join("")}</datalist>`;
 const AREAS = {"Banca Privada":"bancaprivada@neix.com.ar","Banca Corporativa":"bancacorporativa@neix.com.ar","Financial Advisors":"fas@neix.com.ar","Mesa · Mercado de Capitales":"info@neix.com.ar","Estrategia":"info@neix.com.ar"};
 const PZ_SUG = [["Tesorería corporativa",["cauciones","fci","fondo-dedicado"]],["Financiamiento pyme",["cheques","pagares","avales-sgr","facturas-fce"]],["Cobertura cambiaria",["futuros-dolar","bonos-cer-dl","pricing-fx"]],["Dolarizar e invertir afuera",["t-bills","cedears","cuentas-offshore","operatoria-internacional"]]];
-S.pz = {titulo:"Soluciones de inversión y financiamiento", bajada:"Banca Corporativa · Banca Privada · Financial Advisors · Mercado de Capitales", cliente:"", inst:true, asesor:"", mail:"", tel:"", area:"", items:[]};
+S.pz = {titulo:"Soluciones de inversión y financiamiento", bajada:"Banca Corporativa · Banca Privada · Financial Advisors · Mercado de Capitales", cliente:"", inst:false, instOpc:true, asesor:"", mail:"", tel:"", area:"", items:[]};
 const PZ0 = JSON.stringify(S.pz);
-try { const sv = JSON.parse(localStorage.getItem("neix-hub-pz")||"null"); if (sv) { if (sv.bajada === "Banca Corporativa · Banca Privada · Financial Advisors") delete sv.bajada; Object.assign(S.pz, sv); } } catch(e) {}
+try { const sv = JSON.parse(localStorage.getItem("neix-hub-pz")||"null"); if (sv) { if (sv.bajada === "Banca Corporativa · Banca Privada · Financial Advisors") delete sv.bajada; if (!sv.instOpc) { sv.inst = false; sv.instOpc = true; } Object.assign(S.pz, sv); } } catch(e) {}
 /* Buscador de productos en Presentaciones: oculta los que no coinciden y las categorías vacías. */
 function pzFiltrar(){
   const q = sinAcento((S.pzQ || "").trim()), list = $(".pz-list"); if (!list) return;
@@ -2531,7 +2533,7 @@ function vPresentaciones(){
   const P = S.pz, byCat = {};
   S.productos.forEach(p => (byCat[p.categoria] = byCat[p.categoria] || []).push(p));
   const cats = CAT_ORDER.filter(c=>byCat[c]).concat(Object.keys(byCat).filter(c=>!CAT_ORDER.includes(c)));
-  return `<div class="page-head"><div><div class="eyebrow">Presentaciones</div><h1>Armá una presentación</h1><p>La presentación institucional de Neix más los productos que elijas, en el formato de marca. Se descarga en PDF.</p></div>
+  return `<div class="page-head"><div><div class="eyebrow">Presentaciones</div><h1>Armá una presentación</h1><p>Los productos que elijas, en el formato de marca. Si querés, sumale la presentación institucional de Neix. Se descarga en PDF.</p></div>
   <div class="btn-row"><button class="btn ghost" data-act="borrarPz" ${P.items.length || P.cliente || P.asesor || P.mail || P.tel || P.titulo !== JSON.parse(PZ0).titulo ? "" : "disabled"}>${ico("_trash")}Borrar todo</button><button class="btn" data-act="share" data-v="wa" data-k="pz" ${P.items.length?"":"disabled"}>${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="pz" ${P.items.length?"":"disabled"}>${ico("_mail")}Mail</button><button class="btn primary" data-act="pzPDF" ${P.items.length?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
   ${envioAvisoHTML()}
   <div class="pz-grid"><div class="stack">
@@ -2539,7 +2541,7 @@ function vPresentaciones(){
     <label class="f" for="pz_titulo">Título<input class="input" id="pz_titulo" data-pz="titulo" value="${esc(P.titulo)}"></label>
     <label class="f" for="pz_bajada">Bajada<input class="input" id="pz_bajada" data-pz="bajada" value="${esc(P.bajada)}"></label>
     <label class="f" for="pz_cliente">Para (opcional)<input class="input" id="pz_cliente" data-pz="cliente" value="${esc(P.cliente)}" placeholder="Nombre del cliente o la empresa"></label>
-    <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pz_inst" ${P.inst?"checked":""}> Incluir presentación institucional de Neix</label></div>
+    <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pz_inst" ${P.inst?"checked":""}> Incluir presentación institucional de Neix (opcional)</label></div>
    <div class="panel stack"><h3 style="margin:0">Asesor</h3>
     <label class="f" for="pz_asesor">Nombre<input class="input" id="pz_asesor" data-pz="asesor" value="${esc(P.asesor)}" placeholder="Escribí tu nombre" list="asesoresList" autocomplete="off"></label>${asesoresList()}
     <label class="f" for="pz_mail">Mail<input class="input" id="pz_mail" data-pz="mail" type="email" value="${esc(P.mail||"")}" placeholder="nombre@neix.com.ar"></label>
@@ -2749,7 +2751,7 @@ const propNombre = () => `Propuesta Neix${S.prop.cliente?" - "+S.prop.cliente:""
 function propCfg(){
   const P = S.prop, a = findAsesor(P.asesor) || {}, cli = (P.cliente || "").trim();
   const fecha = new Date().toLocaleDateString("es-AR", {day:"numeric", month:"long", year:"numeric"});
-  return {modo:"propuesta", titulo: cli || "Propuesta de inversión", bajada: `Propuesta de Neix · ${fecha}`, cliente: cli, inst: true, instCorta: true,
+  return {modo:"propuesta", titulo: cli || "Propuesta de inversión", bajada: `Propuesta de Neix · ${fecha}`, cliente: cli, inst: !!P.inst, instCorta: true,
     asesor: P.asesor, mail: P.mail || a.mail || "", tel: P.tel || a.tel || "", area: a.area && AREAS[a.area] ? a.area : "", prods: P.items.map(x => ({id: x.id})),
     conversamos: (P.conversamos || []).filter(x => (x.t || "").trim() || (x.d || "").trim()), analisis: P.analisis};
 }
@@ -3652,6 +3654,7 @@ document.addEventListener("change", e => {
   if (t.id==="fEstado") { S.fEstado = t.value; render(); }
   else if (t.dataset.pzp) { const i = S.pz.items.indexOf(t.dataset.pzp); if (t.checked && i<0) { S.pz.items.push(t.dataset.pzp); uso(t.dataset.pzp, "p"); } if (!t.checked && i>=0) S.pz.items.splice(i,1); pzSave(); render(); }
   else if (t.id==="pz_inst") { S.pz.inst = t.checked; pzSave(); refreshDeck(); }
+  else if (t.id==="pr_inst") { S.prop.inst = t.checked; persist(); refreshPreview(); }
   else if (t.id==="pz_area") { S.pz.area = t.value; pzSave(); refreshDeck(); }
   else if (t.id==="patrimonio") { S.cliente.patrimonio = t.value; persist(); render(); }
   else if (t.dataset.s && (t.tagName==="SELECT" || t.type==="checkbox")) { S.simv[S.sim][t.dataset.s] = t.type==="checkbox" ? t.checked : +t.value; $("#simForm").innerHTML = simForm(); calcSim(); }
