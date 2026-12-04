@@ -96,8 +96,8 @@
     "video": "",
     "curvas": {
       "link": "https://dashboard.neix.com.ar/",
-      "texto": "En el dashboard de Neix están las curvas de bonos: TIR, duration, volumen y más de cada título.",
-      "video": ""
+      "texto": "En el dashboard de Neix, menú Estrategia: Curva Pesos, Curva ONs y Curva Hard Dollar, con TIR, duration, volumen y más de cada título. El video muestra dónde están.",
+      "video": "/instructivos/curvas-bonos.mp4"
     }
   },
   "match": {
@@ -256,5 +256,5 @@
       ]
     }
   ],
-  "revisionRepo": "2026-12-04T19:00:00Z"
+  "revisionRepo": "2026-12-04T20:00:00Z"
 }

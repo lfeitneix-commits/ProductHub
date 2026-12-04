@@ -1317,7 +1317,7 @@ function curvasHTML(i){
   const archivo = /\.(mp4|webm|mov)(\?|$)/i.test(vid) || /^(\/_blob\/|api\/archivo)/.test(vid);
   return `<div class="panel curvas"><h3>Curvas: TIR, duration y volumen</h3>${c.texto ? `<p class="small muted" style="margin-bottom:12px">${esc(c.texto)}</p>` : ""}
    ${link ? `<a class="fds-cr" style="margin-top:0" href="${esc(link)}" target="_blank" rel="noopener"><span><b>Dashboard de Neix</b><span class="small">${esc(link.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</span></span><span class="fds-cr-go">Abrir ↗</span></a>` : ""}
-   ${vid ? (archivo ? `<video class="curvas-v" controls preload="metadata" src="${esc(blobUrl(vid))}"></video>` : `<a class="btn" href="${esc(vid)}" target="_blank" rel="noopener">${ico("_inst")}Ver el video ↗</a>`)
+   ${vid ? (archivo ? `<video class="curvas-v" controls preload="metadata" playsinline src="${esc(blobUrl(vid))}"${/^\/instructivos\/.+\.mp4$/.test(vid) ? ` poster="${esc(vid.replace(/\.mp4$/, ".jpg"))}"` : ""}></video>` : `<a class="btn" href="${esc(vid)}" target="_blank" rel="noopener">${ico("_inst")}Ver el video ↗</a>`)
          : S.canEdit ? `<p class="tiny muted">Falta el video de dónde buscar las curvas: se carga en Gestión › Para el asesor.</p>` : ""}</div>`;
 }
 const fondosLinkHTML = () => `<a class="fds-cr" href="https://cashflows-rating.vercel.app/" target="_blank" rel="noopener"><span><b>Rendimiento, patrimonio y rating de los fondos</b><span class="small">Para verlos, entrá acá y filtrá por los operados en Neix.</span></span><span class="fds-cr-go">Abrir ↗</span></a>`;
