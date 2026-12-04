@@ -1327,6 +1327,7 @@ const RECO_PERF = [["conservador","Conservador"],["moderado","Moderado"],["agres
 const RECO_COL = [["ticker","Ticker"],["desc","Descripción"],["tipo","Tipo"],["pct","%"],["ars","Monto ARS"],["usd","Monto USD"],["tir","TIR"],["dur","Duration"]];
 const RECO_SEC = ["Bonos soberanos, CER y dólar linked", "Letras y otros instrumentos de renta fija", "ONs y créditos corporativos", "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)"];
 const RECO_TIPO = ["Bono", "Letra", "Obligación negociable simple", "Cedear de acciones", "Acciones", "ETF", "ADR"];
+const recoCompat = R => { if (R && R.perfiles) Object.values(R.perfiles).forEach(l => (l || []).forEach(x => { if (x.bono && !x.ticker) { x.ticker = x.bono; x.pct = x.pct || x.peso || ""; x.desc = x.desc || x.comentario || ""; } })); return R; };
 const recoVacio = () => ({fecha: "", nota: "", perfiles: {conservador: [], moderado: [], agresivo: []}});
 const recoVal = v => { v = String(v ?? "").trim(); return !v || v === "0" || v === "-" ? "–" : v; };
 const recoTipoCls = t => /letra/i.test(t) ? "le" : /obligaci|^on\b/i.test(t) ? "on" : /cedear|acci|etf|adr/i.test(t) ? "rv" : "bo";
@@ -3772,7 +3773,7 @@ async function boot(){
   }, () => { if (src === db && usarRespaldo()) return; clearTimeout(timer); S.loading = false; if (!S.productos.length) S.dbMissing = true; render(); });
   src.collection("validaciones").onSnapshot(snap => { const v = {}; snap.docs.forEach(d=>v[d.id]=d.data()); S.vals = v; if (S.productos.length) softRender(); }, ()=>{});
   src.doc("config/asesores").onSnapshot(d => { S.asesores = d.exists ? (d.data().lista||[]) : []; S.asesEd = null; const r = route(); if (r==="propuesta"||r==="presentaciones") softRender(); }, ()=>{});
-  src.doc("config/recomendaciones").onSnapshot(d => { S.reco = d.exists ? d.data() : null; if (route().startsWith("p-") && S.view === "reco" && !S.recoEd) softRender(); }, ()=>{});
+  src.doc("config/recomendaciones").onSnapshot(d => { S.reco = d.exists ? recoCompat(d.data()) : null; if (route().startsWith("p-") && S.view === "reco" && !S.recoEd) softRender(); }, ()=>{});
   src.doc("config/fas").onSnapshot(d => { S.fas = d.exists ? (d.data().lista || []) : []; S.fasEd = null; if (route() === "gestion") softRender(); }, ()=>{});
   src.doc("config/fondos").onSnapshot(d => { if (d.exists) { S.fondos = d.data(); S.fondEd = null; const r = route(); if (r.startsWith("p-fci") || r === "gestion") softRender(); } }, ()=>{});
   src.doc("config/instructivos").onSnapshot(d => { S.instructivos = instMezcla(d.exists ? (d.data().lista || []) : []); S.instEd = null; softRender(); }, ()=>{});

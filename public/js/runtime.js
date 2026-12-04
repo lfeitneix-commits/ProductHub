@@ -120,7 +120,8 @@
           // Recomendaciones: si el archivo del repo es de una semana más nueva que lo guardado en Gestión, manda el del repo.
           if (id === "recomendaciones" && remoto && remoto.config && remoto.config[id]) {
             const repo = await getJSON(CONFIG_FILES[id]).catch(() => null), g = store.config[id] || {};
-            if (repo && repo.fecha && (!g.fecha || repo.fecha > g.fecha)) store.config[id] = repo;
+            const filas = (x) => Object.values((x && x.perfiles) || {}).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0);
+            if (repo && repo.fecha && filas(repo) && (!g.fecha || repo.fecha > g.fecha || !filas(g))) store.config[id] = repo;   // lo guardado vacío no tapa la carga de la semana
           }
         }
         return store.config[id];
