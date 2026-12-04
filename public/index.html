@@ -192,6 +192,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .keyfacts b{color:var(--ink);font-weight:600}
 .pb3 .panel h3{font-size:14.5px;margin-bottom:8px}
 .p-sub{color:var(--dark-2);font-size:15px;line-height:1.5;margin-top:10px;max-width:46ch}.ops-k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--arena)}.card-sub{margin:-2px 0 6px}
+.ope{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:12px}.ope-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.ope-h b{font-weight:500}
 .ops-h{margin-bottom:16px}.ops-h h2{font-size:20px;font-weight:500;margin-bottom:4px}
 .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-bottom:36px}
 .ops-c{border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
@@ -1162,7 +1163,7 @@ function vProducto(id){
 /* Columna lateral de la ficha. La nota para Marketing va en "Para el cliente"; en las otras pestañas, solo los pendientes del relevamiento (editores). */
 function aside(p, e, conNota){
   const nota = conNota ? `<div class="panel"><h3 class="ph">¿Algo para corregir o sumar?</h3><p class="small muted" style="margin-bottom:12px">Dejá una nota sobre esta ficha.</p>
-   <div style="display:grid;gap:8px"><textarea class="input" id="mkNota" placeholder="Ej.: cambió el mínimo, falta un dato, un cliente preguntó por…" aria-label="Nota sobre esta ficha"></textarea>
+   <div style="display:grid;gap:8px">${(p.onePagers || []).length ? `<select class="input" id="mkOp" aria-label="Sobre qué one pager es la nota"><option value="">¿Sobre qué one pager?</option>${p.onePagers.map(o => `<option>${esc(o.titulo)}</option>`).join("")}<option>General (toda la ficha)</option></select>` : ""}<textarea class="input" id="mkNota" placeholder="Ej.: cambió el mínimo, falta un dato, un cliente preguntó por…" aria-label="Nota sobre esta ficha"></textarea>
    <button class="btn" data-act="notaMkt" data-id="${p.id}">Enviar</button>
    </div></div>` : "";
   const obs = S.canEdit && p.observaciones.length ? `<details class="warnbox"><summary>${p.observaciones.length} pendientes del relevamiento</summary><ul class="clean small">${p.observaciones.map(o=>`<li>${esc(o)}</li>`).join("")}</ul></details>` : "";
@@ -1374,7 +1375,7 @@ function setP(o, path, v){ const ks = path.split("."); let a = o; ks.slice(0,-1)
    Formulario por secciones con vista previa en vivo. Se edita una copia (S.ed.p) y se guarda con "Guardar cambios". */
 const ED_SECS = [["cab","Cabecera"],["cli","Para el cliente"],["dat","Datos"],["ase","Para el asesor"],["op","One pager"]];
 const ED = {
-  cab: [["nombre","Nombre","text"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
+  cab: [["nombre","Nombre","text"],["subtitulo","Subtítulo","text","opcional, va debajo del nombre"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
   cli: [["cliente.titular","Titular","text","qué le resuelve al cliente, en una frase"],["cliente.bajada","Bajada","area"],["cliente.queEs","De qué se trata","area"],["cliente.paraQuien","Para quién es","area"],["cliente.beneficios","Beneficios","pairs"],["cliente.comoFunciona","Cómo funciona","list","Paso"],["cliente.aTener","Lo que tenés que saber","list","Aclaración"],["cliente.enNeix","En Neix","area"]],
   dat: [["cliente.ficha.moneda","Moneda","text"],["cliente.ficha.plazo","Plazo","text"],["cliente.ficha.riesgo","Riesgo (texto)","text"],["riesgoNivel","Nivel de riesgo","riesgo"],["cliente.ficha.minimo","Monto mínimo","text"],["cliente.ficha.liquidez","Liquidez","text"],["cliente.ficha.mercado","Dónde opera","text"],["impuestos","Tratamiento impositivo","imp","instrumentos del cuadro impositivo que aplican a este producto"]],
   ase: [["interno.ventajas","Por qué ofrecerlo","pairs","si queda vacío, se muestran los beneficios del cliente"],["interno.ingreso","Cómo cobramos","area","opcional"],["interno.operacion","Cómo es la operación","list","Punto"],["interno.perfiles","A quién","list","Perfil"],["interno.senales","Cuándo aparece","list","Señal"],["interno.preguntas","Qué preguntar","list","Pregunta"],["observaciones","Pendientes internos","list","Pendiente"]],
@@ -1403,6 +1404,14 @@ function edCampo([k, l, t, ayuda]){
   if (t === "area") return `<label class="f ed-f" for="${fid}">${lab}<textarea class="input" id="${fid}" data-ek="${k}" rows="3">${esc(v || "")}</textarea></label>`;
   return `<label class="f ed-f" for="${fid}">${lab}<input class="input" id="${fid}" data-ek="${k}" type="${t === "date" ? "date" : "text"}" value="${esc(v || "")}"></label>`;
 }
+function edOnePagers(id){
+  const l = S.ed.p.onePagers || [];
+  return `<div class="panel"><h3>One pagers oficiales</h3><p class="small muted" style="margin-bottom:14px">Esta ficha tiene ${l.length} one pagers. Editá el texto de cada tarjeta${S.assets ? " o reemplazá el PDF" : ""}; los cambios se publican al tocar "Guardar cambios".</p>
+   <div class="stack">${l.map((o, i) => `<div class="ope"><div class="ope-h"><b>${i + 1}. ${esc(o.titulo || "Sin título")}</b><span class="btn-row" style="gap:4px"><button type="button" class="btn ghost icon" data-act="opsMov" data-i="${i}" data-v="-1" aria-label="Subir" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" class="btn ghost icon" data-act="opsMov" data-i="${i}" data-v="1" aria-label="Bajar" ${i === l.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="btn ghost icon" data-act="opsDel" data-i="${i}" aria-label="Quitar one pager">✕</button></span></div>
+     <div class="op-file"><button type="button" class="op-file-n" ${o.pdf ? `data-act="opsVer" data-i="${i}"` : "disabled"}><span class="op-ic">PDF</span><span><b>${esc(o.pdf ? o.archivo || "One pager.pdf" : "Falta el PDF")}</b><small>${o.pdf ? "tocá para verlo" : "subí el PDF de este one pager"}</small></span></button>${S.assets ? `<label class="btn">${ico("_up")}${o.pdf ? "Reemplazar PDF" : "Subir PDF"}<input type="file" accept="application/pdf" data-opm="${i}" hidden></label>` : ""}</div>
+     ${[["titulo","Título","text"],["kicker","Etiqueta","text","arriba del título, ej.: Renta fija pública · Banca Privada"],["desc","Descripción","area"],["datos","Datos clave","pairs","ej.: Moneda — ARS / USD"],["nota","Aclaración","area","opcional"]].map(([k, lab, t, ay]) => edCampo(["onePagers." + i + "." + k, lab, t, ay])).join("")}</div>`).join("")}</div>
+   <button type="button" class="btn ghost ed-add" data-act="opsAdd" style="margin-top:12px">${ico("_plus")}Agregar one pager</button></div>`;
+}
 function edOnePager(p, id){
   return `<div class="panel"><h3>One pager oficial</h3>${p.onePager
      ? `<div class="op-file"><button type="button" class="op-file-n" data-act="opVer" data-id="${id}"><span class="op-ic">PDF</span><span><b>${esc(p.onePager.archivo||"One pager.pdf")}</b><small>Cargado el ${fdate(p.onePager.fecha)} · tocá para verlo</small></span></button>
@@ -1413,7 +1422,7 @@ function edOnePager(p, id){
 }
 function edPreview(){
   const E = S.ed, p = Object.assign({}, S.byId[E.id], E.p);
-  if (E.sec === "op") return "";
+  if (E.sec === "op" && !Array.isArray(p.onePagers)) return "";
   const cuerpo = E.sec === "ase" ? playbook(p) : clienteView(p);
   return `<div class="ed-prev-h"><span class="eyebrow">Vista previa · ${E.sec === "ase" ? "Para el asesor" : "Para el cliente"}</span><span class="tiny muted">Así la ven los asesores al guardar</span></div>
     <div class="ed-prev-card"><div class="ed-prev-hero"><span class="kicker">${esc(p.categoria)}</span><h2>${esc(p.nombre)}</h2><span class="units" style="display:flex;gap:4px">${units(p)}</span><p>${esc(p.cliente.titular)}</p></div><div class="ed-prev-in">${cuerpo}</div></div>`;
@@ -1422,14 +1431,14 @@ function edRefrescar(){ const pv = $("#edPrev"); if (pv) pv.innerHTML = edPrevie
 function vEditar(id){
   const base = S.byId[id]; if (!base) return stateMsg("No encontramos esa ficha", "");
   if (!puedeGestionar()) return stateMsg("Solo Marketing edita las fichas", "Si ves algo para corregir, dejá una nota en la ficha.");
-  const E = edEstado(id), p = E.p, e = estadoDe(base);
+  const E = edEstado(id), p = E.p, e = estadoDe(base), multi = Array.isArray(p.onePagers), solo = E.sec === "op" && !multi;
   return `<div class="crumb"><a href="#gestion" data-act="edVolver">Gestión</a><span>/</span><span>${esc(base.nombre)}</span></div>
   <div class="page-head"><div><div class="eyebrow">Editar ficha</div><h1>${esc(p.nombre || base.nombre)}</h1><p class="muted" style="margin-top:6px">${p.onePager || base.onePager ? `<span class="pill ok">One pager oficial</span>` : `<span class="pill warn">Sin one pager oficial</span>`}</p></div>
   <div class="btn-row"><a class="btn" href="#p-${id}" target="_blank" rel="noopener">Ver ficha publicada</a><button class="btn ghost" data-act="prodDel" data-id="${id}">Eliminar producto</button></div></div>
   <div class="seg ed-tabs" role="tablist">${ED_SECS.map(([k, l]) => `<button role="tab" data-act="edSec" data-v="${k}" aria-pressed="${E.sec === k}">${l}</button>`).join("")}</div>
-  <div class="ed-grid${E.sec === "op" ? " solo" : ""}"><form id="editForm" class="stack" onsubmit="return false">
-    ${E.sec === "op" ? edOnePager(base, id) : `<div class="panel stack">${ED[E.sec].map(edCampo).join("")}</div>`}
-  </form>${E.sec === "op" ? "" : `<aside class="ed-prev" id="edPrev">${edPreview()}</aside>`}</div>
+  <div class="ed-grid${solo ? " solo" : ""}"><form id="editForm" class="stack" onsubmit="return false">
+    ${E.sec === "op" ? (multi ? edOnePagers(id) : edOnePager(base, id)) : `<div class="panel stack">${ED[E.sec].map(edCampo).join("")}</div>`}
+  </form>${solo ? "" : `<aside class="ed-prev" id="edPrev">${edPreview()}</aside>`}</div>
   <div class="ed-bar"><span class="tiny" id="edDirty" ${E.dirty ? "" : "hidden"}>● Cambios sin guardar</span><span class="btn-row"><button class="btn ghost" data-act="edVolver">Volver a Gestión</button><button class="btn primary" data-act="save" data-id="${id}">Guardar cambios</button></span></div>`;
 }
 async function save(id){
@@ -1439,6 +1448,10 @@ async function save(id){
   p.nombre = String(p.nombre || "").trim(); if (!p.nombre) { toast("La ficha necesita un nombre"); S.ed.sec = "cab"; render(); return; }
   if (!(p.unidades || []).length) { toast("Elegí al menos un área"); S.ed.sec = "cab"; render(); return; }
   ["cliente.comoFunciona","cliente.aTener","interno.operacion","interno.perfiles","interno.senales","interno.preguntas","interno.operativa","observaciones"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => String(x || "").trim()).filter(Boolean)));
+  if (Array.isArray(p.onePagers)) {
+    p.onePagers = p.onePagers.map(o => Object.assign({}, o, {titulo: String(o.titulo || "").trim(), kicker: String(o.kicker || "").trim(), desc: String(o.desc || "").trim(), nota: String(o.nota || "").trim(), datos: (o.datos || []).map(x => [String(x[0] || "").trim(), String(x[1] || "").trim()]).filter(x => x[0] || x[1])}));
+    const mal = p.onePagers.findIndex(o => !o.titulo || !o.pdf); if (mal >= 0) { toast(`Al one pager ${mal + 1} le falta ${p.onePagers[mal].titulo ? "el PDF" : "el título"}`); S.ed.sec = "op"; render(); return; }
+  }
   ["cliente.beneficios","interno.ventajas"].forEach(k => setP(p, k, (getP(p, k) || []).map(x => [String(x[0] || "").trim(), String(x[1] || "").trim()]).filter(x => x[0] || x[1])));
   if (!await confirmarCambios(fichaCambios(base, p), "de " + p.nombre)) return;
   p.ultimaRevision = todayISO(); p.editadoEl = new Date().toISOString();
@@ -1486,6 +1499,12 @@ function fichaCambios(base, p){
     if (t === "riesgo") { out.push({tit, antes: RISK_TXT[a] || "", despues: RISK_TXT[b] || ""}); return; }
     out.push({tit, antes: a, despues: b});
   }));
+  if (Array.isArray(p.onePagers) || Array.isArray(base.onePagers)) {
+    const A = base.onePagers || [], B = p.onePagers || [], tA = A.map(o => o.titulo), tB = B.map(o => o.titulo);
+    B.forEach(o => { const v = A.find(x => x.titulo === o.titulo) || A.find(x => x.pdf === o.pdf); if (!v) out.push({tit: "One pagers · Nuevo: " + (o.titulo || "sin título")}); else { const dif = [["titulo","título"],["kicker","etiqueta"],["desc","descripción"],["datos","datos clave"],["nota","aclaración"],["pdf","PDF"]].filter(([k]) => JSON.stringify(v[k] ?? (k === "datos" ? [] : "")) !== JSON.stringify(o[k] ?? (k === "datos" ? [] : ""))).map(x => x[1]); if (dif.length) out.push({tit: "One pagers · " + (o.titulo || v.titulo), nota: dif.join(", ") + (dif.length > 1 ? " editados" : " editado")}); } });
+    A.forEach(o => { if (!B.some(x => x.titulo === o.titulo || x.pdf === o.pdf)) out.push({tit: "One pagers · Se quita: " + o.titulo}); });
+    const orden = x => x.filter(t => tA.includes(t) && tB.includes(t)); if (JSON.stringify(orden(tA)) !== JSON.stringify(orden(tB))) out.push({tit: "One pagers", nota: "cambió el orden"});
+  }
   return out;
 }
 function listaCambios(orig, nueva, nombreDe, campos){   // filas con _o = índice en la lista original
@@ -1604,16 +1623,24 @@ async function upOP(id){
 }
 /* Las notas de las fichas se publican en el canal de Teams de Marketing (api/nota.js), con el nombre de quien las escribe. */
 function abrirLink(href, nueva){ const l = document.createElement("a"); l.href = href; if (nueva) { l.target = "_blank"; l.rel = "noopener"; } document.body.appendChild(l); l.click(); l.remove(); }
+async function opsSubir(i, file){
+  if (!file || !S.assets || !S.ed) return; if (file.type && file.type !== "application/pdf") { toast("Tiene que ser un PDF"); return; }
+  const id = S.ed.id; toast("Subiendo el PDF…");
+  try { const a = await S.assets.upload(await enlazarPDF(file), id); if (!S.ed || S.ed.id !== id) return; const o = S.ed.p.onePagers[i]; o.pdf = a.id; o.archivo = (o.titulo || file.name.replace(/\.pdf$/i, "")) + " - Neix.pdf"; S.ed.dirty = true; toast("PDF cargado. Tocá Guardar cambios para publicarlo."); render(); }
+  catch(e) { toast("No se pudo subir el PDF. Probá de nuevo."); }
+}
 async function notaMkt(id){
   const el = $("#mkNota"), t = (el && el.value || "").trim(), p = S.byId[id];
   if (!t) { toast("Escribí la nota antes de enviarla"); return; }
+  const sel = $("#mkOp"); let nombre = p ? p.nombre : id;
+  if (sel) { if (!sel.value) { toast("Elegí sobre qué one pager es la nota"); sel.focus(); return; } nombre += " · " + sel.value; }
   const b = document.querySelector('[data-act="notaMkt"]'); if (b) { b.disabled = true; b.textContent = "Enviando…"; }
   try {
-    const r = await fetch("api/nota", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({producto:id, productoNombre: p ? p.nombre : id, texto: t.slice(0, 2000)})});
+    const r = await fetch("api/nota", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({producto:id, productoNombre: nombre, texto: t.slice(0, 2000)})});
     if (!r.ok) throw new Error("HTTP " + r.status);
     const j = await r.json().catch(() => ({}));
-    if (el) el.value = "";
-    S.notas.unshift({id: j.id || Date.now().toString(36), producto:id, productoNombre: p ? p.nombre : id, texto:t, fecha:new Date().toISOString(), autor: S.me ? S.me.email : "", autorNombre: S.me ? S.me.nombre || "" : "", enviada:true});
+    if (el) el.value = ""; if (sel) sel.value = "";
+    S.notas.unshift({id: j.id || Date.now().toString(36), producto:id, productoNombre: nombre, texto:t, fecha:new Date().toISOString(), autor: S.me ? S.me.email : "", autorNombre: S.me ? S.me.nombre || "" : "", enviada:true});
     pendBadge(); toast("Nota enviada. ¡Gracias!");
   } catch(e) { toast("No pudimos enviar la nota. Probá de nuevo en un rato."); }
   if (b) { b.disabled = false; b.textContent = "Enviar"; }
@@ -3314,6 +3341,11 @@ document.addEventListener("click", e => {
   else if (a==="gesF") { S.gesF = S.gesF === v ? "" : v; document.querySelectorAll(".ges-tile").forEach(x => { const on = x.dataset.v === S.gesF; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); gesFiltrar(); }
   else if (a==="edSec") { S.ed.sec = v; render(); window.scrollTo({top: Math.min(window.scrollY, ($(".ed-tabs") || {offsetTop: 0}).offsetTop - 80)}); }
   else if (a==="edAdd") { const l = getP(S.ed.p, b.dataset.k) || []; l.push(v === "pairs" ? ["", ""] : ""); setP(S.ed.p, b.dataset.k, l); S.ed.dirty = true; render(); const ins = document.querySelectorAll(`[data-el="${b.dataset.k}"]`); const last = ins[v === "pairs" ? ins.length - 2 : ins.length - 1]; if (last) last.focus(); }
+  else if (a==="opsAdd") { (S.ed.p.onePagers = S.ed.p.onePagers || []).push({titulo: "", kicker: "", desc: "", datos: [], nota: "", pdf: "", archivo: ""}); S.ed.dirty = true; render(); }
+  else if (a==="opsDel") { const i = +b.dataset.i, o = S.ed.p.onePagers[i], quitar = () => { S.ed.p.onePagers.splice(i, 1); S.ed.dirty = true; render(); };
+    if (o && (o.titulo || o.pdf)) confirmar({titulo: "¿Quitar este one pager?", texto: `"${o.titulo || "Sin título"}" deja de aparecer en la ficha cuando guardes los cambios.`, si: "Quitar", peligro: true}).then(ok => { if (ok) quitar(); }); else quitar(); }
+  else if (a==="opsMov") { const l = S.ed.p.onePagers, i = +b.dataset.i, j = i + (+v); if (j >= 0 && j < l.length) { [l[i], l[j]] = [l[j], l[i]]; S.ed.dirty = true; render(); } }
+  else if (a==="opsVer") { const o = S.ed.p.onePagers[+b.dataset.i]; if (o && o.pdf) abrirLink(blobUrl(o.pdf), true); }
   else if (a==="edDel") { const l = getP(S.ed.p, b.dataset.k) || []; l.splice(+b.dataset.i, 1); S.ed.dirty = true; render(); }
   else if (a==="edMov") { const l = getP(S.ed.p, b.dataset.k) || [], i = +b.dataset.i, j = i + (+v); if (j >= 0 && j < l.length) { [l[i], l[j]] = [l[j], l[i]]; S.ed.dirty = true; render(); } }
   else if (a==="edRiesgo") { S.ed.p.riesgoNivel = +v; S.ed.dirty = true; render(); }
@@ -3390,6 +3422,7 @@ function pdfElegido(f){
 ["dragleave","drop"].forEach(ev => document.addEventListener(ev, e => { const d = e.target.closest && e.target.closest("#dropPdf"); if (!d) return; e.preventDefault(); d.classList.remove("over");
   if (ev === "drop" && e.dataTransfer.files[0]) { const i = $("#up_pdf"); try { i.files = e.dataTransfer.files; } catch(_) {} pdfElegido(e.dataTransfer.files[0]); } }));
 document.addEventListener("change", e => {
+  if (e.target.dataset && e.target.dataset.opm !== undefined && S.ed) { opsSubir(+e.target.dataset.opm, e.target.files && e.target.files[0]); return; }
   const t = e.target;
   if (t.id === "up_pdf") { pdfElegido(t.files[0]); return; }
   if (t.dataset && t.dataset.eu && S.ed) { const u = new Set(S.ed.p.unidades || []); t.checked ? u.add(t.dataset.eu) : u.delete(t.dataset.eu); S.ed.p.unidades = Object.keys(UNI).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
@@ -3417,7 +3450,7 @@ function setProductos(list){ S.raw = list; S.ocultos = list.filter(p => p.oculto
 const opId = (p, i) => p.id + "~op" + i;   // cada one pager de una ficha con varios (Bonos) se comparte/descarga como una ficha virtual
 function onePagersHTML(p){
   return `<div class="ops-h"><h2>One pagers oficiales</h2><p class="small muted">${p.onePagers.length} one pagers: abrilos, descargalos o mandalos al cliente.</p></div><div class="ops">${p.onePagers.map((o, i) => { const id = opId(p, i); return `<article class="ops-c">
-   <span class="ops-k">${esc(o.kicker || "")}</span><h3>${esc(o.titulo)}${o.borrador ? ` <span class="pill warn">Borrador para validar</span>` : ""}</h3>
+   <span class="ops-k">${esc(o.kicker || "")}</span><h3>${esc(o.titulo)}</h3>
    <p>${esc(o.desc)}</p>${(o.datos || []).length ? `<dl class="ops-d">${o.datos.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}${o.nota ? `<p class="note small">${esc(o.nota)}</p>` : ""}
    <div class="btn-row"><button class="btn" data-act="opVer" data-id="${id}">Ver</button><button class="btn" data-act="dlPdf" data-id="${id}">${ico("_dl")}PDF</button><button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${id}">${ico("_mail")}Mail</button></div></article>`; }).join("")}</div>`;
 }

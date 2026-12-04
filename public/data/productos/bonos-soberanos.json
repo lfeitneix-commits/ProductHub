@@ -39,7 +39,7 @@
     "titular": "Renta fija pública y corporativa, en pesos o en dólares"
   },
   "estado": "validado",
-  "fuente": "One pagers · Bonos soberanos, provinciales y municipales; ON (Banca Corporativa); Bonos CER y dollar linked; Bonos a tasa variable TAMAR (borrador)",
+  "fuente": "One pagers · Bonos soberanos, provinciales y municipales; ON (Banca Corporativa); Bonos CER y dollar linked; Bonos a tasa variable TAMAR",
   "impuestos": [
     "tp_arg"
   ],
@@ -230,7 +230,6 @@
       "archivo": "Bonos a tasa variable TAMAR - Neix.pdf",
       "titulo": "Bonos a tasa variable TAMAR",
       "kicker": "Renta fija en pesos · Banca Privada",
-      "borrador": true,
       "desc": "Instrumentos en pesos cuyo rendimiento se ajusta con la TAMAR, la tasa mayorista que publica el BCRA: si las tasas suben, el cupón acompaña. Incluye Bonos TAMAR y LETAMAR del Tesoro, duales y ON a TAMAR de empresas. Sirven para protegerse de subas de tasa, seguir la tasa de mercado sin renovar plazos fijos o cauciones, y diversificar en pesos.",
       "datos": [
         [
@@ -252,5 +251,5 @@
       ]
     }
   ],
-  "revisionRepo": "2026-12-04T15:00:00Z"
+  "revisionRepo": "2026-12-04T17:00:00Z"
 }
