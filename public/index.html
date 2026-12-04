@@ -2284,6 +2284,7 @@ function envioAvisoHTML(){
   if (!wa && (!mailOk || habil)) return "";
   const next = encodeURIComponent(location.pathname + location.hash);
   return `<div class="env-av">${mailOk ? `<div class="env-it${habil ? " ok" : ""}"><span class="env-ic">${ico("_mail")}</span><div><b>${habil ? "Envío por Outlook habilitado" : "Antes de empezar: habilitá el envío por Outlook"}</b><span>${habil ? `Los mails salen desde tu casilla (${esc(S.me.email)}) con el PDF adjunto y quedan en tus Enviados.` : "Hacelo ahora, antes de armar la propuesta: Microsoft te pide permiso una sola vez y volvés acá. Lo que tengas armado se conserva."}</span></div>${habil ? "" : `<a class="btn primary" href="/api/auth/login?mail=1&next=${next}">${ico("_mail")}Habilitar Outlook</a>`}</div>` : ""}
+   ${!mailOk && wa ? `<div class="env-it"><span class="env-ic">${ico("_mail")}</span><div><b>Para mail con Gmail</b><span>Al tocar Mail, elegí "Abrir en Gmail": se abre con el destinatario, el asunto y el mensaje, y el PDF se descarga para que lo arrastres.</span></div><a class="btn" href="https://mail.google.com/" target="_blank" rel="noopener">Abrir Gmail</a></div>` : ""}
    ${wa ? `<div class="env-it"><span class="env-ic">${ico("_wa")}</span><div><b>Para WhatsApp, tené WhatsApp Web abierto en la compu</b><span>El envío se abre en WhatsApp Web: iniciá sesión en este navegador (escaneando el QR con tu celular) antes de mandar. El PDF se descarga para que lo arrastres al chat.</span></div><a class="btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">Abrir WhatsApp Web</a></div>` : ""}</div>`;
 }
 function vPropuesta(){
@@ -2703,7 +2704,7 @@ function abrirEnvio(canal, tipo, id){
     : `Hola${nombre?" "+nombre:""}, te comparto la propuesta que armamos a partir de lo que conversamos. Cualquier duda, me escribís.`;
   const asunto = tipo === "op" ? `${p.nombre} · Neix` : `${tipo === "pz" ? "Presentación" : "Propuesta"} Neix${P.cliente?" para "+P.cliente:""}`;
   const E = S.envio = {canal, tipo, id, asunto, archivo: null};
-  const listo = (txt) => { if (S.envio !== E) return; const n = $("#shAtt"); if (n) n.textContent = txt; ["#shSend","#shShare","#shOld"].forEach(q => { const bt = $(q); if (bt) bt.disabled = false; }); };
+  const listo = (txt) => { if (S.envio !== E) return; const n = $("#shAtt"); if (n) n.textContent = txt; ["#shSend","#shShare","#shOld","#shGm"].forEach(q => { const bt = $(q); if (bt) bt.disabled = false; }); };
   if (tipo === "prop") {   // la propuesta se puede mandar como documento, como presentación o las dos juntas
     E.files = {doc: null, pres: null}; E.err = {}; E.sel = {doc: true, pres: true};
     propPDFBlob().then(b => { E.files.doc = new File([b], propNombre(), {type:"application/pdf"}); propListo(); }).catch(() => { E.err.doc = true; propListo(); });
@@ -2711,19 +2712,21 @@ function abrirEnvio(canal, tipo, id){
   } else (tipo === "op" ? archivoOP(p) : pzPDFBlob().then(b => new File([b], pzNombre(), {type:"application/pdf"})))
     .then(f => { E.archivo = f; listo("PDF listo: " + f.name); })
     .catch(() => listo("No pudimos preparar el archivo. Se envía solo el mensaje."));
-  const cel = puedeCompartir(), wa = canal === "wa", directo = !wa && !!(S.me && S.me.email) && S.me.rol !== "fa";   // mail directo desde la casilla del asesor (solo en el Hub publicado)
+  const cel = puedeCompartir(), wa = canal === "wa", directo = !wa && !!(S.me && S.me.email) && S.me.rol !== "fa";
+  const gmail = !wa && !esCelular() && !(directo && S.me.mail), gPrim = gmail && (S.me && (S.me.rol === "fa" || /@(gmail|googlemail)\.com$/i.test(S.me.email || "")));   // sin envío directo: abrir Gmail con el mail armado   // mail directo desde la casilla del asesor (solo en el Hub publicado)
   const div = document.createElement("div"); div.className = "shm"; div.id = "shm"; div.dataset.act = "shBg";
   div.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="shT"><h3 id="shT">${wa?"Enviar por WhatsApp":"Enviar por mail"}</h3>
-    ${directo ? `<label class="f" for="shTo">Para<input class="input" id="shTo" type="text" inputmode="email" autocomplete="email" placeholder="cliente@empresa.com · si son varios, separalos con coma"></label>
+    ${directo || (!wa && !esCelular()) ? `<label class="f" for="shTo">Para<input class="input" id="shTo" type="text" inputmode="email" autocomplete="email" placeholder="cliente@empresa.com · si son varios, separalos con coma"></label>
     <label class="f" for="shAsunto">Asunto<input class="input" id="shAsunto" value="${esc(asunto)}"></label>` : ""}
     <label class="f" for="shMsg">Mensaje<textarea class="input" id="shMsg">${esc(msg)}</textarea></label>
     ${tipo === "prop" ? `<div class="f"><span>Adjuntar</span><label class="chk"><input type="checkbox" id="shDoc" checked> Documento</label><label class="chk"><input type="checkbox" id="shPres" checked> Presentación</label></div>` : ""}
     <div class="att" id="shAtt">${tipo === "prop" ? "Preparando el documento y la presentación…" : "Preparando el archivo…"}</div>
     ${directo ? (S.me.mail ? `<p class="tiny muted" style="margin:0">Sale desde tu casilla de Outlook (${esc(S.me.email)}) con el PDF adjunto, y queda en tus Enviados.</p>`
       : `<div class="habil"><b>Mandalo directo desde tu Outlook</b><span>Habilitalo una sola vez: Microsoft te pide permiso y volvés acá. Mientras tanto, podés enviarlo como antes.</span><a class="btn" href="/api/auth/login?mail=1&next=${encodeURIComponent(location.pathname + location.hash)}">${ico("_mail")}Habilitar envío desde Outlook</a></div>`) : ""}
+    ${gmail ? `<p class="tiny" style="margin:0;color:var(--arena)">¿Usás Gmail? Tocá <b>Abrir en Gmail</b>: se abre con el destinatario, el asunto y el mensaje, y el PDF se descarga para que lo arrastres al mail.</p>` : ""}
     ${wa && !esCelular() ? `<p class="tiny" style="margin:0;color:var(--arena)">Necesitás WhatsApp Web abierto y con sesión iniciada en este navegador (<a href="https://web.whatsapp.com/" target="_blank" rel="noopener">web.whatsapp.com</a>).</p>` : ""}
     <p class="tiny muted" style="margin:0${directo && S.me.mail ? ";display:none" : ""}">${cel ? `Al tocar Enviar se abre el menú para compartir con el PDF adjunto: elegí ${wa?"WhatsApp":"Outlook"} y el contacto. El mensaje queda copiado; si no aparece, pegalo con Ctrl+V.` : `Este navegador no permite adjuntar archivos: se abre ${wa?"WhatsApp":"tu mail"} con el mensaje${tipo==="op"&&p&&p.onePager?" y el link al PDF":""}, y el PDF se descarga para arrastrarlo. Para adjuntarlo directo, usá Chrome o Edge.`}</p>
-    <div class="btn-row" style="justify-content:flex-end"><button class="btn ghost" data-act="shClose">Cancelar</button>${directo && S.me.mail ? `<button class="btn ghost" data-act="shSend" data-viejo="1" id="shOld" disabled title="Abre tu mail o el menú de compartir, como antes">Usar Outlook</button>` : ""}<button class="btn primary" id="shSend" data-act="shSend" disabled>${wa?ico("_wa"):ico("_mail")}Enviar</button></div></div>`;
+    <div class="btn-row" style="justify-content:flex-end"><button class="btn ghost" data-act="shClose">Cancelar</button>${gmail ? `<button class="btn${gPrim ? " primary" : ""}" data-act="shSend" data-gmail="1" id="shGm" disabled title="Abre Gmail en una pestaña nueva con el mail armado">${ico("_mail")}Abrir en Gmail</button>` : ""}${directo && S.me.mail ? `<button class="btn ghost" data-act="shSend" data-viejo="1" id="shOld" disabled title="Abre tu mail o el menú de compartir, como antes">Usar Outlook</button>` : ""}<button class="btn${gPrim ? "" : " primary"}" id="shSend" data-act="shSend" disabled>${wa?ico("_wa"):ico("_mail")}${gmail ? "Otro programa de mail" : "Enviar"}</button></div></div>`;
   document.body.appendChild(div);
   const f = $("#shSend"); if (f) f.focus();
 }
@@ -2771,6 +2774,16 @@ async function enviar(b){
   (E.tipo === "op" ? [E.id] : E.tipo === "pz" ? S.pz.items : S.prop.items.map(x => x.id)).forEach(id => uso(id, "e"));
   const to = (($("#shTo")||{}).value || "").trim(), msg = ($("#shMsg")||{}).value || "", wa = E.canal === "wa";
   const archivos = archivosEnvio(E);
+  if (b && b.dataset.gmail) {
+    const lista = to.split(/[,;\s]+/).filter(Boolean);
+    if (lista.some(m => !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(m))) { toast("Revisá el mail"); return; }
+    const lk = E.tipo === "op" ? linkOP(S.byId[E.id]) : "", texto = lk && !msg.includes(lk) ? msg + "\n\nOne pager: " + lk : msg;
+    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(lista.join(","))}&su=${encodeURIComponent((($("#shAsunto")||{}).value || E.asunto))}&body=${encodeURIComponent(texto)}`;
+    if (!window.open(url, "_blank", "noopener")) abrirLink(url, true);
+    if (S.dl) for (const f of archivos) { try { await S.dl.save({filename: f.name, data: f}); } catch(_) {} }
+    cerrarEnvio(); toast(archivos.length > 1 ? "Se abrió Gmail y se descargaron los archivos: arrastralos al mail" : archivos.length ? "Se abrió Gmail y se descargó el PDF: arrastralo al mail" : "Se abrió Gmail con el mail armado");
+    return;
+  }
   if (archivos.length && navigator.canShare && navigator.canShare({files: archivos})) {
     /* WhatsApp y Outlook suelen ignorar el texto cuando hay un archivo: el mensaje queda copiado para pegarlo. */
     const copiado = navigator.clipboard ? navigator.clipboard.writeText(msg).then(()=>true, ()=>false) : Promise.resolve(false);
@@ -2781,10 +2794,10 @@ async function enviar(b){
   if (wa && to && telWA(to).length < 10) { toast("Revisá el celular"); return; }
   const lk = E.tipo === "op" ? linkOP(S.byId[E.id]) : "";
   const texto = lk && !msg.includes(lk) ? msg + "\n\nOne pager: " + lk : msg;
-  if (!wa && to && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to)) { toast("Revisá el mail"); return; }
+  if (!wa && to && to.split(/[,;\s]+/).filter(Boolean).some(m => !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(m))) { toast("Revisá el mail"); return; }
   const url = wa
     ? (esCelular() ? `https://wa.me/${telWA(to)}?text=${encodeURIComponent(texto)}` : `https://web.whatsapp.com/send?${to?"phone="+telWA(to)+"&":""}text=${encodeURIComponent(texto)}`)
-    : `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(E.asunto)}&body=${encodeURIComponent(texto)}`;
+    : `mailto:${to.split(/[,;\s]+/).filter(Boolean).map(encodeURIComponent).join(",")}?subject=${encodeURIComponent((($("#shAsunto")||{}).value || E.asunto))}&body=${encodeURIComponent(texto)}`;
   if (wa) { if (!window.open(url, "_blank", "noopener")) abrirLink(url, true); } else abrirLink(url);
   if (S.dl) for (const f of archivos) { try { await S.dl.save({filename: f.name, data: f}); } catch(_) {} }
   cerrarEnvio();
