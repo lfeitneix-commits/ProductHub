@@ -193,13 +193,13 @@
           // Más de ~4 MB no entra por la función: el navegador sube directo a Vercel Blob con un permiso de api/subir.
           const ruta = "onepagers/" + String(producto || "producto").replace(/[^A-Za-z0-9._-]/g, "-") + ".pdf";
           try {
-            const { upload } = await import("/js/blob-client.js");
-            const b = await upload(ruta, file, { access: "private", handleUploadUrl: "/api/subir", contentType: "application/pdf", multipart: file.size > 8 * 1024 * 1024 });
+            const { uploadPresigned } = await import("/js/blob-client.js");
+            const b = await uploadPresigned(ruta, file, { access: "private", handleUploadUrl: "/api/subir", contentType: "application/pdf" });
             return { id: "api/archivo?p=" + encodeURIComponent(b.pathname) };
           } catch (err) {
             console.error(err);
             const m = String(err && err.message || "");
-            throw Object.assign(new Error(/401|sesi/i.test(m) ? "Tu sesión venció: volvé a entrar al Hub y probá de nuevo." : /403|editor/i.test(m) ? "Solo los editores pueden subir archivos." : "No pudimos subir el PDF (" + MB + " MB). Probá de nuevo en un rato."), { code: "upload_failed" });
+            throw Object.assign(new Error(/401|sesi/i.test(m) ? "Tu sesión venció: volvé a entrar al Hub y probá de nuevo." : /403|editor/i.test(m) ? "Solo los editores pueden subir archivos." : "No pudimos subir el PDF (" + MB + " MB). Detalle: " + (m || "sin detalle").slice(0, 160)), { code: "upload_failed" });
           }
         }
         const r = await fetch("api/subir", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "x-producto": producto || "producto" }, body: file });

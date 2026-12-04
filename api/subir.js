@@ -1,8 +1,8 @@
 // POST /api/subir  (solo EDITORES)  cuerpo: el PDF (application/octet-stream), encabezado x-producto: id
 // Guarda el one pager en Vercel Blob como archivo PRIVADO y devuelve la ruta para verlo desde el Hub (/api/archivo).
 // PDFs de más de 4 MB: el navegador pide acá un permiso (JSON de @vercel/blob/client) y sube el archivo directo a Blob.
-import { put } from "@vercel/blob";
-import { handleUpload } from "@vercel/blob/client";
+import { put, issueSignedToken } from "@vercel/blob";
+import { handleUpload, handleUploadPresigned } from "@vercel/blob/client";
 import { hayArchivos, quien, idValido } from "../lib/datos.js";
 
 const MAX = 4 * 1024 * 1024; // las funciones de Vercel aceptan hasta 4,5 MB por pedido
@@ -26,18 +26,31 @@ export default async function handler(req, res) {
     // Permiso para subida directa: solo PDFs, dentro de onepagers/, con sufijo al azar.
     try {
       const body = typeof req.body === "object" && req.body ? req.body : JSON.parse((await leerCuerpo(req)).toString("utf8") || "{}");
-      if (body.type !== "blob.generate-client-token") return res.status(400).json({ error: "Pedido inválido" });
-      const r = await handleUpload({
-        request: req, body,
-        onBeforeGenerateToken: async (pathname) => {
-          if (!/^onepagers\/[A-Za-z0-9._-]+\.pdf$/.test(pathname)) throw new Error("Ruta inválida");
-          return { allowedContentTypes: ["application/pdf"], maximumSizeInBytes: MAX_DIRECTO, addRandomSuffix: true };
-        },
-      });
+      const rutaOk = (p) => { if (!/^onepagers\/[A-Za-z0-9._-]+\.pdf$/.test(p)) throw new Error("Ruta inválida"); };
+      let r;
+      if (body.type === "blob.generate-presigned-url") {
+        // Sistema nuevo de Vercel Blob (BLOB_STORE_ID, sin clave de escritura): URL prefirmada solo para esta ruta.
+        r = await handleUploadPresigned({
+          request: req, body, webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY || "sin-callback",
+          getSignedToken: async (pathname) => {
+            rutaOk(pathname);
+            const token = await issueSignedToken({ pathname, operations: ["put"], allowedContentTypes: ["application/pdf"], maximumSizeInBytes: MAX_DIRECTO });
+            return { token, urlOptions: { addRandomSuffix: true } };
+          },
+        });
+      } else if (body.type === "blob.generate-client-token") {
+        r = await handleUpload({
+          request: req, body,
+          onBeforeGenerateToken: async (pathname) => {
+            rutaOk(pathname);
+            return { allowedContentTypes: ["application/pdf"], maximumSizeInBytes: MAX_DIRECTO, addRandomSuffix: true };
+          },
+        });
+      } else return res.status(400).json({ error: "Pedido inválido" });
       return res.status(200).json(r);
     } catch (e) {
-      console.error(e);
-      return res.status(400).json({ error: "No pudimos autorizar la subida" });
+      console.error("subida directa", e);
+      return res.status(400).json({ error: "No pudimos autorizar la subida: " + String(e && e.message || e).slice(0, 200) });
     }
   }
   const id = String(req.headers["x-producto"] || "");
