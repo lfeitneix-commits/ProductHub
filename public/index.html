@@ -1294,6 +1294,8 @@ const rescateFd = f => { const g = gerFd(f), pz = plazoFd(f), acred = f.acred ||
   if (!pz && !ac && !corte) return `<span class="muted">—</span>`;
   const src = g.fuente && !f.corte && !f.acred ? `<a class="fds-src" href="${esc(g.fuente)}" target="_blank" rel="noopener" title="Fuente: ${esc(g.gestora || "sociedad gerente")}${det ? ". " + esc(det) : ""}" aria-label="Fuente">↗</a>` : "";
   return `<span class="fds-r1"${det ? ` title="${esc(det)}"` : ""}>${pz ? `<b>${esc(pz)}</b>` : ""}${ac ? `<span class="fds-ac fds-ac-${ac}">${esc(acred.toLowerCase())}</span>` : ""}${corte ? `<span class="fds-corte">hasta ${esc(corte.replace(/^(\d{1,2}:\d{2})/, "$1 h"))}${det && /2023/.test(det) ? " (2023)" : ""}</span>` : ""}${src}</span>`; };
+/* FCI (Para el asesor): rendimiento, patrimonio y rating se ven en la plataforma de la Mesa. La tabla propia (fondosHTML) quedó sin uso. */
+const fondosLinkHTML = () => `<a class="fds-cr" href="https://cashflows-rating.vercel.app/" target="_blank" rel="noopener"><span><b>Rendimiento, patrimonio y rating de los fondos</b><span class="small">Para verlos, entrá acá y filtrá por los operados en Neix.</span></span><span class="fds-cr-go">Abrir ↗</span></a>`;
 function fondosHTML(){
   if (S.fdPlazos === undefined) { S.fdPlazos = null; fetch("data/config/fondos-plazos.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fdPlazos = j || {plazos: {}}; const r = route(); if (r.startsWith("p-fci") || r === "gestion") softRender(); }); }
   if (S.fondos === undefined) { S.fondos = null; fetch("data/config/fondos.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fondos = j || {lista:[], tipos:[]}; if (route().startsWith("p-fci")) softRender(); }); }
@@ -1346,7 +1348,7 @@ function playbook(p){
    ${simProdHTML(p)}
    ${(i.operacion || []).filter(Boolean).length ? `<div class="panel"><h3>Cómo es la operación</h3><ul class="clean oper">${i.operacion.filter(Boolean).map(x => { const m = String(x).match(/^([^:]{2,40}):\s+(.*)$/); return `<li>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(x)}</li>`; }).join("")}</ul></div>` : ""}
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
-   ${teoriaHTML(i)}${p.id === "fci" ? fondosHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
+   ${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
    <div><div class="panel"><h3>Encaje</h3><dl class="kv"><dt>Clientes</dt><dd>${p.match.tipos.map(t=>TIPO[t]).join(", ")}</dd><dt>Objetivos</dt><dd>${p.match.objetivos.map(o=>OBJ[o]).join(", ")}</dd><dt>Mínimo</dt><dd>${p.match.minimoUSD?usd(p.match.minimoUSD):"Sin mínimo relevante"}</dd></dl></div></div>
 
@@ -2885,11 +2887,11 @@ function hacerHTML(rows){
 }
 
 /* ── Equipo y contenido: asesores, instructivos y fondos ── */
-const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"], ["fondos", "Fondos"]];
+const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"]];
 function equipoHTML(){
   const sub = GES_SUB.some(x => x[0] === S.gesSub) ? S.gesSub : "ases";
   return `<div class="seg ges-sub" role="tablist">${GES_SUB.map(([k, t]) => `<button role="tab" data-act="gesSub" data-v="${k}" aria-pressed="${sub === k}">${t}</button>`).join("")}</div>
-    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : sub === "inst" ? instEditorHTML() : fondosEdHTML()}`;
+    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : instEditorHTML()}`;
 }
 function asesoresEdHTML(){
   if (!S.asesEd) S.asesEd = JSON.parse(JSON.stringify(S.asesores || [])).map((a, i) => Object.assign(a, {_o: i}));
