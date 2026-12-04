@@ -1037,6 +1037,7 @@ window.addEventListener("hashchange", () => {
 /* ── Render ── */
 function render(anim){
   const r = route(), app = $("#app");
+  if (["propuesta","presentaciones","cliente"].includes(r)) setTimeout(pedirOutlook, 0);
   const sec = r.startsWith("p-") ? "soluciones" : r.startsWith("editar-") ? "gestion" : r;
   document.querySelectorAll("[data-sec]").forEach(a => a.setAttribute("aria-current", a.dataset.sec === sec ? "page" : "false"));
   document.querySelectorAll("[data-admin]").forEach(a => a.hidden = !puedeGestionar());
@@ -2278,6 +2279,14 @@ const PP_CSS = `
 .pp .pp-glance td:first-child{color:var(--paper-arena)}
 @media (max-width:600px){.pp-cover{padding:24px 20px}.pp-body{padding:4px 20px 24px}.pp-item{grid-template-columns:minmax(0,1fr)}.pp-steps{grid-template-columns:minmax(0,1fr)}.pp-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-glance .hide-s{display:none}.pp-cover h1{font-size:28px}}
 `;
+/* Antes de armar una propuesta o presentación, se pide habilitar el envío por Outlook (una vez por sesión si lo posterga). */
+function pedirOutlook(){
+  if (!S.me || !S.me.email || S.me.rol === "fa" || S.me.mail || S.outlookPedido || $(".cfm-box") || $("#shm")) return;
+  try { if (localStorage.getItem("neix-hub-outlook") === S.me.sid) return; } catch(_) {}
+  S.outlookPedido = true;
+  confirmar({titulo: "Antes de armar la propuesta, habilitá el envío por Outlook", texto: "Así, cuando termines, la mandás directo desde tu casilla con el PDF adjunto. Microsoft te pide permiso una sola vez y volvés acá; lo que tengas armado se conserva.", si: "Habilitar ahora", no: "Más tarde"})
+    .then(ok => { if (ok) location.href = "/api/auth/login?mail=1&next=" + encodeURIComponent(location.pathname + location.hash); else { try { localStorage.setItem("neix-hub-outlook", S.me.sid || "1"); } catch(_) {} } });
+}
 /* Aviso "antes de enviar": WhatsApp Web en la compu y el envío por Outlook habilitado de entrada (así no se corta el trabajo). */
 function envioAvisoHTML(){
   const wa = !esCelular(), mailOk = S.me && S.me.email && S.me.rol !== "fa", habil = mailOk && S.me.mail;
@@ -3332,7 +3341,7 @@ document.addEventListener("click", e => {
   else if (a==="fFav") { if (!S.fav.length) { toast("Marcá productos con la estrella para verlos acá"); return; } S.fFav = !S.fFav; render(); }
   else if (a==="view") { S.view = v; render(); }
   else if (a==="persona") { S.persona = v; persist(); render(); }
-  else if (a==="toggleProp") { const i = S.prop.items.findIndex(x=>x.id===id); if (i>=0) S.prop.items.splice(i,1); else { S.prop.items.push({id, nota:""}); uso(id, "p"); toast("Sumada a la propuesta"); } persist(); render(); }
+  else if (a==="toggleProp") { const i = S.prop.items.findIndex(x=>x.id===id); if (i>=0) S.prop.items.splice(i,1); else { S.prop.items.push({id, nota:""}); uso(id, "p"); toast("Sumada a la propuesta"); pedirOutlook(); } persist(); render(); }
   else if (a==="mv") { const i = +b.dataset.i, d = +b.dataset.d, it = S.prop.items; [it[i], it[i+d]] = [it[i+d], it[i]]; persist(); render(); }
   else if (a==="copyWA") copy(waOnePager(S.byId[id]));
   else if (a==="copyText") copy(b.dataset.t);
