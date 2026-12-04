@@ -356,6 +356,15 @@ th.fds-th:not(.r) button{margin:-4px 0 -4px -9px}
 .sim-prod{scroll-margin-top:90px}
 .fds-mm{margin:2px 0 10px}.fds-r1{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.fds-r1 b{font-weight:500}.fds-corte{font-size:12px;color:var(--ink-2);white-space:nowrap}.fds-src{font-size:12px;color:var(--ink-3);text-decoration:none}.fds-src:hover{color:var(--ink)}
 .oper{list-style:none;padding-left:0;margin:0;display:grid;gap:9px;font-size:14px;line-height:1.5}.oper li{padding-left:16px;position:relative}.oper li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--ink-3)}.oper b{font-weight:600}
+.reco-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}.reco-h h2{font-size:20px;font-weight:500;margin-bottom:4px}
+.reco-nota{border-left:3px solid var(--arena);padding:4px 0 4px 12px;margin:0 0 16px;font-size:14px;color:var(--ink-2)}
+.reco-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.reco-c{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--surface)}.reco-c h3{font-size:18px;font-weight:500;margin:2px 0 12px}
+.reco-k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--arena)}
+.reco-l{list-style:none;padding:0;margin:0;display:grid;gap:10px}.reco-l li{display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}.reco-l li:last-child{border-bottom:0;padding-bottom:0}
+.reco-l li>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.reco-l b{font-weight:500}.reco-p{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-2)}
+.reco-top{display:grid;grid-template-columns:200px 1fr;gap:12px;margin:14px 0}.reco-e{margin-top:18px}.reco-e h4{font-size:15px;font-weight:500;margin-bottom:8px}
+@media (max-width:640px){.reco-top{grid-template-columns:1fr}}
 .curvas-v{width:100%;border-radius:var(--r);background:#000;display:block;margin-top:4px}
 .fds-cr{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:14px 0;padding:14px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);text-decoration:none}.fds-cr>span:first-child{display:grid;gap:3px}.fds-cr b{font-weight:500;font-size:15px}.fds-cr .small{opacity:.8}.fds-cr-go{white-space:nowrap;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;background:var(--bg);color:var(--ink)}.fds-cr:hover .fds-cr-go{opacity:.9}
 .pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -1155,15 +1164,15 @@ function card(p, conTipo){
 function vProducto(id){
   const p = S.byId[id]; if (!p) return stateMsg("No encontramos esa ficha", "Volvé a Productos.");
   const e = estadoDe(p), inProp = S.prop.items.some(i=>i.id===id);
-  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]];
-  if (S.view !== "interno") S.view = "cliente";
+  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]].concat(p.recomendaciones ? [["reco","Recomendaciones"]] : []);
+  if (!tabs.some(t => t[0] === S.view)) S.view = "cliente";
   return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
    <span class="kicker">${esc(p.categoria)}</span><h1>${esc(p.nombre)}</h1>${p.subtitulo ? `<p class="p-sub">${esc(p.subtitulo)}</p>` : ""}</div>
    <div style="min-width:0"><div class="units" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">${units(p)}</div><p class="lead">${esc(p.cliente.titular)}<span>${esc(p.cliente.bajada)}</span></p>
    <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button>${favBtn(p.id, true)}</div></div></div>
   <div class="p-bar"><div class="seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${t}</button>`).join("")}</div>
    <div class="btn-row">${(p.sinOnePager && !p.onePager) || (p.onePagers || []).length ? "" : `<button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Mail</button>`}${PROD_SIM[p.id]?`<button class="btn" data-act="irSim">${ico("_calc")}Simular</button>`:""}</div></div>
-  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : playbook(p), lado = aside(p, e, S.view==="cliente");
+  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : S.view==="reco" ? recoHTML() : playbook(p), lado = S.view==="reco" ? "" : aside(p, e, S.view==="cliente");
      return lado ? `<div class="p-grid"><div style="min-width:0">${cuerpo}</div>${lado}</div>` : `<div class="p-grid full"><div style="min-width:0">${cuerpo}</div></div>`; })()}`;
 }
 /* Columna lateral de la ficha. La nota para Marketing va en "Para el cliente"; en las otras pestañas, solo los pendientes del relevamiento (editores). */
@@ -1310,6 +1319,43 @@ const rescateFd = f => { const g = gerFd(f), pz = plazoFd(f), acred = f.acred ||
   const src = g.fuente && !f.corte && !f.acred ? `<a class="fds-src" href="${esc(g.fuente)}" target="_blank" rel="noopener" title="Fuente: ${esc(g.gestora || "sociedad gerente")}${det ? ". " + esc(det) : ""}" aria-label="Fuente">↗</a>` : "";
   return `<span class="fds-r1"${det ? ` title="${esc(det)}"` : ""}>${pz ? `<b>${esc(pz)}</b>` : ""}${ac ? `<span class="fds-ac fds-ac-${ac}">${esc(acred.toLowerCase())}</span>` : ""}${corte ? `<span class="fds-corte">hasta ${esc(corte.replace(/^(\d{1,2}:\d{2})/, "$1 h"))}${det && /2023/.test(det) ? " (2023)" : ""}</span>` : ""}${src}</span>`; };
 /* FCI (Para el asesor): rendimiento, patrimonio y rating se ven en la plataforma de la Mesa. La tabla propia (fondosHTML) quedó sin uso. */
+/* Recomendaciones de la Mesa por perfil (Bonos): config/recomendaciones, se actualiza todos los lunes desde la ficha o Gestión. */
+const RECO_PERF = [["conservador","Conservador"],["moderado","Moderado"],["agresivo","Agresivo"]];
+const recoVacio = () => ({fecha: "", nota: "", perfiles: {conservador: [], moderado: [], agresivo: []}});
+function recoHTML(){
+  if (S.recoEd) return recoEditorHTML(true);
+  const R = S.reco || recoVacio(), P = R.perfiles || {}, hay = RECO_PERF.some(([k]) => (P[k] || []).length);
+  const vieja = R.fecha && (Date.now() - new Date(R.fecha + "T12:00:00").getTime()) / 864e5 > 8;
+  return `<div class="reco-h"><div><h2>Recomendaciones de la Mesa</h2><p class="small muted">${R.fecha ? `Semana del lunes ${fdate(R.fecha)}` : "Todavía no hay recomendaciones cargadas"}${vieja ? ` · <span style="color:var(--arena)">tiene más de una semana</span>` : ""}</p></div>${puedeGestionar() ? `<button class="btn" data-act="recoEd">${hay ? "Actualizar recomendaciones" : "Cargar recomendaciones"}</button>` : ""}</div>
+   ${R.nota ? `<p class="reco-nota">${esc(R.nota)}</p>` : ""}
+   ${hay ? `<div class="reco-g">${RECO_PERF.map(([k, t]) => { const l = P[k] || []; return `<section class="reco-c"><span class="reco-k">Perfil</span><h3>${t}</h3>${l.length ? `<ul class="reco-l">${l.map(x => `<li><div><b>${esc(x.bono)}</b>${x.peso ? `<span class="reco-p">${esc(x.peso)}</span>` : ""}</div>${x.comentario ? `<span class="small muted">${esc(x.comentario)}</span>` : ""}</li>`).join("")}</ul>` : `<p class="small muted">Sin bonos recomendados esta semana.</p>`}</section>`; }).join("")}</div>
+   <p class="tiny muted" style="margin-top:14px">Recomendaciones de la Mesa para uso interno de los asesores, según el perfil del inversor. No es una recomendación personalizada al cliente.</p>` : ""}`;
+}
+function recoEditorHTML(enFicha){
+  if (!S.recoEd) S.recoEd = Object.assign(recoVacio(), JSON.parse(JSON.stringify(S.reco || {})));
+  const R = S.recoEd; RECO_PERF.forEach(([k]) => { R.perfiles[k] = R.perfiles[k] || []; });
+  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Recomendaciones de la Mesa · Bonos</h3><p class="small muted" style="margin:4px 0 0">Se muestran en la pestaña "Recomendaciones" de la ficha Bonos. Actualizalas cada lunes.</p></div></div>
+   <div class="reco-top"><label class="f">Semana del lunes<input class="input" type="date" data-reco="fecha" value="${esc(R.fecha || "")}"></label><label class="f">Comentario general <span class="ed-ayuda">opcional</span><input class="input" data-reco="nota" value="${esc(R.nota || "")}" placeholder="Ej.: contexto de la semana"></label></div>
+   ${RECO_PERF.map(([k, t]) => `<div class="reco-e"><h4>${t}</h4><div class="tw"><table class="eq-t"><thead><tr><th>Bono</th><th style="width:110px">Peso</th><th>Comentario</th><th></th></tr></thead><tbody>
+     ${R.perfiles[k].map((x, i) => `<tr>${[["bono","Ticker o nombre"],["peso","Ej.: 20%"],["comentario","Opcional"]].map(([c, ph]) => `<td data-l="${c}"><input class="input" data-rp="${k}" data-i="${i}" data-f="${c}" value="${esc(x[c] || "")}" placeholder="${ph}"></td>`).join("")}<td><button class="btn ghost icon" data-act="recoDel" data-v="${k}" data-i="${i}" aria-label="Quitar">✕</button></td></tr>`).join("")}
+     ${R.perfiles[k].length ? "" : `<tr><td colspan="4" class="muted small">Sin bonos.</td></tr>`}</tbody></table></div><button class="btn ghost ed-add" data-act="recoAdd" data-v="${k}">${ico("_plus")}Agregar bono</button></div>`).join("")}
+   <div class="eq-pie"><span class="tiny muted"></span><span class="btn-row">${enFicha ? `<button class="btn ghost" data-act="recoCancel">Cancelar</button>` : ""}<button class="btn primary" data-act="recoSave">Guardar recomendaciones</button></span></div></div>`;
+}
+async function recoGuardar(b){
+  const R = S.recoEd; if (!R || !S.db) return;
+  const doc = {fecha: R.fecha || "", nota: String(R.nota || "").trim(), perfiles: {}};
+  RECO_PERF.forEach(([k]) => { doc.perfiles[k] = (R.perfiles[k] || []).map(x => ({bono: String(x.bono || "").trim(), peso: String(x.peso || "").trim(), comentario: String(x.comentario || "").trim()})).filter(x => x.bono); });
+  if (!doc.fecha) { toast("Poné la fecha del lunes de esta semana"); return; }
+  const A = S.reco || recoVacio(), cambios = [];
+  if (A.fecha !== doc.fecha) cambios.push({tit: "Semana", antes: A.fecha ? fdate(A.fecha) : "", despues: fdate(doc.fecha)});
+  if ((A.nota || "") !== doc.nota) cambios.push({tit: "Comentario general", antes: A.nota || "", despues: doc.nota});
+  RECO_PERF.forEach(([k, t]) => { const f = x => [x.bono, x.peso, x.comentario].filter(Boolean).join(" · "), a = ((A.perfiles || {})[k] || []).map(f), n = doc.perfiles[k].map(f); if (JSON.stringify(a) !== JSON.stringify(n)) cambios.push({tit: t, mas: n.filter(x => !a.includes(x)), menos: a.filter(x => !n.includes(x))}); });
+  if (!cambios.length) { toast("No hay cambios para guardar"); return; }
+  if (!await confirmarCambios(cambios, "de las recomendaciones")) return;
+  b.disabled = true; b.textContent = "Guardando…";
+  try { window.neixQue = "actualizó las recomendaciones de bonos"; await S.db.doc("config/recomendaciones").set(doc); S.reco = doc; S.recoEd = null; toast("Recomendaciones guardadas"); render(); }
+  catch(e) { toast("No se pudieron guardar: " + (e && e.message && e.message !== "guardar" ? e.message : "probá de nuevo.")); b.disabled = false; b.textContent = "Guardar recomendaciones"; }
+}
 /* Curvas (Bonos): link al dashboard y video de dónde buscarlas. Editable en Gestión > Para el asesor. */
 function curvasHTML(i){
   const c = i.curvas || {}, link = String(c.link || "").trim(), vid = String(c.video || "").trim();
@@ -2993,11 +3039,11 @@ function hacerHTML(rows){
 }
 
 /* ── Equipo y contenido: asesores, instructivos y fondos ── */
-const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"]];
+const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"], ["reco", "Recomendaciones"]];
 function equipoHTML(){
   const sub = GES_SUB.some(x => x[0] === S.gesSub) ? S.gesSub : "ases";
   return `<div class="seg ges-sub" role="tablist">${GES_SUB.map(([k, t]) => `<button role="tab" data-act="gesSub" data-v="${k}" aria-pressed="${sub === k}">${t}</button>`).join("")}</div>
-    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : instEditorHTML()}`;
+    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : sub === "reco" ? recoEditorHTML(false) : instEditorHTML()}`;
 }
 function asesoresEdHTML(){
   if (!S.asesEd) S.asesEd = JSON.parse(JSON.stringify(S.asesores || [])).map((a, i) => Object.assign(a, {_o: i}));
@@ -3396,6 +3442,11 @@ document.addEventListener("click", e => {
   else if (a==="impDl") dlImpPDF(b);
   else if (a==="gesTab") { S.gesTab = v; render(); }
   else if (a==="gesSub") { S.gesSub = v; render(); }
+  else if (a==="recoEd") { S.recoEd = null; recoEditorHTML(true); render(); }
+  else if (a==="recoCancel") { S.recoEd = null; render(); }
+  else if (a==="recoAdd") { S.recoEd.perfiles[v].push({bono: "", peso: "", comentario: ""}); render(); const ins = document.querySelectorAll(`[data-rp="${v}"][data-f="bono"]`); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (a==="recoDel") { S.recoEd.perfiles[v].splice(+b.dataset.i, 1); render(); }
+  else if (a==="recoSave") recoGuardar(b);
   else if (a==="opCompletar") opCompletar(b.dataset.id, b);
   else if (a==="instSec") { S.instSec = v; render(); }
   else if (a==="asAdd") { (S.asesEd = S.asesEd || []).push({nombre:"", area:"", mail:"", tel:""}); render(); setTimeout(() => { const l = document.querySelectorAll('[data-as][data-f="nombre"]'); if (l.length) l[l.length - 1].focus(); }, 30); }
@@ -3449,6 +3500,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => {
   const te = e.target;
+  if (S.recoEd && te.dataset && (te.dataset.reco || te.dataset.rp)) { if (te.dataset.reco) S.recoEd[te.dataset.reco] = te.value; else S.recoEd.perfiles[te.dataset.rp][+te.dataset.i][te.dataset.f] = te.value; return; }
   if (S.ed && te.dataset && (te.dataset.ek || te.dataset.el)) {   // edición de ficha: actualiza la copia y la vista previa
     if (te.dataset.ek) setP(S.ed.p, te.dataset.ek, te.value);
     else { const l = getP(S.ed.p, te.dataset.el) || [], i = +te.dataset.i; if (te.dataset.j !== undefined) { l[i] = l[i] || ["", ""]; l[i][+te.dataset.j] = te.value; } else l[i] = te.value; setP(S.ed.p, te.dataset.el, l); }
@@ -3697,6 +3749,7 @@ async function boot(){
   }, () => { if (src === db && usarRespaldo()) return; clearTimeout(timer); S.loading = false; if (!S.productos.length) S.dbMissing = true; render(); });
   src.collection("validaciones").onSnapshot(snap => { const v = {}; snap.docs.forEach(d=>v[d.id]=d.data()); S.vals = v; if (S.productos.length) softRender(); }, ()=>{});
   src.doc("config/asesores").onSnapshot(d => { S.asesores = d.exists ? (d.data().lista||[]) : []; S.asesEd = null; const r = route(); if (r==="propuesta"||r==="presentaciones") softRender(); }, ()=>{});
+  src.doc("config/recomendaciones").onSnapshot(d => { S.reco = d.exists ? d.data() : null; if (route().startsWith("p-") && S.view === "reco" && !S.recoEd) softRender(); }, ()=>{});
   src.doc("config/fas").onSnapshot(d => { S.fas = d.exists ? (d.data().lista || []) : []; S.fasEd = null; if (route() === "gestion") softRender(); }, ()=>{});
   src.doc("config/fondos").onSnapshot(d => { if (d.exists) { S.fondos = d.data(); S.fondEd = null; const r = route(); if (r.startsWith("p-fci") || r === "gestion") softRender(); } }, ()=>{});
   src.doc("config/instructivos").onSnapshot(d => { S.instructivos = instMezcla(d.exists ? (d.data().lista || []) : []); S.instEd = null; softRender(); }, ()=>{});
