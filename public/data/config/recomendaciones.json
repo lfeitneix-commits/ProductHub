@@ -1,5 +1,222 @@
 {
-  "fecha": "",
+  "fecha": "2026-11-30",
+  "fuente": "Semanal Neix · Carteras",
   "nota": "",
-  "perfiles": {"conservador": [], "moderado": [], "agresivo": []}
+  "perfiles": {
+    "conservador": [
+      {
+        "seccion": "Bonos soberanos, CER y dólar linked",
+        "ticker": "AO27",
+        "desc": "BONO TESORO NACIONAL 6% 29/10/27 USD",
+        "tipo": "Bono",
+        "pct": "20.0%",
+        "ars": "153.500.000",
+        "usd": "100.000",
+        "tir": "2.86%",
+        "dur": "0.93"
+      },
+      {
+        "seccion": "Bonos soberanos, CER y dólar linked",
+        "ticker": "TZXM7",
+        "desc": "BONO TESORO NAC AJ CER V31/03/27 $ CG",
+        "tipo": "Bono",
+        "pct": "10.0%",
+        "ars": "76.750.000",
+        "usd": "50.000",
+        "tir": "1.91%",
+        "dur": "0.44"
+      },
+      {
+        "seccion": "Letras y otros instrumentos de renta fija",
+        "ticker": "S30N6",
+        "desc": "LETRA TESORO NACIONAL CAPITALIZABLE 30/11/26 $",
+        "tipo": "Letra",
+        "pct": "10.0%",
+        "ars": "76.750.000",
+        "usd": "50.000",
+        "tir": "25.82%",
+        "dur": "0.09"
+      },
+      {
+        "seccion": "ONs y créditos corporativos",
+        "ticker": "MGCRO",
+        "desc": "ON PAMPA ENERGIA SA 7,75 VTO. 14/11/37",
+        "tipo": "Obligación negociable simple",
+        "pct": "20.0%",
+        "ars": "153.500.000",
+        "usd": "100.000",
+        "tir": "7.50%",
+        "dur": "6.87"
+      },
+      {
+        "seccion": "ONs y créditos corporativos",
+        "ticker": "PLC5O",
+        "desc": "ON PLUSPETROL S.A. 8.125 18/05/31",
+        "tipo": "Obligación negociable simple",
+        "pct": "20.0%",
+        "ars": "153.500.000",
+        "usd": "100.000",
+        "tir": "6.78%",
+        "dur": "3.57"
+      },
+      {
+        "seccion": "ONs y créditos corporativos",
+        "ticker": "YM44O",
+        "desc": "ON YPF SOCIEDAD ANONIMA 7.55% VTO.18/06/35 / YPF SOCIEDAD AN/7.55 SR NT 20350618",
+        "tipo": "Obligación negociable simple",
+        "pct": "20.0%",
+        "ars": "153.500.000",
+        "usd": "100.000",
+        "tir": "",
+        "dur": ""
+      }
+    ],
+    "moderado": [
+      {
+        "seccion": "Bonos soberanos, CER y dólar linked",
+        "ticker": "AO27",
+        "desc": "BONO TESORO NACIONAL 6% 29/10/27 USD",
+        "tipo": "Bono",
+        "pct": "10.0%",
+        "ars": "76.750.000",
+        "usd": "50.000",
+        "tir": "2.86%",
+        "dur": "0.93"
+      },
+      {
+        "seccion": "Bonos soberanos, CER y dólar linked",
+        "ticker": "AO29",
+        "desc": "BONO TESORO NACIONAL 6% 31/10/29 USD",
+        "tipo": "Bono",
+        "pct": "10.0%",
+        "ars": "76.750.000",
+        "usd": "50.000",
+        "tir": "12.46%",
+        "dur": "2.40"
+      },
+      {
+        "seccion": "Bonos soberanos, CER y dólar linked",
+        "ticker": "TML27",
+        "desc": "BONO TESORO NACIONAL TAMAR 30/07/27 $",
+        "tipo": "Bono",
+        "pct": "15.0%",
+        "ars": "115.125.000",
+        "usd": "75.000",
+        "tir": "",
+        "dur": ""
+      },
+      {
+        "seccion": "Bonos soberanos, CER y dólar linked",
+        "ticker": "TZXM7",
+        "desc": "BONO TESORO NAC AJ CER V31/03/27 $ CG",
+        "tipo": "Bono",
+        "pct": "15.0%",
+        "ars": "115.125.000",
+        "usd": "75.000",
+        "tir": "1.91%",
+        "dur": "0.44"
+      },
+      {
+        "seccion": "ONs y créditos corporativos",
+        "ticker": "MGCRO",
+        "desc": "ON PAMPA ENERGIA SA 7,75 VTO. 14/11/37",
+        "tipo": "Obligación negociable simple",
+        "pct": "10.0%",
+        "ars": "76.750.000",
+        "usd": "50.000",
+        "tir": "7.50%",
+        "dur": "6.87"
+      },
+      {
+        "seccion": "ONs y créditos corporativos",
+        "ticker": "PLC5O",
+        "desc": "ON PLUSPETROL S.A. 8.125 18/05/31",
+        "tipo": "Obligación negociable simple",
+        "pct": "20.0%",
+        "ars": "153.500.000",
+        "usd": "100.000",
+        "tir": "6.78%",
+        "dur": "3.57"
+      },
+      {
+        "seccion": "ONs y créditos corporativos",
+        "ticker": "YM44O",
+        "desc": "ON YPF SOCIEDAD ANONIMA 7.55% VTO.18/06/35 / YPF SOCIEDAD AN/7.55 SR NT 20350618",
+        "tipo": "Obligación negociable simple",
+        "pct": "20.0%",
+        "ars": "153.500.000",
+        "usd": "100.000",
+        "tir": "",
+        "dur": ""
+      }
+    ],
+    "agresivo": [
+      {
+        "seccion": "Bonos soberanos, CER y dólar linked",
+        "ticker": "AO29",
+        "desc": "BONO TESORO NACIONAL 6% 31/10/29 USD",
+        "tipo": "Bono",
+        "pct": "25.0%",
+        "ars": "0",
+        "usd": "0",
+        "tir": "16.86%",
+        "dur": "2.28"
+      },
+      {
+        "seccion": "Bonos soberanos, CER y dólar linked",
+        "ticker": "TXMD9",
+        "desc": "BONO TESORO NACIONAL TASA DUAL CER/TAMAR 14/12/29 $",
+        "tipo": "Bono",
+        "pct": "15.0%",
+        "ars": "0",
+        "usd": "0",
+        "tir": "",
+        "dur": ""
+      },
+      {
+        "seccion": "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)",
+        "ticker": "NU",
+        "desc": "CEDEAR NU HOLDINGS LTD/CAYMAN ISLANDS",
+        "tipo": "Cedear de acciones",
+        "pct": "15.0%",
+        "ars": "0",
+        "usd": "0",
+        "tir": "",
+        "dur": ""
+      },
+      {
+        "seccion": "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)",
+        "ticker": "PAMP",
+        "desc": "PAMPA ENERGIA S.A. ESCRIT. 1 VOTO",
+        "tipo": "Acciones",
+        "pct": "15.0%",
+        "ars": "0",
+        "usd": "0",
+        "tir": "",
+        "dur": ""
+      },
+      {
+        "seccion": "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)",
+        "ticker": "XLK",
+        "desc": "CEDEAR THE TECHNOLOGY SELECT SECTOR SPDR FUND",
+        "tipo": "Cedear de acciones",
+        "pct": "15.0%",
+        "ars": "0",
+        "usd": "0",
+        "tir": "",
+        "dur": ""
+      },
+      {
+        "seccion": "Letras y otros instrumentos de renta fija",
+        "ticker": "S29E7",
+        "desc": "LETRA TESORO NACIONAL CAPITALIZABLE 29/01/27 $",
+        "tipo": "Letra",
+        "pct": "15.0%",
+        "ars": "0",
+        "usd": "0",
+        "tir": "26.79%",
+        "dur": "0.16"
+      }
+    ]
+  }
 }

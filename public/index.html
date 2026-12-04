@@ -358,11 +358,14 @@ th.fds-th:not(.r) button{margin:-4px 0 -4px -9px}
 .oper{list-style:none;padding-left:0;margin:0;display:grid;gap:9px;font-size:14px;line-height:1.5}.oper li{padding-left:16px;position:relative}.oper li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--ink-3)}.oper b{font-weight:600}
 .reco-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}.reco-h h2{font-size:20px;font-weight:500;margin-bottom:4px}
 .reco-nota{border-left:3px solid var(--arena);padding:4px 0 4px 12px;margin:0 0 16px;font-size:14px;color:var(--ink-2)}
-.reco-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
-.reco-c{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--surface)}.reco-c h3{font-size:18px;font-weight:500;margin:2px 0 12px}
-.reco-k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--arena)}
-.reco-l{list-style:none;padding:0;margin:0;display:grid;gap:10px}.reco-l li{display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}.reco-l li:last-child{border-bottom:0;padding-bottom:0}
-.reco-l li>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.reco-l b{font-weight:500}.reco-p{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-2)}
+.reco-seg{margin-bottom:14px}.reco-tw{border:1px solid var(--line);border-radius:var(--r)}
+.reco-t{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}.reco-t th{background:var(--ink);color:var(--bg);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 12px;white-space:nowrap}
+.reco-t td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.reco-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.reco-t th.num{text-align:right}
+.reco-t .reco-d{color:var(--ink-2);font-size:12.5px;max-width:280px}.reco-t b{font-weight:600}
+.reco-sec td{background:var(--surface-2);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);padding:8px 12px}
+.reco-t tfoot td{border-top:2px solid var(--line);font-weight:500}
+.reco-tipo{display:inline-block;border-radius:5px;padding:3px 8px;font-size:11.5px;color:#fff;line-height:1.3}.reco-tipo.bo{background:#123f63}.reco-tipo.le{background:#9b8f7a}.reco-tipo.on{background:#0f4a33}.reco-tipo.rv{background:#7a2a24}
+.reco-et input.input{padding:6px 8px;font-size:12.5px}
 .reco-top{display:grid;grid-template-columns:200px 1fr;gap:12px;margin:14px 0}.reco-e{margin-top:18px}.reco-e h4{font-size:15px;font-weight:500;margin-bottom:8px}
 @media (max-width:640px){.reco-top{grid-template-columns:1fr}}
 .curvas-v{width:100%;border-radius:var(--r);background:#000;display:block;margin-top:4px}
@@ -1321,35 +1324,54 @@ const rescateFd = f => { const g = gerFd(f), pz = plazoFd(f), acred = f.acred ||
 /* FCI (Para el asesor): rendimiento, patrimonio y rating se ven en la plataforma de la Mesa. La tabla propia (fondosHTML) quedó sin uso. */
 /* Recomendaciones de la Mesa por perfil (Bonos): config/recomendaciones, se actualiza todos los lunes desde la ficha o Gestión. */
 const RECO_PERF = [["conservador","Conservador"],["moderado","Moderado"],["agresivo","Agresivo"]];
+const RECO_COL = [["ticker","Ticker"],["desc","Descripción"],["tipo","Tipo"],["pct","%"],["ars","Monto ARS"],["usd","Monto USD"],["tir","TIR"],["dur","Duration"]];
+const RECO_SEC = ["Bonos soberanos, CER y dólar linked", "Letras y otros instrumentos de renta fija", "ONs y créditos corporativos", "Instrumentos de renta variable (CEDEARs, acciones, ETF y ADRs)"];
+const RECO_TIPO = ["Bono", "Letra", "Obligación negociable simple", "Cedear de acciones", "Acciones", "ETF", "ADR"];
 const recoVacio = () => ({fecha: "", nota: "", perfiles: {conservador: [], moderado: [], agresivo: []}});
+const recoVal = v => { v = String(v ?? "").trim(); return !v || v === "0" || v === "-" ? "–" : v; };
+const recoTipoCls = t => /letra/i.test(t) ? "le" : /obligaci|^on\b/i.test(t) ? "on" : /cedear|acci|etf|adr/i.test(t) ? "rv" : "bo";
 function recoHTML(){
   if (S.recoEd) return recoEditorHTML(true);
   const R = S.reco || recoVacio(), P = R.perfiles || {}, hay = RECO_PERF.some(([k]) => (P[k] || []).length);
   const vieja = R.fecha && (Date.now() - new Date(R.fecha + "T12:00:00").getTime()) / 864e5 > 8;
-  return `<div class="reco-h"><div><h2>Recomendaciones de la Mesa</h2><p class="small muted">${R.fecha ? `Semana del lunes ${fdate(R.fecha)}` : "Todavía no hay recomendaciones cargadas"}${vieja ? ` · <span style="color:var(--arena)">tiene más de una semana</span>` : ""}</p></div>${puedeGestionar() ? `<button class="btn" data-act="recoEd">${hay ? "Actualizar recomendaciones" : "Cargar recomendaciones"}</button>` : ""}</div>
+  const k = RECO_PERF.some(x => x[0] === S.recoPerf) ? S.recoPerf : "conservador", l = P[k] || [];
+  const secs = [...new Set(l.map(x => x.seccion || ""))], tot = l.reduce((a, x) => a + (parseFloat(String(x.pct).replace(",", ".")) || 0), 0);
+  return `<div class="reco-h"><div><h2>Recomendaciones de la Mesa</h2><p class="small muted">${R.fecha ? `Semana del lunes ${fdate(R.fecha)}` : "Todavía no hay recomendaciones cargadas"}${R.fuente ? ` · ${esc(R.fuente)}` : ""}${vieja ? ` · <span style="color:var(--arena)">tiene más de una semana</span>` : ""}</p></div>${puedeGestionar() ? `<button class="btn" data-act="recoEd">${hay ? "Actualizar recomendaciones" : "Cargar recomendaciones"}</button>` : ""}</div>
    ${R.nota ? `<p class="reco-nota">${esc(R.nota)}</p>` : ""}
-   ${hay ? `<div class="reco-g">${RECO_PERF.map(([k, t]) => { const l = P[k] || []; return `<section class="reco-c"><span class="reco-k">Perfil</span><h3>${t}</h3>${l.length ? `<ul class="reco-l">${l.map(x => `<li><div><b>${esc(x.bono)}</b>${x.peso ? `<span class="reco-p">${esc(x.peso)}</span>` : ""}</div>${x.comentario ? `<span class="small muted">${esc(x.comentario)}</span>` : ""}</li>`).join("")}</ul>` : `<p class="small muted">Sin bonos recomendados esta semana.</p>`}</section>`; }).join("")}</div>
-   <p class="tiny muted" style="margin-top:14px">Recomendaciones de la Mesa para uso interno de los asesores, según el perfil del inversor. No es una recomendación personalizada al cliente.</p>` : ""}`;
+   ${hay ? `<div class="seg reco-seg" role="tablist">${RECO_PERF.map(([kk, t]) => `<button role="tab" data-act="recoPerf" data-v="${kk}" aria-pressed="${k === kk}">${t}</button>`).join("")}</div>
+   ${l.length ? `<div class="tw reco-tw"><table class="reco-t"><thead><tr>${RECO_COL.map(([c, t]) => `<th class="${["pct","ars","usd","tir","dur"].includes(c) ? "num" : ""}">${t}</th>`).join("")}</tr></thead><tbody>
+     ${secs.map(sc => `${sc ? `<tr class="reco-sec"><td colspan="${RECO_COL.length}">${esc(sc)}</td></tr>` : ""}${l.filter(x => (x.seccion || "") === sc).map(x => `<tr><td><b>${esc(x.ticker)}</b></td><td class="reco-d">${esc(x.desc)}</td><td>${x.tipo ? `<span class="reco-tipo ${recoTipoCls(x.tipo)}">${esc(x.tipo)}</span>` : ""}</td>${["pct","ars","usd","tir","dur"].map(c => `<td class="num">${esc(recoVal(x[c]))}</td>`).join("")}</tr>`).join("")}`).join("")}
+     </tbody><tfoot><tr><td colspan="3">Total</td><td class="num">${tot ? tot.toFixed(1) + "%" : ""}</td><td colspan="4"></td></tr></tfoot></table></div>` : `<p class="small muted">Sin instrumentos para este perfil esta semana.</p>`}
+   <p class="tiny muted" style="margin-top:14px">Carteras recomendadas por la Mesa según el perfil del inversor, para uso interno de los asesores. No son una recomendación personalizada al cliente.</p>` : ""}`;
 }
 function recoEditorHTML(enFicha){
   if (!S.recoEd) S.recoEd = Object.assign(recoVacio(), JSON.parse(JSON.stringify(S.reco || {})));
   const R = S.recoEd; RECO_PERF.forEach(([k]) => { R.perfiles[k] = R.perfiles[k] || []; });
-  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Recomendaciones de la Mesa · Bonos</h3><p class="small muted" style="margin:4px 0 0">Se muestran en la pestaña "Recomendaciones" de la ficha Bonos. Actualizalas cada lunes.</p></div></div>
-   <div class="reco-top"><label class="f">Semana del lunes<input class="input" type="date" data-reco="fecha" value="${esc(R.fecha || "")}"></label><label class="f">Comentario general <span class="ed-ayuda">opcional</span><input class="input" data-reco="nota" value="${esc(R.nota || "")}" placeholder="Ej.: contexto de la semana"></label></div>
-   ${RECO_PERF.map(([k, t]) => `<div class="reco-e"><h4>${t}</h4><div class="tw"><table class="eq-t"><thead><tr><th>Bono</th><th style="width:110px">Peso</th><th>Comentario</th><th></th></tr></thead><tbody>
-     ${R.perfiles[k].map((x, i) => `<tr>${[["bono","Ticker o nombre"],["peso","Ej.: 20%"],["comentario","Opcional"]].map(([c, ph]) => `<td data-l="${c}"><input class="input" data-rp="${k}" data-i="${i}" data-f="${c}" value="${esc(x[c] || "")}" placeholder="${ph}"></td>`).join("")}<td><button class="btn ghost icon" data-act="recoDel" data-v="${k}" data-i="${i}" aria-label="Quitar">✕</button></td></tr>`).join("")}
-     ${R.perfiles[k].length ? "" : `<tr><td colspan="4" class="muted small">Sin bonos.</td></tr>`}</tbody></table></div><button class="btn ghost ed-add" data-act="recoAdd" data-v="${k}">${ico("_plus")}Agregar bono</button></div>`).join("")}
-   <div class="eq-pie"><span class="tiny muted"></span><span class="btn-row">${enFicha ? `<button class="btn ghost" data-act="recoCancel">Cancelar</button>` : ""}<button class="btn primary" data-act="recoSave">Guardar recomendaciones</button></span></div></div>`;
+  const k = RECO_PERF.some(x => x[0] === S.recoPerf) ? S.recoPerf : "conservador", l = R.perfiles[k];
+  const W = {seccion: 190, ticker: 90, desc: 240, tipo: 150, pct: 70, ars: 120, usd: 100, tir: 80, dur: 80};
+  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Recomendaciones de la Mesa · Bonos</h3><p class="small muted" style="margin:4px 0 0">Las carteras por perfil que se ven en la pestaña "Recomendaciones" de la ficha Bonos. Actualizalas cada lunes con la presentación semanal.</p></div></div>
+   <datalist id="recoSecs">${RECO_SEC.map(x => `<option value="${esc(x)}">`).join("")}</datalist><datalist id="recoTipos">${RECO_TIPO.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+   <div class="reco-top"><label class="f">Semana del lunes<input class="input" type="date" data-reco="fecha" value="${esc(R.fecha || "")}"></label><label class="f">Fuente<input class="input" data-reco="fuente" value="${esc(R.fuente || "")}" placeholder="Ej.: Semanal Neix · Carteras"></label></div>
+   <label class="f" style="margin-bottom:14px">Comentario general (opcional)<input class="input" data-reco="nota" value="${esc(R.nota || "")}" placeholder="Ej.: contexto de la semana"></label>
+   <div class="seg reco-seg" role="tablist">${RECO_PERF.map(([kk, t]) => `<button role="tab" data-act="recoPerf" data-v="${kk}" aria-pressed="${k === kk}">${t} <span class="tiny muted">${R.perfiles[kk].length}</span></button>`).join("")}</div>
+   <div class="tw"><table class="eq-t reco-et"><thead><tr><th>Sección</th>${RECO_COL.map(([, t]) => `<th>${t}</th>`).join("")}<th></th></tr></thead><tbody>
+     ${l.map((x, i) => `<tr>${["seccion"].concat(RECO_COL.map(c => c[0])).map(c => `<td data-l="${c}"><input class="input" style="min-width:${W[c]}px" data-rp="${k}" data-i="${i}" data-f="${c}" value="${esc(x[c] || "")}" ${c === "seccion" ? 'list="recoSecs"' : c === "tipo" ? 'list="recoTipos"' : ""}></td>`).join("")}<td><button class="btn ghost icon" data-act="recoDel" data-v="${k}" data-i="${i}" aria-label="Quitar">✕</button></td></tr>`).join("")}
+     ${l.length ? "" : `<tr><td colspan="10" class="muted small">Sin instrumentos en este perfil.</td></tr>`}</tbody></table></div>
+   <button class="btn ghost ed-add" data-act="recoAdd" data-v="${k}">${ico("_plus")}Agregar instrumento</button>
+   <div class="eq-pie"><span class="tiny muted">El total del perfil se calcula con la columna %.</span><span class="btn-row">${enFicha ? `<button class="btn ghost" data-act="recoCancel">Cancelar</button>` : ""}<button class="btn primary" data-act="recoSave">Guardar recomendaciones</button></span></div></div>`;
 }
 async function recoGuardar(b){
   const R = S.recoEd; if (!R || !S.db) return;
-  const doc = {fecha: R.fecha || "", nota: String(R.nota || "").trim(), perfiles: {}};
-  RECO_PERF.forEach(([k]) => { doc.perfiles[k] = (R.perfiles[k] || []).map(x => ({bono: String(x.bono || "").trim(), peso: String(x.peso || "").trim(), comentario: String(x.comentario || "").trim()})).filter(x => x.bono); });
+  const campos = ["seccion"].concat(RECO_COL.map(c => c[0]));
+  const doc = {fecha: R.fecha || "", fuente: String(R.fuente || "").trim(), nota: String(R.nota || "").trim(), perfiles: {}};
+  RECO_PERF.forEach(([k]) => { doc.perfiles[k] = (R.perfiles[k] || []).map(x => Object.fromEntries(campos.map(c => [c, String(x[c] || "").trim()]))).filter(x => x.ticker || x.desc); });
   if (!doc.fecha) { toast("Poné la fecha del lunes de esta semana"); return; }
   const A = S.reco || recoVacio(), cambios = [];
   if (A.fecha !== doc.fecha) cambios.push({tit: "Semana", antes: A.fecha ? fdate(A.fecha) : "", despues: fdate(doc.fecha)});
   if ((A.nota || "") !== doc.nota) cambios.push({tit: "Comentario general", antes: A.nota || "", despues: doc.nota});
-  RECO_PERF.forEach(([k, t]) => { const f = x => [x.bono, x.peso, x.comentario].filter(Boolean).join(" · "), a = ((A.perfiles || {})[k] || []).map(f), n = doc.perfiles[k].map(f); if (JSON.stringify(a) !== JSON.stringify(n)) cambios.push({tit: t, mas: n.filter(x => !a.includes(x)), menos: a.filter(x => !n.includes(x))}); });
+  RECO_PERF.forEach(([k, t]) => { const f = x => [x.ticker, x.pct].filter(Boolean).join(" · "), a = ((A.perfiles || {})[k] || []), n = doc.perfiles[k], fa = a.map(f), fn = n.map(f);
+    const mas = fn.filter(x => !fa.includes(x)), menos = fa.filter(x => !fn.includes(x));
+    if (mas.length || menos.length) cambios.push({tit: t, mas, menos}); else if (JSON.stringify(a) !== JSON.stringify(n)) cambios.push({tit: t, nota: "se actualizaron montos, TIR, duration u otros datos"}); });
   if (!cambios.length) { toast("No hay cambios para guardar"); return; }
   if (!await confirmarCambios(cambios, "de las recomendaciones")) return;
   b.disabled = true; b.textContent = "Guardando…";
@@ -3444,7 +3466,8 @@ document.addEventListener("click", e => {
   else if (a==="gesSub") { S.gesSub = v; render(); }
   else if (a==="recoEd") { S.recoEd = null; recoEditorHTML(true); render(); }
   else if (a==="recoCancel") { S.recoEd = null; render(); }
-  else if (a==="recoAdd") { S.recoEd.perfiles[v].push({bono: "", peso: "", comentario: ""}); render(); const ins = document.querySelectorAll(`[data-rp="${v}"][data-f="bono"]`); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (a==="recoAdd") { const l = S.recoEd.perfiles[v], ult = l[l.length - 1]; l.push({seccion: ult ? ult.seccion || "" : "", ticker: "", desc: "", tipo: "", pct: "", ars: "", usd: "", tir: "", dur: ""}); render(); const ins = document.querySelectorAll(`[data-rp="${v}"][data-f="ticker"]`); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (a==="recoPerf") { S.recoPerf = v; render(); }
   else if (a==="recoDel") { S.recoEd.perfiles[v].splice(+b.dataset.i, 1); render(); }
   else if (a==="recoSave") recoGuardar(b);
   else if (a==="opCompletar") opCompletar(b.dataset.id, b);
