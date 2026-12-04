@@ -1,6 +1,8 @@
 // Función de Vercel: POST /api/analisis
 // También: POST { accion: "ficha", pdf (base64), nombre, impuestos: [[id, nombre]] }  lee un one pager oficial y propone
 // los campos de la ficha (Gestión > editor > One pager > "Completar la ficha con el one pager").
+// También: POST { accion: "tarjeta", pdf, nombre }  para fichas con varios one pagers (Bonos): propone la tarjeta de ese one pager
+// (título, etiqueta, descripción, datos clave y aclaración).
 // Recibe los datos del cliente que arma el Hub (datosIA en public/index.html) y devuelve el análisis
 // con la misma forma que la simulación: { resumen, metricas, asignacion, diagnostico, rotaciones, estrategia, proximo_paso }.
 //
@@ -100,6 +102,45 @@ async function completarFicha(datos, res) {
   }
 }
 
+/* ── Tarjeta de un one pager, en fichas con varios (Bonos) ── */
+const TARJETA_SCHEMA = obj({
+  titulo: { type: "string", description: "nombre del producto tal como figura en el one pager" },
+  etiqueta: { type: "string", description: "rubro y área, ej.: Renta fija pública · Banca Privada" },
+  descripcion: { type: "string", description: "dos a cuatro oraciones: qué es, cómo funciona, para qué sirve o para quién" },
+  datos: { type: "array", items: obj({ dato: str, valor: str }), description: "hasta 4 datos clave del recuadro superior del one pager (moneda, plazo, riesgo, mercado, liquidación, referencia...)" },
+  aclaracion: { type: "string", description: "advertencia o riesgo que el one pager destaca; vacío si no hay" },
+});
+const TARJETA_SYSTEM = `Leés un one pager oficial de Neix S.A. (ALyC argentina) y armás la tarjeta que lo resume dentro de una ficha que agrupa varios one pagers.
+- Solo lo que dice el PDF, con sus palabras cuando se pueda. No inventes tasas, montos, plazos ni condiciones. Si un dato no está, dejalo vacío.
+- Datos clave: los del recuadro de arriba del one pager (hasta 4), con el valor corto.
+- Español rioplatense, frases breves, en tercera persona (es una descripción del producto).`;
+async function completarTarjeta(datos, res) {
+  const pdf = String(datos.pdf || "");
+  if (!/^[A-Za-z0-9+/=]{1000,}$/.test(pdf)) return res.status(400).json({ error: "Falta el PDF del one pager" });
+  if (pdf.length > 4200000) return res.status(413).json({ error: "El PDF es muy pesado para leerlo (más de 3 MB)" });
+  try {
+    const r = await client.beta.messages.create({
+      model: FICHA_MODELO, max_tokens: 3000,
+      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "low", format: { type: "json_schema", schema: TARJETA_SCHEMA } },
+      system: TARJETA_SYSTEM,
+      messages: [{ role: "user", content: [
+        { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } },
+        { type: "text", text: `Ficha: ${String(datos.nombre || "").slice(0, 120)}\n\nArmá la tarjeta de este one pager.` },
+      ] }],
+    });
+    if (r.stop_reason === "refusal") return res.status(422).json({ error: "No pudimos leer este PDF" });
+    const t = (r.content.find((b) => b.type === "text") || {}).text || "";
+    return res.status(200).json({ tarjeta: JSON.parse(t) });
+  } catch (error) {
+    if (error instanceof Anthropic.RateLimitError) return res.status(429).json({ error: "Muchas consultas juntas. Probá en un minuto." });
+    if (error instanceof Anthropic.AuthenticationError) return res.status(500).json({ error: "La clave de Anthropic no es válida" });
+    if (error instanceof Anthropic.APIError) return res.status(502).json({ error: `No pudimos leer el PDF (error ${error.status} de la API)` });
+    console.error(error);
+    return res.status(500).json({ error: "No pudimos leer el PDF" });
+  }
+}
+
 export const config = { maxDuration: 60 };
 
 export default async function handler(req, res) {
@@ -108,6 +149,10 @@ export default async function handler(req, res) {
   if (datos.accion === "ficha") {
     if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "Falta la clave de Anthropic en Vercel (ANTHROPIC_API_KEY)" });
     return completarFicha(datos, res);
+  }
+  if (datos.accion === "tarjeta") {
+    if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "Falta la clave de Anthropic en Vercel (ANTHROPIC_API_KEY)" });
+    return completarTarjeta(datos, res);
   }
   if (!datos.cliente || !Array.isArray(datos.catalogo)) return res.status(400).json({ error: "Faltan datos del cliente o el catálogo" });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: "Falta ANTHROPIC_API_KEY en Vercel" });

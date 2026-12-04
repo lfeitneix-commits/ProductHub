@@ -1409,6 +1409,7 @@ function edOnePagers(id){
   return `<div class="panel"><h3>One pagers oficiales</h3><p class="small muted" style="margin-bottom:14px">Esta ficha tiene ${l.length} one pagers. Editá el texto de cada tarjeta${S.assets ? " o reemplazá el PDF" : ""}; los cambios se publican al tocar "Guardar cambios".</p>
    <div class="stack">${l.map((o, i) => `<div class="ope"><div class="ope-h"><b>${i + 1}. ${esc(o.titulo || "Sin título")}</b><span class="btn-row" style="gap:4px"><button type="button" class="btn ghost icon" data-act="opsMov" data-i="${i}" data-v="-1" aria-label="Subir" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" class="btn ghost icon" data-act="opsMov" data-i="${i}" data-v="1" aria-label="Bajar" ${i === l.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="btn ghost icon" data-act="opsDel" data-i="${i}" aria-label="Quitar one pager">✕</button></span></div>
      <div class="op-file"><button type="button" class="op-file-n" ${o.pdf ? `data-act="opsVer" data-i="${i}"` : "disabled"}><span class="op-ic">PDF</span><span><b>${esc(o.pdf ? o.archivo || "One pager.pdf" : "Falta el PDF")}</b><small>${o.pdf ? "tocá para verlo" : "subí el PDF de este one pager"}</small></span></button>${S.assets ? `<label class="btn">${ico("_up")}${o.pdf ? "Reemplazar PDF" : "Subir PDF"}<input type="file" accept="application/pdf" data-opm="${i}" hidden></label>` : ""}</div>
+     ${o.pdf ? `<div class="op-ia"><div><b>Completar con IA</b><span class="small muted">Lee este PDF y propone el título, la etiqueta, la descripción, los datos clave y la aclaración. Antes de aplicar ves los cambios.</span></div><button type="button" class="btn primary" data-act="opsIA" data-i="${i}">${ico("_doc")}Completar con IA</button></div>` : ""}
      ${[["titulo","Título","text"],["kicker","Etiqueta","text","arriba del título, ej.: Renta fija pública · Banca Privada"],["desc","Descripción","area"],["datos","Datos clave","pairs","ej.: Moneda — ARS / USD"],["nota","Aclaración","area","opcional"]].map(([k, lab, t, ay]) => edCampo(["onePagers." + i + "." + k, lab, t, ay])).join("")}</div>`).join("")}</div>
    <button type="button" class="btn ghost ed-add" data-act="opsAdd" style="margin-top:12px">${ico("_plus")}Agregar one pager</button></div>`;
 }
@@ -1623,6 +1624,28 @@ async function upOP(id){
 }
 /* Las notas de las fichas se publican en el canal de Teams de Marketing (api/nota.js), con el nombre de quien las escribe. */
 function abrirLink(href, nueva){ const l = document.createElement("a"); l.href = href; if (nueva) { l.target = "_blank"; l.rel = "noopener"; } document.body.appendChild(l); l.click(); l.remove(); }
+async function opsIA(i, b){
+  if (!S.ed || !(S.ed.p.onePagers || [])[i] || !S.ed.p.onePagers[i].pdf) return;
+  const id = S.ed.id, o = S.ed.p.onePagers[i], txt = b.innerHTML; b.disabled = true; b.textContent = "Leyendo el one pager…";
+  try {
+    const r = await fetch(blobUrl(o.pdf), {credentials: "same-origin", cache: "no-store"}); if (!r.ok) throw new Error("No pudimos abrir el PDF del one pager");
+    const pdf = await aBase64(await r.blob());
+    const q = await fetch("api/analisis", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({accion: "tarjeta", pdf, nombre: S.ed.p.nombre})});
+    const j = await q.json().catch(() => ({}));
+    if (!q.ok || !j.tarjeta) throw new Error(j.error || (q.status === 404 ? "Esto funciona en el Hub publicado" : "No pudimos leer el PDF"));
+    if (!S.ed || S.ed.id !== id || S.ed.p.onePagers[i] !== o) return;
+    const T = j.tarjeta, cl = v => String(v || "").trim(), n = Object.assign({}, o);
+    [["titulo","titulo"],["kicker","etiqueta"],["desc","descripcion"],["nota","aclaracion"]].forEach(([k, t]) => { if (cl(T[t])) n[k] = cl(T[t]); });
+    const dat = (T.datos || []).map(x => [cl(x.dato), cl(x.valor)]).filter(x => x[0] && x[1]).slice(0, 4); if (dat.length) n.datos = dat;
+    const L = [["titulo","Título"],["kicker","Etiqueta"],["desc","Descripción"],["nota","Aclaración"]].filter(([k]) => cl(o[k]) !== cl(n[k])).map(([k, l]) => ({tit: l, antes: o[k] || "", despues: n[k]}));
+    if (JSON.stringify(o.datos || []) !== JSON.stringify(n.datos || [])) { const A = (o.datos || []).map(x => x.join(": ")), B = n.datos.map(x => x.join(": ")); L.push({tit: "Datos clave", mas: B.filter(x => !A.includes(x)), menos: A.filter(x => !B.includes(x))}); }
+    if (!L.length) { toast("El PDF no trae nada distinto de lo que ya tiene la tarjeta"); return; }
+    const ok = await confirmar({titulo: `¿Completar "${o.titulo || "el one pager " + (i + 1)}" con IA?`, texto: `Estos son los ${L.length === 1 ? "cambios" : L.length + " cambios"} que propone a partir del PDF. Se aplican a la ficha en edición; se guardan cuando toques Guardar cambios.`, html: cambiosHTML(L), si: "Aplicar", no: "Cancelar"});
+    if (!ok) return;
+    S.ed.p.onePagers[i] = n; S.ed.dirty = true; render(); toast("Listo: revisá la tarjeta y tocá Guardar cambios");
+  } catch(e) { toast(e && e.message ? e.message : "No pudimos leer el PDF"); }
+  finally { if (b.isConnected) { b.disabled = false; b.innerHTML = txt; } }
+}
 async function opsSubir(i, file){
   if (!file || !S.assets || !S.ed) return; if (file.type && file.type !== "application/pdf") { toast("Tiene que ser un PDF"); return; }
   const id = S.ed.id; toast("Subiendo el PDF…");
@@ -3345,6 +3368,7 @@ document.addEventListener("click", e => {
   else if (a==="opsDel") { const i = +b.dataset.i, o = S.ed.p.onePagers[i], quitar = () => { S.ed.p.onePagers.splice(i, 1); S.ed.dirty = true; render(); };
     if (o && (o.titulo || o.pdf)) confirmar({titulo: "¿Quitar este one pager?", texto: `"${o.titulo || "Sin título"}" deja de aparecer en la ficha cuando guardes los cambios.`, si: "Quitar", peligro: true}).then(ok => { if (ok) quitar(); }); else quitar(); }
   else if (a==="opsMov") { const l = S.ed.p.onePagers, i = +b.dataset.i, j = i + (+v); if (j >= 0 && j < l.length) { [l[i], l[j]] = [l[j], l[i]]; S.ed.dirty = true; render(); } }
+  else if (a==="opsIA") opsIA(+b.dataset.i, b);
   else if (a==="opsVer") { const o = S.ed.p.onePagers[+b.dataset.i]; if (o && o.pdf) abrirLink(blobUrl(o.pdf), true); }
   else if (a==="edDel") { const l = getP(S.ed.p, b.dataset.k) || []; l.splice(+b.dataset.i, 1); S.ed.dirty = true; render(); }
   else if (a==="edMov") { const l = getP(S.ed.p, b.dataset.k) || [], i = +b.dataset.i, j = i + (+v); if (j >= 0 && j < l.length) { [l[i], l[j]] = [l[j], l[i]]; S.ed.dirty = true; render(); } }
