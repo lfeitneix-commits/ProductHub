@@ -410,6 +410,7 @@ a.web{color:inherit;text-decoration:none}a.web:hover{text-decoration:underline}
 .inst-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .inst-open{display:flex;flex-direction:column;color:inherit;text-decoration:none;flex:1}.inst-card:hover{box-shadow:var(--shadow-hi)}.inst-acc{padding:0 16px 16px;margin-top:-4px}.inst-acc .btn{width:100%;justify-content:center}.inst-card.off{opacity:.6}
 .inst-img{position:relative;display:block;aspect-ratio:16/9;background:var(--surface-2)}.inst-img img{width:100%;height:100%;object-fit:cover;display:block}
+img.inst-auto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.inst-img,.ie-img{overflow:hidden}
 .inst-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-3)}.inst-ph .ico{width:34px;height:34px}
 .inst-play{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(35,35,35,.78)}
 .inst-play::after{content:"";position:absolute;left:21px;top:17px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #fff}
@@ -1072,6 +1073,7 @@ function render(anim){
   else html = vSoluciones();
   app.innerHTML = `<div class="${anim?"view":""}">${html}</div>`;
   footer(r);
+  if (document.querySelector("[data-portada]")) setTimeout(instPortadas, 0);   // portada automática de los instructivos en PDF
   if ($("#simOut")) { calcSim(); if (S.simScroll) { S.simScroll = false; setTimeout(() => { const el = $("#simProd"); if (el) el.scrollIntoView({block: "start"}); }, 50); } }   // simulador dentro de la ficha (Cheques y FAL)
   if (r === "propuesta") refreshPreview();
   if (r === "presentaciones") { refreshDeck(); pzFiltrar(); }
@@ -1654,7 +1656,9 @@ async function enlazarPDF(file){
       }
     }
     if (!n) return file;
-    return new File([await doc.save()], file.name, {type: "application/pdf"});
+    const out = await doc.save();
+    if (out.length > 4 * 1024 * 1024 && out.length > file.size) return file;   // si con los links pasa el máximo de subida, va el original
+    return new File([out], file.name, {type: "application/pdf"});
   } catch (e) { console.warn("No se pudieron agregar los links al PDF", e); return file; }
 }
 /* Completar la ficha leyendo el one pager oficial (api/analisis, accion "ficha"). Muestra los cambios propuestos y,
@@ -3275,7 +3279,7 @@ async function instEnviarGo(){
 function vInstructivos(){
   const l = (S.instructivos || []).map((x, i) => ({x, i, u: instUrl(x)})).filter(o => !o.x.oculto);
   const tarjeta = ({x, i, u}) => { const vid = esVideo(u), pdf = esArchivoHub(u) || esPdfHub(u), m = INST_META[u] || {}, tipo = vid ? "Video" + (m.dur ? " · " + m.dur : "") : pdf ? "PDF" : u ? "Link" : "Próximamente";
-    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : `<span class="inst-ph">${ico(vid ? "_inst" : pdf ? "_doc" : "_link")}</span>`;
+    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf, ico(vid ? "_inst" : pdf ? "_doc" : "_link"));
     const cuerpo = `<span class="inst-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</span><span class="inst-tx"><b>${esc(tituloInst(x))}</b><span class="tiny muted">${tipo}</span></span>`;
     if (!u) return `<div class="inst-card off">${cuerpo}</div>`;
     const abrir = vid || pdf ? `<a class="inst-open" href="${esc(u)}" data-act="instVer" data-v="${i}">${cuerpo}</a>` : `<a class="inst-open" href="${esc(u)}" target="_blank" rel="noopener">${cuerpo}</a>`;
@@ -3309,12 +3313,44 @@ function verArchivo(url, titulo){
   document.body.appendChild(div); S.envio = {ver:true};
 }
 /* Editor de Gestión */
+/* Portada automática: para un PDF, la primera página (se dibuja con pdf.js y queda guardada en el navegador); para un link de YouTube, su miniatura. */
+const PORTADAS = {};
+const ytId = u => { const m = String(u || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : ""; };
+function instPortadaHTML(u, pdf, icono){
+  const yt = ytId(u); if (yt) return `<img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy">`;
+  if (pdf && u) { const k = blobUrl(u), c = PORTADAS[k] || (() => { try { return localStorage.getItem("neix-portada|" + k); } catch(_) { return null; } })();
+    if (c) return `<img src="${c}" alt="" loading="lazy">`;
+    return `<span class="inst-ph" data-portada="${esc(k)}">${icono}</span>`; }
+  return `<span class="inst-ph">${icono}</span>`;
+}
+let portadasEnCurso = false;
+async function instPortadas(){
+  if (portadasEnCurso) return; portadasEnCurso = true;
+  try {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    const pdfjs = window.pdfjsLib; pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    for (const el of [...document.querySelectorAll("[data-portada]")]) {
+      const k = el.dataset.portada; let c = PORTADAS[k];
+      if (c === undefined) {
+        try {
+          const doc = await pdfjs.getDocument({url: k, withCredentials: true}).promise, pg = await doc.getPage(1), v0 = pg.getViewport({scale: 1}), esc2 = 480 / v0.width, v = pg.getViewport({scale: esc2});
+          const cv = document.createElement("canvas"); cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+          const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+          await pg.render({canvasContext: ctx, viewport: v}).promise; c = PORTADAS[k] = cv.toDataURL("image/jpeg", 0.72); doc.destroy();
+          try { localStorage.setItem("neix-portada|" + k, c); } catch(_) {}
+        } catch(_) { PORTADAS[k] = ""; continue; }
+      }
+      if (!c) continue;
+      document.querySelectorAll(`[data-portada="${CSS.escape(k)}"]`).forEach(n => { const img = document.createElement("img"); img.src = c; img.alt = ""; img.className = "inst-auto"; n.replaceWith(img); });
+    }
+  } catch(_) {} finally { portadasEnCurso = false; }
+}
 function instEditorHTML(){
   if (!S.instEd) S.instEd = JSON.parse(JSON.stringify(S.instructivos || [])).map((x, i) => Object.assign(x, {_o: i}));
   const l = S.instEd;
   const tarjeta = (x, i) => {
     const u = instUrl(x), vid = esVideoHub(u), pdfHub = esPdfHub(u), pdf = esArchivoHub(x.url), m = INST_META[u] || {};
-    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : `<span class="inst-ph">${ico(pdf ? "_doc" : u ? "_link" : "_inst")}</span>`;
+    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf || pdfHub, ico(pdf ? "_doc" : u ? "_link" : "_inst"));
     const tipo = vid ? "Video del Hub" + (m.dur ? " · " + m.dur : "") : pdfHub ? "PDF del Hub" : pdf ? "PDF cargado" : u ? "Link" : "Sin contenido todavía";
     return `<div class="ie-card"><div class="ie-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</div><div class="ie-in">
       <input class="input" data-inst="${i}" data-f="titulo" value="${esc(x.titulo || "")}" placeholder="Título del instructivo" aria-label="Título">
@@ -3331,7 +3367,7 @@ function instEditorHTML(){
     <div class="eq-pie"><span class="tiny muted">Los cambios se ven en Instructivos cuando tocás Guardar.</span><button class="btn primary" type="button" data-act="instSave">Guardar instructivos</button></div></div>`;
 }
 async function instGuardar(b){
-  const lista = (S.instEd || []).map(x => Object.assign(x.oculto ? {titulo: String(x.titulo || "").trim(), url: "", oculto: true} : {titulo: String(x.titulo || "").trim(), url: String(x.url || "").trim()}, x.seccion === "bancos" ? {seccion: "bancos"} : {}, x.sub ? {sub: x.sub} : {})).filter(x => x.titulo || x.url);
+  const lista = (S.instEd || []).map(x => Object.assign(x.oculto ? {titulo: String(x.titulo || "").trim(), url: "", oculto: true} : {titulo: String(x.titulo || "").trim(), url: String(x.url || "").trim()}, x.seccion === "bancos" || x.seccion === "onboarding" ? {seccion: x.seccion} : {}, x.sub ? {sub: x.sub} : {})).filter(x => x.titulo || x.url);
   const mala = lista.find(x => x.url && !esArchivoHub(x.url) && !esDelHub(x.url) && !/^https?:\/\//i.test(x.url));
   if (mala) { toast(`El link de "${mala.titulo || "un instructivo"}" tiene que empezar con https://`); return; }
   if (!S.db) return;

@@ -186,9 +186,13 @@
     // Archivos: con base conectada se guardan en Vercel Blob (privados, /api/archivo); si no, URL temporal del navegador.
     const assets = { async upload(file, producto) {
       if (await cargarRemoto()) {
+        const MB = (file.size / 1048576).toFixed(1).replace(".", ",");
+        const pesado = () => Object.assign(new Error(`El PDF pesa ${MB} MB y el máximo para subir es 4 MB. Reducilo (en Acrobat: Archivo › Reducir el tamaño del PDF) y probá de nuevo.`), { code: "upload_failed" });
+        if (file.size > 4 * 1024 * 1024) throw pesado();
         const r = await fetch("api/subir", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "x-producto": producto || "producto" }, body: file });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || !j.id) { const e = new Error(j.error || "subir"); e.code = "upload_failed"; throw e; }
+        if (r.status === 413) throw pesado();
+        if (!r.ok || !j.id) { const e = new Error(j.error || (r.status === 401 ? "Tu sesión venció: volvé a entrar al Hub y probá de nuevo." : r.status === 403 ? "Solo los editores pueden subir archivos." : "subir")); e.code = "upload_failed"; throw e; }
         return { id: j.id };
       }
       return { id: URL.createObjectURL(file) };
