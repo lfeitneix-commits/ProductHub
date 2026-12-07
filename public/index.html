@@ -910,6 +910,22 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp
 const fmt = (n, d=0) => (isFinite(n) ? Number(n) : 0).toLocaleString("es-AR", {minimumFractionDigits:d, maximumFractionDigits:d});
 const ars = n => "$ " + fmt(n);
 /* Caución y descuento en pesos o en dólares: cambia el signo y las tasas de ejemplo; la cuenta es la misma. */
+/* Parámetros de los simuladores que se cambian desde Gestión › Datos y simuladores. */
+const SIM_PARAMS = [
+  ["Caución", [["caucion.tnaARS","TNA de referencia en pesos (%)",32],["caucion.tnaUSD","TNA de referencia en dólares (%)",2],["caucion.arancel","Arancel de Neix (% TNA)",2.5],["caucion.aforo","Aforo por defecto (%)",85]]],
+  ["Descuento de cheques y pagarés", [["descuento.tnaARS","TNA de referencia en pesos (%)",38],["descuento.tnaUSD","TNA de referencia en dólares (%)",8],["descuento.comision","Comisión (%)",0.6],["descuento.sgr","Costo del aval SGR (% TNA)",4]]],
+  ["Cheques: Neix vs. banco", [["cpd.tasaNeix","Tasa Neix (% TNA)",28],["cpd.tasaBanco","Tasa banco (% TNA)",28],["cpd.comNeg","Comisión de negociación (% TNA)",3],["cpd.comDir","Comisión directa (%)",1],["cpd.comMer","Comisión de mercado (% del cheque)",0.0315]]],
+  ["Simulador FAL", [["fal.rendI","Rendimiento esperado Multiempleador I (% TNA)",23],["fal.rendII","Rendimiento esperado Multiempleador II (% TNA)",28]]]];
+const fmtPct = n => String(n).replace(".", ",") + "%";
+const simPar = k => { const v = S.simCfg ? getP(S.simCfg, k) : undefined; if (v !== undefined && v !== "" && isFinite(+v)) return +v; const d = SIM_PARAMS.flatMap(g => g[1]).find(x => x[0] === k); return d ? d[2] : 0; };
+function aplicarSimCfg(){
+  const v = S.simv; if (!v) return;
+  Object.assign(SIM_MON.caucion.ARS, {tna: simPar("caucion.tnaARS")}); Object.assign(SIM_MON.caucion.USD, {tna: simPar("caucion.tnaUSD")});
+  Object.assign(SIM_MON.descuento.ARS, {tna: simPar("descuento.tnaARS")}); Object.assign(SIM_MON.descuento.USD, {tna: simPar("descuento.tnaUSD")});
+  Object.assign(v.caucion, {tna: simPar(v.caucion.mon === "USD" ? "caucion.tnaUSD" : "caucion.tnaARS"), arancel: simPar("caucion.arancel"), aforo: simPar("caucion.aforo")});
+  Object.assign(v.descuento, {tna: simPar(v.descuento.mon === "USD" ? "descuento.tnaUSD" : "descuento.tnaARS"), comision: simPar("descuento.comision"), sgr: simPar("descuento.sgr")});
+  Object.assign(v.cpd, {tasaNeix: simPar("cpd.tasaNeix"), tasaBanco: simPar("cpd.tasaBanco"), comNeg: simPar("cpd.comNeg"), comDir: simPar("cpd.comDir"), comMer: simPar("cpd.comMer")});
+}
 const SIM_MON = {caucion:{ARS:{monto:50000000, garantia:100000000, tna:32}, USD:{monto:50000, garantia:100000, tna:2}}, descuento:{ARS:{vn:20000000, tna:38}, USD:{vn:20000, tna:8}}};
 const monSim = v => v && v.mon === "USD" ? (n => "US$ " + fmt(n, 2)) : ars;
 const sMon = v => v && v.mon === "USD" ? "US$" : "$";
@@ -1286,17 +1302,18 @@ const pctFd = v => v === undefined ? `<span class="muted">—</span>` : `<span c
 /* Caución (Para el asesor): costos de referencia y aforos de BYMA (data/config/aforos.json, de la lista de especies aceptadas como garantía). */
 const BYMA_DERECHOS = "https://cdn.prod.website-files.com/6697a441a50c6b926e1972e0/6b0f323b1bdd72ff36cc5e6e_BYMA-Derechos-Mercado-sobre-Operaciones-upload-2026-12-01.pdf";
 const BYMA_AFOROS = "https://cdn.prod.website-files.com/6697a441a50c6b926e1972e0/6b0ee9e84f61d29f39dbc7ef_2026-12-01_Lista_de_especies_aceptadas_como_garantias.pdf";
+const CAU_COSTOS = [["Fee de Neix (referencia)", "2,5% TNA"], ["Derecho de mercado BYMA", "0,045%"], ["Administración de garantías BYMA", "0,045%"]];
+const CAU_NOTA = "Derechos de BYMA: proporcionales al plazo de la operación hasta 90 días, sobre el mayor valor, más IVA (salvo con valores públicos y ON). Las cauciones colocadoras en dólares concertadas entre el 1/10/2026 y el 31/12/2026 tienen 50% de bonificación.";
+const cauCostos = () => (S.aforos && Array.isArray(S.aforos.costos) && S.aforos.costos.length) ? S.aforos.costos : CAU_COSTOS;
 function caucionCostosHTML(){
-  if (S.aforos === undefined) { S.aforos = null; fetch("data/config/aforos.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.aforos = j || {lista: []}; if (route() === "p-cauciones") softRender(); }); }
+  if (S.aforos === undefined) { S.aforos = null; fetch("data/config/aforos.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (S.aforos === null) S.aforos = j || {lista: []}; if (route() === "p-cauciones") softRender(); else if (S.datSub === "aforos") render(); }); }
   const A = S.aforos, cats = A ? [...new Set(A.lista.map(x => x.s))] : [];
   const rango = c => { const v = A.lista.filter(x => x.s === c).map(x => x.a); return {n: v.length, min: Math.min(...v), max: Math.max(...v)}; };
   return `<div class="panel cau"><h3>Costos y aforos</h3>
     <div class="cau-g"><div><div class="eyebrow" style="margin-bottom:8px">Costos de referencia</div>
       <table class="cau-t"><tbody>
-        <tr><td>Fee de Neix (referencia)</td><td class="r"><b>2,5% TNA</b></td></tr>
-        <tr><td>Derecho de mercado BYMA</td><td class="r">0,045%</td></tr>
-        <tr><td>Administración de garantías BYMA</td><td class="r">0,045%</td></tr></tbody></table>
-      <p class="tiny muted" style="margin:8px 0 0">Derechos de BYMA: proporcionales al plazo de la operación hasta 90 días, sobre el mayor valor, más IVA (salvo con valores públicos y ON). Las cauciones colocadoras en dólares concertadas entre el 1/10/2026 y el 31/12/2026 tienen 50% de bonificación. <a href="${BYMA_DERECHOS}" target="_blank" rel="noopener">Ver derechos de BYMA</a></p></div>
+        ${cauCostos().map((c, i) => `<tr><td>${esc(c[0])}</td><td class="r">${i === 0 ? `<b>${esc(c[1])}</b>` : esc(c[1])}</td></tr>`).join("")}</tbody></table>
+      <p class="tiny muted" style="margin:8px 0 0">${esc((S.aforos && S.aforos.nota) || CAU_NOTA)} <a href="${BYMA_DERECHOS}" target="_blank" rel="noopener">Ver derechos de BYMA</a></p></div>
     <div><div class="eyebrow" style="margin-bottom:8px">Aforos por tipo de garantía</div>
       ${!A ? `<p class="small muted">Cargando…</p>` : `<table class="cau-t"><tbody>${cats.map(c => { const r = rango(c); return `<tr><td>${esc(c)} <span class="tiny muted">· ${r.n}</span></td><td class="r">${r.min === r.max ? r.min + "%" : r.min + "% a " + r.max + "%"}</td></tr>`; }).join("")}</tbody></table>`}
       <p class="tiny muted" style="margin:8px 0 0">El aforo es el porcentaje del valor de la garantía que se puede tomar. <a href="${BYMA_AFOROS}" target="_blank" rel="noopener">Lista completa de BYMA</a></p></div></div>
@@ -1649,7 +1666,7 @@ function listaCambios(orig, nueva, nombreDe, campos){   // filas con _o = índic
 }
 async function confirmarCambios(cambios, que){
   if (!cambios.length) { toast("No hay cambios para guardar"); return false; }
-  return confirmar({titulo: `¿Guardar los cambios ${que}?`, texto: `${cambios.length === 1 ? "Este es el cambio" : `Estos son los ${cambios.length} cambios`} que se van a guardar. Se ven en el Hub apenas confirmes.`, html: cambiosHTML(cambios), si: "Guardar cambios", no: "Seguir editando"});
+  return confirmar({titulo: `¿Guardar los cambios ${que}?`, texto: `${cambios.length === 1 ? "Este es el cambio que se va a guardar" : `Estos son los ${cambios.length} cambios que se van a guardar`}. Se ven en el Hub apenas confirmes.`, html: cambiosHTML(cambios), si: "Guardar cambios", no: "Seguir editando"});
 }
 function confirmar({titulo, texto = "", html = "", si = "Aceptar", no = "Cancelar", peligro = false}){
   return new Promise(ok => {
@@ -2117,7 +2134,7 @@ function simForm(){
    <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="s_aval" data-s="aval" ${v.aval?"checked":""}> Con aval de SGR</label>${v.aval?numF("sgr","Costo del aval (TNA %)",v.sgr,"Aprox. 4% según one pager"):""}`;
   return `${numF("emp","Empleados con más de 12 meses",v.emp,"",1)}${moneyF("sal","Salario bruto promedio ($)",v.sal)}
    <div class="q"><h4>Tipo de empresa</h4><div class="seg">${[["pyme","Micro y pyme · 2,5%"],["grande","Grande · 1%"]].map(([k,t])=>`<button data-act="simset" data-k="tipo" data-v="${k}" aria-pressed="${v.tipo===k}">${t}</button>`).join("")}</div></div>
-   <div class="q"><h4>Fondo</h4><div class="seg">${[["I","Multiempleador I · 23%"],["II","Multiempleador II · 28%"]].map(([k,t])=>`<button data-act="simset" data-k="fondo" data-v="${k}" aria-pressed="${v.fondo===k}">${t}</button>`).join("")}</div><span class="tiny muted">TNA esperada bruta, Vinci Compass, octubre 2026.</span></div>
+   <div class="q"><h4>Fondo</h4><div class="seg">${[["I","Multiempleador I · " + fmtPct(simPar("fal.rendI"))],["II","Multiempleador II · " + fmtPct(simPar("fal.rendII"))]].map(([k,t])=>`<button data-act="simset" data-k="fondo" data-v="${k}" aria-pressed="${v.fondo===k}">${t}</button>`).join("")}</div><span class="tiny muted">TNA esperada bruta, Vinci Compass, octubre 2026.</span></div>
    ${numF("aj","Ajuste salarial anual estimado (%)",v.aj)}${numF("rot","Desvinculaciones por año (% de la nómina)",v.rot)}${numF("ant","Antigüedad promedio (años)",v.ant)}${numF("meses","Horizonte (meses)",v.meses,"",1)}`;
 }
 const stat = (l, v, hl, sub) => `<div class="stat ${hl?"hl":""}"><div class="eyebrow">${l}</div><div class="v num">${v}</div>${sub?`<div class="tiny" style="opacity:.75;margin-top:2px">${sub}</div>`:""}</div>`;
@@ -2327,7 +2344,7 @@ async function cpdVer(){
   document.body.appendChild(div); aplicarHalo(div); S.envio = {ver:true};
 }
 function falCalc(v){
-  const tasa = v.tipo==="pyme" ? .025 : .01, tna = v.fondo==="I" ? .23 : .28, gm = Math.pow(1+(+v.aj)/100, 1/12);
+  const tasa = v.tipo==="pyme" ? .025 : .01, tna = (v.fondo==="I" ? simPar("fal.rendI") : simPar("fal.rendII")) / 100, gm = Math.pow(1+(+v.aj)/100, 1/12);
   let saldo = 0, sal = +v.sal, be = null; const pts = [];
   const aporte0 = +v.emp*sal*tasa;
   for (let m=1; m<=Math.max(1,+v.meses); m++){
@@ -3074,7 +3091,7 @@ function usoHTML(){
   return `<details class="fold uso" style="margin-bottom:18px" ${S.usoAbierto ? "open" : ""}><summary>Uso del Hub <span class="tiny muted">qué fichas se miran y qué se envía</span></summary><div class="in">${cuerpo}</div></details>`;
 }
 /* Gestión: pestañas (Para hacer · Fichas · Equipo y contenido · Actividad). */
-const GES_TABS = [["hacer","Para hacer"],["fichas","Fichas"],["equipo","Equipo y contenido"],["act","Actividad"],["guia","Cómo actualizar"]];
+const GES_TABS = [["hacer","Para hacer"],["fichas","Fichas"],["equipo","Equipo y contenido"],["datos","Datos y simuladores"],["act","Actividad"],["guia","Cómo actualizar"]];
 const GES_VIEJAS = {pend: "hacer", inst: "equipo", uso: "act", hist: "act"};
 function vGestion(){
   const rows = S.productos.map(p=>({p, e:estadoDe(p)})).sort((a,b)=>(a.e.d??999)-(b.e.d??999));
@@ -3095,6 +3112,7 @@ function vGestion(){
   } else if (tab === "hacer") cuerpo = hacerHTML(rows);
   else if (tab === "equipo") cuerpo = equipoHTML();
   else if (tab === "guia") cuerpo = guiaHTML();
+  else if (tab === "datos") cuerpo = datosHTML();
   else { S.usoAbierto = true; cuerpo = usoHTML() + (historialHTML(true) || `<div class="panel"><h3>Historial de cambios</h3><p class="small muted" style="margin:0">Todavía no hay cambios registrados.</p></div>`); }
   return `<div class="page-head"><div><div class="eyebrow">Gestión · Marketing y administradores</div><h1>Gestión del Hub</h1>
   <p class="muted">Lo que hay que resolver, las fichas, el equipo y el contenido del Hub.</p></div>
@@ -3171,6 +3189,116 @@ async function edtGuardar(b){
     S.edts = {duenos: E.duenos, lista: j.lista.slice(), orig: j.lista.slice()}; toast("Editores guardados"); render();
   } catch(e) { toast("No se pudieron guardar: " + (e.message !== "guardar" ? e.message : "probá de nuevo.")); b.disabled = false; b.textContent = "Guardar editores"; }
 }
+/* ── Datos y simuladores: tratamiento impositivo, aforos y costos de caución, parámetros de los simuladores ── */
+const DAT_SUB = [["imp", "Tratamiento impositivo"], ["aforos", "Caución: aforos y costos"], ["sims", "Simuladores"]];
+function datosHTML(){
+  const sub = DAT_SUB.some(x => x[0] === S.datSub) ? S.datSub : "imp";
+  return `<div class="seg ges-sub" role="tablist">${DAT_SUB.map(([k, t]) => `<button role="tab" data-act="datSub" data-v="${k}" aria-pressed="${sub === k}">${t}</button>`).join("")}</div>
+    ${sub === "aforos" ? aforosEdHTML() : sub === "sims" ? simsEdHTML() : impEdHTML()}`;
+}
+const datPie = (txt, act, lab) => `<div class="eq-pie"><span class="tiny muted">${txt}</span><button class="btn primary" data-act="${act}">${lab}</button></div>`;
+async function guardarConfig(id, doc, cambios, que, b, lab, listo){
+  if (!S.db) return false;
+  if (!await confirmarCambios(cambios, que)) return false;
+  b.disabled = true; b.textContent = "Guardando…";
+  try { window.neixQue = "editó " + que.replace(/^de (los |las |el |la )?/, ""); await S.db.doc("config/" + id).set(doc); listo(); toast("Guardado"); render(); return true; }
+  catch(e) { toast("No se pudo guardar: " + (e && e.message && e.message !== "guardar" ? e.message : "probá de nuevo.")); b.disabled = false; b.textContent = lab; return false; }
+}
+/* Tratamiento impositivo: una tabla por instrumento, con filas Persona · Ingreso · Ganancias · Bienes Personales. */
+function impEdHTML(){
+  if (!S.imp) return `<div class="panel"><h3>Tratamiento impositivo</h3><p class="small muted" style="margin:0">Cargando…</p></div>`;
+  if (!S.impEd) S.impEd = JSON.parse(JSON.stringify(S.imp));
+  const E = S.impEd, cols = E.columnas || ["Persona","Ingreso","Ganancias","Bienes Personales"], ks = Object.keys(E.tablas || {});
+  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Tratamiento impositivo</h3><p class="small muted" style="margin:4px 0 0">El cuadro que se ve en "Tratamiento impositivo" y en cada ficha (las fichas eligen sus instrumentos en Editar ficha › Datos).</p></div><button class="btn" data-act="impAddT">${ico("_plus")}Agregar instrumento</button></div>
+    <label class="f" style="margin:12px 0">Fuente o vigencia<input class="input" data-imp="fuente" value="${esc(E.fuente || "")}"></label>
+    <div class="stack" style="gap:8px">${ks.map(k => { const t = E.tablas[k]; return `<details class="fold"${S.impAbierto === k ? " open" : ""} data-impk="${esc(k)}"><summary>${esc(t.nombre || "Sin nombre")} <span class="tiny muted">· ${(t.filas || []).length} filas</span></summary><div class="in stack">
+      <label class="f">Nombre del instrumento<input class="input" data-impt="${esc(k)}" data-f="nombre" value="${esc(t.nombre || "")}"></label>
+      <div class="tw"><table class="eq-t"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}<th></th></tr></thead><tbody>
+        ${(t.filas || []).map((r, i) => `<tr>${cols.map((c, j) => `<td data-l="${esc(c)}"><input class="input" data-impt="${esc(k)}" data-i="${i}" data-j="${j}" value="${esc(r[j] || "")}"></td>`).join("")}<td><button class="btn ghost icon" data-act="impDelF" data-k="${esc(k)}" data-v="${i}" aria-label="Quitar fila">${ico("_trash")}</button></td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="btn-row"><button class="btn ghost" data-act="impAddF" data-k="${esc(k)}">${ico("_plus")}Agregar fila</button><button class="btn ghost" data-act="impDelT" data-k="${esc(k)}">${ico("_trash")}Quitar instrumento</button></div></div></details>`; }).join("")}</div>
+    ${datPie(ks.length + " instrumentos", "impSave", "Guardar tratamiento impositivo")}</div>`;
+}
+async function impGuardar(b){
+  const E = JSON.parse(JSON.stringify(S.impEd)), A = S.imp || {tablas: {}}, cambios = [];
+  Object.values(E.tablas).forEach(t => { t.nombre = String(t.nombre || "").trim(); t.filas = (t.filas || []).map(r => r.map(x => String(x || "").trim())).filter(r => r.some(Boolean)); });
+  if (Object.values(E.tablas).some(t => !t.nombre)) { toast("Hay un instrumento sin nombre"); return; }
+  if ((E.fuente || "") !== (A.fuente || "")) cambios.push({tit: "Fuente", antes: A.fuente || "", despues: E.fuente || ""});
+  Object.keys(E.tablas).forEach(k => { const a = A.tablas[k], t = E.tablas[k]; if (!a) cambios.push({tit: "Nuevo: " + t.nombre}); else if (JSON.stringify(a) !== JSON.stringify(t)) cambios.push({tit: t.nombre, nota: a.nombre !== t.nombre ? "antes: " + a.nombre : "cambiaron las filas"}); });
+  Object.keys(A.tablas).forEach(k => { if (!E.tablas[k]) cambios.push({tit: "Se quita: " + A.tablas[k].nombre}); });
+  await guardarConfig("impuestos", E, cambios, "del tratamiento impositivo", b, "Guardar tratamiento impositivo", () => { S.imp = E; S.impEd = null; });
+}
+/* Caución: lista de aforos de BYMA (se puede reemplazar entera con el Excel de BYMA) y costos de referencia. */
+function aforosEdHTML(){
+  if (!S.aforos) { if (S.aforos === undefined) caucionCostosHTML(); return `<div class="panel"><h3>Caución</h3><p class="small muted" style="margin:0">Cargando…</p></div>`; }
+  if (!S.afEd) S.afEd = Object.assign({costos: cauCostos(), nota: S.aforos.nota || CAU_NOTA}, JSON.parse(JSON.stringify(S.aforos)));
+  const E = S.afEd, q = sinAcento(S.afQ || "").trim(), pal = q.split(/\s+/).filter(Boolean);
+  const vis = E.lista.map((x, i) => ({x, i})).filter(o => pal.every(w => sinAcento(o.x.e + " " + o.x.s).includes(w))).slice(0, 60);
+  return `<div class="panel"><h3 style="margin:0 0 4px">Costos de referencia</h3><p class="small muted" style="margin:0 0 12px">Se muestran en la ficha de Cauciones (Para el asesor).</p>
+    <div class="stack" style="gap:6px">${E.costos.map((c, i) => `<div class="btn-row" style="flex-wrap:nowrap"><input class="input" data-afc="${i}" data-j="0" value="${esc(c[0])}" placeholder="Concepto"><input class="input" data-afc="${i}" data-j="1" value="${esc(c[1])}" placeholder="Valor" style="max-width:160px"><button class="btn ghost icon" data-act="afDelC" data-v="${i}" aria-label="Quitar">${ico("_trash")}</button></div>`).join("")}</div>
+    <button class="btn ghost ed-add" data-act="afAddC">${ico("_plus")}Agregar costo</button>
+    <label class="f" style="margin-top:10px">Aclaración<textarea class="input" data-af="nota" rows="3">${esc(E.nota || "")}</textarea></label></div>
+  <div class="panel"><div class="eq-h"><div><h3 style="margin:0">Aforos de BYMA</h3><p class="small muted" style="margin:4px 0 0">${E.lista.length} especies. El asesor busca acá el aforo de cada garantía.</p></div>
+    <label class="btn primary">${ico("_up")}Reemplazar con el Excel de BYMA<input type="file" accept=".xlsx,.xls,.csv" data-afxls="1" hidden></label></div>
+    <p class="tiny muted" style="margin:8px 0 12px">El Excel tiene que tener una columna con la especie (ticker) y otra con el aforo; si tiene una con el tipo (Títulos públicos, Acciones…), también se toma. Antes de guardar ves cuántas especies cambian.</p>
+    <div class="reco-top"><label class="f">Al día<input class="input" type="date" data-af="fecha" value="${esc(E.fecha || "")}"></label><label class="f">Fuente<input class="input" data-af="fuente" value="${esc(E.fuente || "")}"></label></div>
+    <div class="search ges-search" style="margin:12px 0">${ico("_search")}<input class="input" id="afQ" type="search" placeholder="Buscá una especie para corregir su aforo" value="${esc(S.afQ || "")}" autocomplete="off"></div>
+    <div class="tw" id="afTabla">${afTablaHTML(vis, E)}</div>
+    <button class="btn ghost ed-add" data-act="afAdd">${ico("_plus")}Agregar especie</button>
+    ${datPie("Se guardan los costos, la aclaración y la lista.", "afSave", "Guardar caución")}</div>`;
+}
+function afTablaHTML(vis, E){
+  return `<table class="eq-t"><thead><tr><th>Especie</th><th>Tipo</th><th>Aforo %</th><th></th></tr></thead><tbody>${vis.map(({x, i}) => `<tr><td data-l="Especie"><input class="input" data-afl="${i}" data-f="e" value="${esc(x.e)}" style="min-width:90px"></td><td data-l="Tipo"><input class="input" data-afl="${i}" data-f="s" value="${esc(x.s)}" list="afTipos"></td><td data-l="Aforo"><input class="input" data-afl="${i}" data-f="a" type="number" min="0" max="100" value="${esc(x.a)}" style="width:90px"></td><td><button class="btn ghost icon" data-act="afDel" data-v="${i}" aria-label="Quitar">${ico("_trash")}</button></td></tr>`).join("")}
+    ${vis.length ? "" : `<tr><td colspan="4" class="small muted">Sin especies con esa búsqueda.</td></tr>`}</tbody></table><datalist id="afTipos">${[...new Set(E.lista.map(x => x.s))].map(t => `<option value="${esc(t)}">`).join("")}</datalist>${E.lista.length > 60 && vis.length === 60 ? `<p class="tiny muted">Se muestran 60. Buscá para encontrar otras.</p>` : ""}`;
+}
+async function afDesdeExcel(file){
+  if (!file) return;
+  toast("Leyendo el Excel…");
+  try {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const wb = window.XLSX.read(await file.arrayBuffer(), {type: "array"}), filas = [];
+    wb.SheetNames.forEach(n => window.XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, defval: ""}).forEach(r => filas.push(r.map(x => String(x).trim()))));
+    const hi = filas.findIndex(r => r.some(c => /especie|ticker|simbolo|símbolo/i.test(c)) && r.some(c => /aforo/i.test(c)));
+    if (hi < 0) throw new Error("No encontramos las columnas de especie y aforo en el Excel");
+    const h = filas[hi], ce = h.findIndex(c => /especie|ticker|simbolo|símbolo/i.test(c)), ca = h.findIndex(c => /aforo/i.test(c)), cs = h.findIndex(c => /tipo|clase|categor/i.test(c));
+    let tipo = "";
+    const lista = [];
+    filas.slice(hi + 1).forEach(r => {
+      const e = r[ce], a = parseFloat(String(r[ca]).replace("%", "").replace(",", "."));
+      if (e && !isFinite(a) && !r[ca]) { tipo = e; return; }   // filas de título de sección
+      if (!e || !isFinite(a)) return;
+      lista.push({s: (cs >= 0 && r[cs]) || tipo || "Otros", e, a: a <= 1 ? Math.round(a * 100) : Math.round(a)});
+    });
+    if (lista.length < 20) throw new Error("Encontramos muy pocas especies (" + lista.length + "). Revisá el archivo.");
+    S.afEd.lista = lista; S.afQ = ""; S.afEd.fecha = new Date().toISOString().slice(0,10); S.afEd.fuente = "BYMA · " + file.name.replace(/\.(xlsx|xls|csv)$/i, "");
+    toast(lista.length + " especies leídas. Revisá y tocá Guardar caución."); render();
+  } catch(e) { toast(e && e.message ? e.message : "No pudimos leer el Excel"); }
+}
+async function afGuardar(b){
+  const E = JSON.parse(JSON.stringify(S.afEd)), A = S.aforos || {lista: []};
+  E.costos = E.costos.map(c => [String(c[0] || "").trim(), String(c[1] || "").trim()]).filter(c => c[0] && c[1]);
+  E.lista = E.lista.map(x => ({s: String(x.s || "").trim() || "Otros", e: String(x.e || "").trim(), a: +x.a})).filter(x => x.e && isFinite(x.a));
+  const mapa = l => Object.fromEntries(l.map(x => [x.e, x.a])), a0 = mapa(A.lista), a1 = mapa(E.lista);
+  const nuevas = Object.keys(a1).filter(k => !(k in a0)), quitadas = Object.keys(a0).filter(k => !(k in a1)), cambian = Object.keys(a1).filter(k => k in a0 && a0[k] !== a1[k]);
+  const cambios = [];
+  if (JSON.stringify(cauCostos()) !== JSON.stringify(E.costos)) cambios.push({tit: "Costos de referencia", mas: E.costos.map(c => c.join(": ")).filter(x => !cauCostos().map(c => c.join(": ")).includes(x)), menos: cauCostos().map(c => c.join(": ")).filter(x => !E.costos.map(c => c.join(": ")).includes(x))});
+  if ((A.nota || CAU_NOTA) !== E.nota) cambios.push({tit: "Aclaración", antes: A.nota || CAU_NOTA, despues: E.nota});
+  if ((A.fecha || "") !== (E.fecha || "")) cambios.push({tit: "Fecha de la lista", antes: A.fecha || "", despues: E.fecha || ""});
+  if (nuevas.length || quitadas.length || cambian.length) cambios.push({tit: "Aforos", nota: `${nuevas.length} especies nuevas, ${quitadas.length} se quitan y ${cambian.length} cambian de aforo${cambian.length ? " (" + cambian.slice(0, 8).map(k => k + ": " + a0[k] + "% → " + a1[k] + "%").join(", ") + (cambian.length > 8 ? "…" : "") + ")" : ""}`});
+  await guardarConfig("aforos", E, cambios, "de la caución", b, "Guardar caución", () => { S.aforos = E; S.afEd = null; });
+}
+/* Simuladores: los valores con los que arranca cada simulador (el asesor después los cambia en la simulación). */
+function simsEdHTML(){
+  if (!S.simEd) S.simEd = Object.fromEntries(SIM_PARAMS.flatMap(g => g[1]).map(([k]) => [k, simPar(k)]));
+  return `<div class="panel"><h3 style="margin:0 0 4px">Parámetros de los simuladores</h3><p class="small muted" style="margin:0 0 14px">Son los valores con los que arranca cada simulador. El asesor los puede cambiar en cada simulación.</p>
+    ${SIM_PARAMS.map(([g, ps]) => `<h4 class="eq-sub" style="margin:16px 0 8px">${esc(g)}</h4><div class="reco-top">${ps.map(([k, l]) => `<label class="f">${esc(l)}<input class="input" type="number" step="any" data-simk="${k}" value="${esc(S.simEd[k])}"></label>`).join("")}</div>`).join("")}
+    ${datPie("", "simSave", "Guardar parámetros")}</div>`;
+}
+async function simGuardar(b){
+  const doc = {}, cambios = [];
+  SIM_PARAMS.forEach(([g, ps]) => ps.forEach(([k, l]) => { const v = +S.simEd[k]; if (!isFinite(v)) return; setP(doc, k, v); if (v !== simPar(k)) cambios.push({tit: g + " · " + l, antes: String(simPar(k)), despues: String(v)}); }));
+  await guardarConfig("simuladores", doc, cambios, "de los simuladores", b, "Guardar parámetros", () => { S.simCfg = doc; aplicarSimCfg(); S.simEd = null; });
+}
 /* Cómo actualizar: guía de Gestión, con el botón para ir a cada lugar. */
 function guiaHTML(){
   const ir = (t, act, v, extra = "") => `<button class="btn" data-act="${act}" data-v="${v}" ${extra}>${t}</button>`;
@@ -3190,8 +3318,12 @@ function guiaHTML(){
     fila("Asesores y FAs", "Nombre, mail, teléfono y área. Se usan para completar propuestas y presentaciones; la lista de FAs define quién puede entrar como FA.", ir("Ir a Asesores", "guiaIr", "ases") + ir("Ir a FAs", "guiaIr", "fas")),
     fila("Fondos", "Los fondos que ofrecemos en la ficha de FCI: tipo, especie, moneda, plazos y rendimiento.", ir("Ir a Fondos", "guiaIr", "fondos")),
     ...(S.me && S.me.dueno ? [fila("Editores", "Sumá o sacá quién puede usar Gestión.", ir("Ir a Editores", "guiaIr", "editores"))] : [])])}
+  ${sec("Datos y simuladores", [
+    fila("Tratamiento impositivo", "El cuadro de Ganancias y Bienes Personales por instrumento. Cada ficha elige qué instrumentos muestra en Editar ficha › Datos.", ir("Ir a Tratamiento impositivo", "guiaDat", "imp")),
+    fila("Caución: aforos y costos", "Subí el Excel de aforos de BYMA y se reemplaza la lista entera (antes de guardar ves qué especies cambian). También podés corregir una especie a mano y editar los costos de referencia.", ir("Ir a Caución", "guiaDat", "aforos")),
+    fila("Simuladores", "Las tasas, aranceles y comisiones con las que arranca cada simulador.", ir("Ir a Simuladores", "guiaDat", "sims"))])}
   ${sec("Ver qué pasó", [fila("Actividad", "Quién cambió qué y cuándo. Y en Uso del Hub, qué fichas se miran y se envían.", ir("Ir a Actividad", "gesTab", "act"))])}
-  <p class="tiny muted" style="margin:14px 0 0">Todavía se actualizan por fuera de Gestión: el cuadro de tratamiento impositivo, la lista de aforos de BYMA para cauciones, los simuladores y los videos del repositorio.</p>`;
+`;
 }
 function asesoresEdHTML(){
   if (!S.asesEd) S.asesEd = JSON.parse(JSON.stringify(S.asesores || [])).map((a, i) => Object.assign(a, {_o: i}));
@@ -3678,6 +3810,19 @@ document.addEventListener("click", e => {
     S.edts.lista.push(m); render(); }
   else if (a==="edtSave") edtGuardar(b);
   else if (a==="obsRes") obsResolver(id, +v, b);
+  else if (a==="datSub") { S.datSub = v; render(); }
+  else if (a==="guiaDat") { S.gesTab = "datos"; S.datSub = v; render(); window.scrollTo({top: 0}); }
+  else if (a==="impAddT") { const k = "inst_" + Date.now().toString(36); S.impEd.tablas[k] = {nombre: "", filas: [["Persona física","Renta","",""],["Persona jurídica","Renta","",""]]}; S.impAbierto = k; render(); }
+  else if (a==="impDelT") { const k = b.dataset.k; confirmar({titulo: "¿Quitar este instrumento?", texto: (S.impEd.tablas[k] || {}).nombre || "", si: "Quitar", no: "Cancelar", peligro: true}).then(ok => { if (ok) { delete S.impEd.tablas[k]; render(); } }); }
+  else if (a==="impAddF") { const k = b.dataset.k; S.impEd.tablas[k].filas.push(["","","",""]); S.impAbierto = k; render(); }
+  else if (a==="impDelF") { const k = b.dataset.k; S.impEd.tablas[k].filas.splice(+v, 1); S.impAbierto = k; render(); }
+  else if (a==="impSave") impGuardar(b);
+  else if (a==="afAddC") { S.afEd.costos.push(["",""]); render(); }
+  else if (a==="afDelC") { S.afEd.costos.splice(+v, 1); render(); }
+  else if (a==="afAdd") { S.afEd.lista.unshift({s: "", e: "", a: ""}); S.afQ = ""; render(); }
+  else if (a==="afDel") { S.afEd.lista.splice(+v, 1); render(); }
+  else if (a==="afSave") afGuardar(b);
+  else if (a==="simSave") simGuardar(b);
   else if (a==="recoEd") { S.recoEd = null; recoEditorHTML(true); render(); }
   else if (a==="recoCancel") { S.recoEd = null; render(); }
   else if (a==="recoAdd") { const l = S.recoEd.perfiles[v], ult = l[l.length - 1]; l.push({seccion: ult ? ult.seccion || "" : "", ticker: "", desc: "", tipo: "", ars: "", usd: "", tir: "", dur: ""}); render(); const ins = document.querySelectorAll(`[data-rp="${v}"][data-f="ticker"]`); if (ins.length) ins[ins.length - 1].focus(); }
@@ -3754,6 +3899,13 @@ document.addEventListener("input", e => {
   else if (t.id === "pz_q") { S.pzQ = t.value; pzFiltrar(); }
   else if (t.id === "ges_q") { S.gesQ = t.value; gesFiltrar(); }
   else if (t.id === "impQ") { S.impQ = t.value; impFiltrar(); }
+  else if (t.dataset.imp && S.impEd) { S.impEd[t.dataset.imp] = t.value; }
+  else if (t.dataset.impt && S.impEd) { const tb = S.impEd.tablas[t.dataset.impt]; if (t.dataset.f) tb[t.dataset.f] = t.value; else { const r = tb.filas[+t.dataset.i]; r[+t.dataset.j] = t.value; } }
+  else if (t.dataset.af && S.afEd) { S.afEd[t.dataset.af] = t.value; }
+  else if (t.dataset.afc !== undefined && S.afEd) { S.afEd.costos[+t.dataset.afc][+t.dataset.j] = t.value; }
+  else if (t.dataset.afl !== undefined && S.afEd) { S.afEd.lista[+t.dataset.afl][t.dataset.f] = t.value; }
+  else if (t.id === "afQ" && S.afEd) { S.afQ = t.value; const q = sinAcento(t.value).trim().split(/\s+/).filter(Boolean), tb = $("#afTabla"); if (tb) tb.innerHTML = afTablaHTML(S.afEd.lista.map((x, i) => ({x, i})).filter(o => q.every(w => sinAcento(o.x.e + " " + o.x.s).includes(w))).slice(0, 60), S.afEd); }
+  else if (t.dataset.simk && S.simEd) { S.simEd[t.dataset.simk] = t.value; }
   else if (t.dataset.inst !== undefined && S.instEd) { S.instEd[+t.dataset.inst][t.dataset.f] = t.value; }
   else if (t.dataset.as !== undefined && S.asesEd) { S.asesEd[+t.dataset.as][t.dataset.f] = t.value; }
   else if (t.dataset.fa !== undefined && S.fasEd) { S.fasEd[+t.dataset.fa][t.dataset.f] = t.value; }
@@ -3789,6 +3941,7 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.eu && S.ed) { const u = new Set(S.ed.p.unidades || []); t.checked ? u.add(t.dataset.eu) : u.delete(t.dataset.eu); S.ed.p.unidades = Object.keys(UNI).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
   if ((t.id === "shDoc" || t.id === "shPres") && S.envio && S.envio.tipo === "prop") { S.envio.sel[t.id === "shDoc" ? "doc" : "pres"] = t.checked; propListo(); return; }
   if (t.dataset.instpdf !== undefined) { instSubirPdf(+t.dataset.instpdf, t.files[0]); return; }
+  if (t.dataset.afxls !== undefined) { afDesdeExcel(t.files[0]); t.value = ""; return; }
   if (t.dataset.recopdf !== undefined) { recoDesdeSemanal(t.files[0]); t.value = ""; return; }
   if (t.dataset.instvid !== undefined) { instSubirVideo(+t.dataset.instvid, t.files[0]); return; }
   if (t.dataset.instimg !== undefined) { instSubirPortada(+t.dataset.instimg, t.files[0]); return; }
@@ -3995,7 +4148,9 @@ async function boot(){
   src.doc("config/fas").onSnapshot(d => { S.fas = d.exists ? (d.data().lista || []) : []; S.fasEd = null; if (route() === "gestion") softRender(); }, ()=>{});
   src.doc("config/fondos").onSnapshot(d => { if (d.exists) { S.fondos = d.data(); S.fondEd = null; const r = route(); if (r.startsWith("p-fci") || r === "gestion") softRender(); } }, ()=>{});
   src.doc("config/instructivos").onSnapshot(d => { S.instructivos = instMezcla(d.exists ? (d.data().lista || []) : []); S.instEd = null; softRender(); }, ()=>{});
-  src.doc("config/impuestos").onSnapshot(d => { S.imp = d.exists ? d.data() : null; if (S.productos.length) softRender(); }, ()=>{});
+  src.doc("config/impuestos").onSnapshot(d => { S.imp = d.exists ? d.data() : null; S.impEd = null; if (S.productos.length) softRender(); }, ()=>{});
+  src.doc("config/aforos").onSnapshot(d => { if (d.exists) { S.aforos = d.data(); S.afEd = null; const r = route(); if (r === "p-cauciones" || r === "gestion") softRender(); } }, ()=>{});
+  src.doc("config/simuladores").onSnapshot(d => { S.simCfg = d.exists ? d.data() : null; aplicarSimCfg(); S.simEd = null; softRender(); }, ()=>{});
   src.doc("config/onepagers").onSnapshot(d => { S.onepagers = d.exists ? (d.data().map||{}) : {}; if (S.raw) { setProductos(S.raw); softRender(); } }, ()=>{});
   };
   leer(db);

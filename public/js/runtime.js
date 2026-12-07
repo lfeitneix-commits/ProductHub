@@ -68,6 +68,7 @@
     instructivos: "data/config/instructivos.json",
     fondos: "data/config/fondos.json",
     recomendaciones: "data/config/recomendaciones.json",
+    aforos: "data/config/aforos.json",
   };
   /* ── Base de datos de Gestión (Vercel: /api/datos) ──
      Lo guardado ahí (fichas editadas, validaciones, notas) se superpone a los archivos del repo.
