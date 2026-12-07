@@ -3,6 +3,8 @@
 // los campos de la ficha (Gestión > editor > One pager > "Completar la ficha con el one pager").
 // También: POST { accion: "tarjeta", pdf, nombre }  para fichas con varios one pagers (Bonos): propone la tarjeta de ese one pager
 // (título, etiqueta, descripción, datos clave y aclaración).
+// También: POST { accion: "reco", pdf }  lee las láminas de carteras de la Semanal Neix y propone las recomendaciones
+// por perfil (solo bonos y ONs), para revisar en Gestión › Recomendaciones antes de guardar.
 // Recibe los datos del cliente que arma el Hub (datosIA en public/index.html) y devuelve el análisis
 // con la misma forma que la simulación: { resumen, metricas, asignacion, diagnostico, rotaciones, estrategia, proximo_paso }.
 //
@@ -141,6 +143,54 @@ async function completarTarjeta(datos, res) {
   }
 }
 
+/* ── Recomendaciones de la Mesa: carteras por perfil de la Semanal Neix ── */
+const RECO_SECCIONES = ["Bonos soberanos, CER y dólar linked", "ONs y créditos corporativos"];
+const RECO_FILA = obj({
+  seccion: { type: "string", enum: RECO_SECCIONES },
+  ticker: str, desc: { type: "string", description: "descripción del título tal como figura" },
+  tipo: { type: "string", enum: ["Bono", "Obligación negociable simple"] },
+  ars: { type: "string", description: "monto en pesos tal como figura (ej.: 153.500.000); vacío si no está" },
+  usd: { type: "string", description: "monto en dólares tal como figura (ej.: 100.000); vacío si no está" },
+  tir: { type: "string", description: "TIR tal como figura (ej.: 2.86%); vacío si no está" },
+  dur: { type: "string", description: "duration tal como figura (ej.: 0.93); vacío si no está" },
+});
+const RECO_SCHEMA = obj({
+  fecha: { type: "string", description: "fecha de la Semanal en formato AAAA-MM-DD si aparece; vacío si no" },
+  conservador: { type: "array", items: RECO_FILA }, moderado: { type: "array", items: RECO_FILA }, agresivo: { type: "array", items: RECO_FILA },
+});
+const RECO_SYSTEM = `Leés las láminas de carteras de la Semanal Neix (presentación semanal de la Mesa de Neix S.A., ALyC argentina). Hay una cartera por perfil de inversor: conservador, moderado y agresivo.
+- Pasá a cada perfil SOLO los bonos (soberanos, provinciales, CER, dólar linked, Bopreal) y las obligaciones negociables. Dejá afuera letras (LECAP, LETES, BONCAP cortos que figuren como letras, cualquier título que la lámina llame letra), acciones, CEDEARs, fondos, cauciones y efectivo.
+- Copiá ticker, descripción, montos, TIR y duration tal como figuran, con el mismo formato. No calcules ni inventes nada: si un dato no está, dejalo vacío.
+- seccion: "Bonos soberanos, CER y dólar linked" para bonos; "ONs y créditos corporativos" para obligaciones negociables. tipo: "Bono" u "Obligación negociable simple".
+- Si una lámina no dice a qué perfil corresponde, usá el orden conservador, moderado, agresivo.`;
+async function leerReco(datos, res) {
+  const pdf = String(datos.pdf || "");
+  if (!/^[A-Za-z0-9+/=]{1000,}$/.test(pdf)) return res.status(400).json({ error: "Falta el PDF de la Semanal" });
+  if (pdf.length > 4200000) return res.status(413).json({ error: "Las láminas pesan demasiado para leerlas (más de 3 MB)" });
+  try {
+    const r = await client.beta.messages.create({
+      model: FICHA_MODELO, max_tokens: 8000,
+      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "medium", format: { type: "json_schema", schema: RECO_SCHEMA } },
+      system: RECO_SYSTEM,
+      messages: [{ role: "user", content: [
+        { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } },
+        { type: "text", text: "Armá las recomendaciones de bonos y ONs para cada perfil." },
+      ] }],
+    });
+    if (r.stop_reason === "refusal") return res.status(422).json({ error: "No pudimos leer este PDF" });
+    if (r.stop_reason === "max_tokens") return res.status(502).json({ error: "La respuesta quedó incompleta. Probá de nuevo." });
+    const t = (r.content.find((b) => b.type === "text") || {}).text || "";
+    return res.status(200).json({ reco: JSON.parse(t) });
+  } catch (error) {
+    if (error instanceof Anthropic.RateLimitError) return res.status(429).json({ error: "Muchas consultas juntas. Probá en un minuto." });
+    if (error instanceof Anthropic.AuthenticationError) return res.status(500).json({ error: "La clave de Anthropic no es válida" });
+    if (error instanceof Anthropic.APIError) return res.status(502).json({ error: `No pudimos leer el PDF (error ${error.status} de la API)` });
+    console.error(error);
+    return res.status(500).json({ error: "No pudimos leer el PDF" });
+  }
+}
+
 export const config = { maxDuration: 60 };
 
 export default async function handler(req, res) {
@@ -149,6 +199,10 @@ export default async function handler(req, res) {
   if (datos.accion === "ficha") {
     if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "Falta la clave de Anthropic en Vercel (ANTHROPIC_API_KEY)" });
     return completarFicha(datos, res);
+  }
+  if (datos.accion === "reco") {
+    if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "Falta la clave de Anthropic en Vercel (ANTHROPIC_API_KEY)" });
+    return leerReco(datos, res);
   }
   if (datos.accion === "tarjeta") {
     if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "Falta la clave de Anthropic en Vercel (ANTHROPIC_API_KEY)" });

@@ -26,7 +26,9 @@ export default async function handler(req, res) {
     // Permiso para subida directa: solo PDFs, dentro de onepagers/, con sufijo al azar.
     try {
       const body = typeof req.body === "object" && req.body ? req.body : JSON.parse((await leerCuerpo(req)).toString("utf8") || "{}");
-      const rutaOk = (p) => { if (!/^onepagers\/[A-Za-z0-9._-]+\.pdf$/.test(p)) throw new Error("Ruta inválida"); };
+      // PDF (one pagers e instructivos, hasta 100 MB) o video MP4 de un instructivo (hasta 200 MB).
+      const rutaOk = (p) => { if (!/^onepagers\/[A-Za-z0-9._-]+\.(pdf|mp4)$/.test(p)) throw new Error("Ruta inválida"); };
+      const reglas = (p) => p.endsWith(".mp4") ? { allowedContentTypes: ["video/mp4"], maximumSizeInBytes: 200 * 1024 * 1024 } : { allowedContentTypes: ["application/pdf"], maximumSizeInBytes: MAX_DIRECTO };
       let r;
       if (body.type === "blob.generate-presigned-url") {
         // Sistema nuevo de Vercel Blob (BLOB_STORE_ID, sin clave de escritura): URL prefirmada solo para esta ruta.
@@ -34,7 +36,7 @@ export default async function handler(req, res) {
           request: req, body, webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY || "sin-callback",
           getSignedToken: async (pathname) => {
             rutaOk(pathname);
-            const token = await issueSignedToken({ pathname, operations: ["put"], allowedContentTypes: ["application/pdf"], maximumSizeInBytes: MAX_DIRECTO });
+            const token = await issueSignedToken({ pathname, operations: ["put"], ...reglas(pathname) });
             return { token, urlOptions: { addRandomSuffix: true } };
           },
         });
@@ -43,7 +45,7 @@ export default async function handler(req, res) {
           request: req, body,
           onBeforeGenerateToken: async (pathname) => {
             rutaOk(pathname);
-            return { allowedContentTypes: ["application/pdf"], maximumSizeInBytes: MAX_DIRECTO, addRandomSuffix: true };
+            return { ...reglas(pathname), addRandomSuffix: true };
           },
         });
       } else return res.status(400).json({ error: "Pedido inválido" });

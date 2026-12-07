@@ -8,10 +8,12 @@
 //   GET   ?me=1  incluye mail: true si el asesor habilitó el envío desde su casilla.
 //   POST  { accion: "mail", para: [mails], asunto, texto, archivos: [{ nombre, datos (base64) }] }  envía el mail desde la casilla del asesor
 //         (Microsoft Graph, permiso Mail.Send). Sin permiso responde 409 { habilitar: true }.
+//   GET   ?editores=1  dueños (EDITORES en Vercel) y editores sumados desde Gestión (solo dueños).
+//   POST  { accion: "editores", lista: [mails] }  guarda los editores sumados desde Gestión (solo dueños).
 //   (Van en esta función porque el plan Hobby de Vercel permite hasta 12 funciones, y el middleware cuenta como una.)
 // Lo que no está guardado acá sale de los archivos del repo (public/data). Almacenamiento: lib/datos.js.
-import { CFG, MAIL, SCOPE_MAIL, leerCookie, cifrar, descifrar, cookie } from "../lib/auth.js";
-import { hayBase, hayArchivos, leerTodo, guardarDoc, colValida, quien, idValido, CONFIG_EDITABLE, buscarFA, resolverNota, leerUso, sumarUso } from "../lib/datos.js";
+import { CFG, MAIL, SCOPE_MAIL, leerCookie, cifrar, descifrar, cookie, duenos } from "../lib/auth.js";
+import { hayBase, hayArchivos, leerTodo, guardarDoc, colValida, quien, idValido, CONFIG_EDITABLE, buscarFA, resolverNota, leerUso, sumarUso, leerEditores, guardarEditores } from "../lib/datos.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -29,6 +31,10 @@ export default async function handler(req, res) {
       if (!u.editor) return res.status(403).json({ error: "Solo para Gestión" });
       return res.status(200).json({ base: true, uso: hayArchivos() ? await leerUso() : {} });
     }
+    if (req.method === "GET" && req.query && req.query.editores) {
+      if (!u.dueno) return res.status(403).json({ error: "Solo los dueños del Hub ven esta lista" });
+      return res.status(200).json({ duenos: duenos(), lista: await leerEditores(true) });
+    }
     if (req.method === "GET") {
       const t = await leerTodo(u.editor), config = Object.assign({}, t.config || {});
       if (u.rol === "fa") delete config.fas;   // la lista de FAs la ve el equipo de Neix (para completar datos), no los FAs
@@ -44,6 +50,10 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
       if (!u.editor) return res.status(403).json({ error: "Solo los editores pueden guardar cambios" });
+      if (body.accion === "editores") {   // Gestión › Equipo y contenido › Editores
+        if (!u.dueno) return res.status(403).json({ error: "Solo los dueños del Hub suman o sacan editores" });
+        return res.status(200).json({ ok: true, lista: await guardarEditores(Array.isArray(body.lista) ? body.lista : []) });
+      }
       if (body.accion === "resolverNota") {   // Pendientes de Gestión: marcar una nota como resuelta o reabrirla
         if (!/^[a-z0-9]{4,24}$/.test(String(body.id || ""))) return res.status(400).json({ error: "Nota inválida" });
         await resolverNota(body.id, !!body.resuelta, u.email, u.nombre);

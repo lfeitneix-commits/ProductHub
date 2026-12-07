@@ -188,14 +188,14 @@
       if (await cargarRemoto()) {
         const MB = (file.size / 1048576).toFixed(1).replace(".", ",");
         const pesado = () => Object.assign(new Error(`El PDF pesa ${MB} MB y el máximo es 100 MB. Reducilo (en Acrobat: Archivo › Reducir el tamaño del PDF) y probá de nuevo.`), { code: "upload_failed" });
-        if (file.size > 100 * 1024 * 1024) throw pesado();
-        const imagen = opc && opc.tipo === "imagen";
-        if (!imagen && file.size > 3.5 * 1024 * 1024) {
+        if (file.size > (opc && opc.tipo === "video" ? 200 : 100) * 1024 * 1024) throw pesado();
+        const imagen = opc && opc.tipo === "imagen", video = opc && opc.tipo === "video";
+        if (video || (!imagen && file.size > 3.5 * 1024 * 1024)) {
           // Más de ~4 MB no entra por la función: el navegador sube directo a Vercel Blob con un permiso de api/subir.
-          const ruta = "onepagers/" + String(producto || "producto").replace(/[^A-Za-z0-9._-]/g, "-") + ".pdf";
+          const ruta = "onepagers/" + String(producto || "producto").replace(/[^A-Za-z0-9._-]/g, "-") + (video ? ".mp4" : ".pdf");
           try {
             const { uploadPresigned } = await import("/js/blob-client.js");
-            const b = await uploadPresigned(ruta, file, { access: "private", handleUploadUrl: "/api/subir", contentType: "application/pdf" });
+            const b = await uploadPresigned(ruta, file, { access: "private", handleUploadUrl: "/api/subir", contentType: video ? "video/mp4" : "application/pdf" });
             return { id: "api/archivo?p=" + encodeURIComponent(b.pathname) };
           } catch (err) {
             console.error(err);

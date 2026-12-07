@@ -1171,7 +1171,7 @@ function card(p, conTipo){
 function vProducto(id){
   const p = S.byId[id]; if (!p) return stateMsg("No encontramos esa ficha", "Volvé a Productos.");
   const e = estadoDe(p), inProp = S.prop.items.some(i=>i.id===id);
-  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]].concat(p.recomendaciones || p.id === "bonos-soberanos" ? [["reco","Recomendaciones"]] : []).concat(p.instructivos || INST_FICHA[p.id] ? [["inst","Instructivos"]] : []);
+  const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]].concat(p.recomendaciones || p.id === "bonos-soberanos" ? [["reco","Recomendaciones"]] : []).concat((Array.isArray(p.instructivos) ? p.instructivos.length : INST_FICHA[p.id]) ? [["inst","Instructivos"]] : []);
   if (!tabs.some(t => t[0] === S.view)) S.view = "cliente";
   return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
    <span class="kicker">${esc(p.categoria)}</span><h1>${esc(p.nombre)}</h1>${p.subtitulo ? `<p class="p-sub">${esc(p.subtitulo)}</p>` : ""}</div>
@@ -1356,6 +1356,7 @@ function recoEditorHTML(enFicha){
   const W = {seccion: 190, ticker: 90, desc: 240, tipo: 150, ars: 120, usd: 100, tir: 80, dur: 80};
   return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Recomendaciones de la Mesa · Bonos</h3><p class="small muted" style="margin:4px 0 0">Los bonos y ONs que recomienda la Mesa para cada perfil (solo bonos y ONs: sin letras ni acciones). Se ven en la pestaña "Recomendaciones" de la ficha Bonos. Actualizalas cada lunes con la presentación semanal.</p></div></div>
    <datalist id="recoSecs">${RECO_SEC.map(x => `<option value="${esc(x)}">`).join("")}</datalist><datalist id="recoTipos">${RECO_TIPO.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+   <div class="op-ia" style="margin:0 0 14px"><div><b>Cargar desde la Semanal</b><span class="small muted">Subí el PDF de la Semanal Neix: la IA busca las láminas de carteras y arma los tres perfiles (solo bonos y ONs). Revisás todo antes de guardar.</span></div><label class="btn primary">${ico("_up")}Subir la Semanal (PDF)<input type="file" accept="application/pdf" data-recopdf="1" hidden></label></div>
    <div class="reco-top"><label class="f">Semana del lunes<input class="input" type="date" data-reco="fecha" value="${esc(R.fecha || "")}"></label><label class="f">Fuente<input class="input" data-reco="fuente" value="${esc(R.fuente || "")}" placeholder="Ej.: Semanal Neix · Carteras"></label></div>
    <label class="f" style="margin-bottom:14px">Comentario general (opcional)<input class="input" data-reco="nota" value="${esc(R.nota || "")}" placeholder="Ej.: contexto de la semana"></label>
    <div class="seg reco-seg" role="tablist">${RECO_PERF.map(([kk, t]) => `<button role="tab" data-act="recoPerf" data-v="${kk}" aria-pressed="${k === kk}">${t} <span class="tiny muted">${R.perfiles[kk].length}</span></button>`).join("")}</div>
@@ -1364,6 +1365,39 @@ function recoEditorHTML(enFicha){
      ${l.length ? "" : `<tr><td colspan="10" class="muted small">Sin instrumentos en este perfil.</td></tr>`}</tbody></table></div>
    <button class="btn ghost ed-add" data-act="recoAdd" data-v="${k}">${ico("_plus")}Agregar instrumento</button>
    <div class="eq-pie"><span class="tiny muted"></span><span class="btn-row">${enFicha ? `<button class="btn ghost" data-act="recoCancel">Cancelar</button>` : ""}<button class="btn primary" data-act="recoSave">Guardar recomendaciones</button></span></div></div>`;
+}
+/* La Semanal pesa mucho: se mandan solo las láminas de carteras (las que nombran los perfiles), armadas en un PDF chico. */
+async function recoDesdeSemanal(file){
+  if (!file) return;
+  if (!(file.type === "application/pdf" || /\.pdf$/i.test(file.name))) { toast("Tiene que ser el PDF de la Semanal"); return; }
+  toast("Buscando las láminas de carteras…");
+  try {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js");
+    const pdfjs = window.pdfjsLib; pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const bytes = new Uint8Array(await file.arrayBuffer()), src = await pdfjs.getDocument({data: bytes.slice()}).promise;
+    let pags = [];
+    for (let i = 1; i <= src.numPages; i++) {
+      const t = sinAcento((await (await src.getPage(i)).getTextContent()).items.map(x => x.str).join(" "));
+      if (/cartera|portfolio/.test(t) && /conservador|moderado|agresivo/.test(t)) pags.push(i - 1);
+    }
+    if (!pags.length) pags = Array.from({length: Math.min(8, src.numPages)}, (_, k) => src.numPages - Math.min(8, src.numPages) + k);
+    pags = pags.slice(0, 8);
+    const { PDFDocument } = window.PDFLib, orig = await PDFDocument.load(bytes, {ignoreEncryption: true}), chico = await PDFDocument.create();
+    (await chico.copyPages(orig, pags)).forEach(pg => chico.addPage(pg));
+    const pdf = await aBase64(new Blob([await chico.save()], {type: "application/pdf"}));
+    toast(`Leyendo ${pags.length === 1 ? "la lámina" : "las " + pags.length + " láminas"} de carteras con IA…`);
+    const q = await fetch("api/analisis", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({accion: "reco", pdf})});
+    const j = await q.json().catch(() => ({}));
+    if (!q.ok || !j.reco) throw new Error(j.error || (q.status === 404 ? "Esto funciona en el Hub publicado" : "No pudimos leer la Semanal"));
+    const R = S.recoEd || Object.assign(recoVacio(), JSON.parse(JSON.stringify(S.reco || {}))), cl = v => String(v || "").trim();
+    const n = {fecha: /^\d{4}-\d{2}-\d{2}$/.test(cl(j.reco.fecha)) ? cl(j.reco.fecha) : (R.fecha || ""), fuente: "Semanal Neix · Carteras", nota: R.nota || "", perfiles: {}};
+    RECO_PERF.forEach(([k]) => { n.perfiles[k] = (j.reco[k] || []).map(x => ({seccion: cl(x.seccion), ticker: cl(x.ticker), desc: cl(x.desc), tipo: cl(x.tipo), ars: cl(x.ars), usd: cl(x.usd), tir: cl(x.tir), dur: cl(x.dur)})).filter(x => x.ticker || x.desc); });
+    const total = RECO_PERF.reduce((a, [k]) => a + n.perfiles[k].length, 0);
+    if (!total) throw new Error("No encontramos bonos ni ONs en las carteras de este PDF");
+    S.recoEd = n; S.recoPerf = "conservador"; render();
+    toast(`Listo: ${RECO_PERF.map(([k, t]) => t + " " + n.perfiles[k].length).join(" · ")}. Revisá la fecha y los datos, y tocá Guardar.`);
+  } catch(e) { toast(e && e.message ? e.message : "No pudimos leer la Semanal"); }
 }
 async function recoGuardar(b){
   const R = S.recoEd; if (!R || !S.db) return;
@@ -1462,8 +1496,9 @@ const getP = (o, path) => path.split(".").reduce((a,k)=>a==null?a:a[k], o);
 function setP(o, path, v){ const ks = path.split("."); let a = o; ks.slice(0,-1).forEach(k=>{ a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length-1]] = v; }
 /* ── Editar ficha ──
    Formulario por secciones con vista previa en vivo. Se edita una copia (S.ed.p) y se guarda con "Guardar cambios". */
-const ED_SECS = [["cab","Cabecera"],["cli","Para el cliente"],["dat","Datos"],["ase","Para el asesor"],["op","One pager"]];
+const ED_SECS = [["cab","Cabecera"],["cli","Para el cliente"],["dat","Datos"],["ase","Para el asesor"],["inst","Instructivos"],["op","One pager"]];
 const ED = {
+  inst: [["instructivos","Instructivos que se muestran en esta ficha","inst","aparecen en la pestaña Instructivos de la ficha, para verlos o enviarlos"]],
   cab: [["nombre","Nombre","text"],["subtitulo","Subtítulo","text","opcional, va debajo del nombre"],["categoria","Tipo de producto","cat"],["unidades","Áreas a las que corresponde","units"],["fuente","Fuente","text","de dónde sale la información"]],
   cli: [["cliente.titular","Titular","text","qué le resuelve al cliente, en una frase"],["cliente.bajada","Bajada","area"],["cliente.queEs","De qué se trata","area"],["cliente.paraQuien","Para quién es","area"],["cliente.beneficios","Beneficios","pairs"],["cliente.comoFunciona","Cómo funciona","list","Paso"],["cliente.aTener","Lo que tenés que saber","list","Aclaración"],["cliente.enNeix","En Neix","area"]],
   dat: [["cliente.ficha.moneda","Moneda","text"],["cliente.ficha.plazo","Plazo","text"],["cliente.ficha.riesgo","Riesgo (texto)","text"],["riesgoNivel","Nivel de riesgo","riesgo"],["cliente.ficha.minimo","Monto mínimo","text"],["cliente.ficha.liquidez","Liquidez","text"],["cliente.ficha.mercado","Dónde opera","text"],["impuestos","Tratamiento impositivo","imp","instrumentos del cuadro impositivo que aplican a este producto"]],
@@ -1479,6 +1514,9 @@ function edCampo([k, l, t, ayuda]){
   if (t === "imp") { const T = (S.imp && S.imp.tablas) || {}, ks = IMP_GRUPOS.flatMap(g => g[1]).filter(k => T[k]).concat(Object.keys(T).filter(k => !IMP_GRUPOS.some(g => g[1].includes(k))));
     const sel = impKeys(v);
     return `<div class="f ed-f"><span>${lab}</span><div class="ed-imp">${ks.map(k => `<label class="impchk"><input type="checkbox" data-eimp="${k}" ${sel.includes(k) ? "checked" : ""}><span>${esc(T[k].nombre)}</span></label>`).join("")}</div></div>`; }
+  if (t === "inst") { const sel = instTitulosFicha(p), l = (S.instructivos || []).filter(x => !x.oculto && instUrl(x));
+    return `<div class="f ed-f"><span>${lab}</span>${l.length ? `<div class="ed-imp">${l.map(x => { const tt = String(x.titulo || ""); return `<label class="impchk"><input type="checkbox" data-einst="${esc(tt)}" ${sel.some(y => claveInst(y) === claveInst(tt)) ? "checked" : ""}><span>${esc(tt)} <span class="tiny muted">${esVideo(instUrl(x)) ? "Video" : esArchivoHub(instUrl(x)) || esPdfHub(instUrl(x)) ? "PDF" : "Link"}</span></span></label>`; }).join("")}</div>` : `<p class="small muted" style="margin:0">Todavía no hay instructivos cargados.</p>`}
+      <span class="tiny muted">Para sumar uno nuevo a la lista, cargalo en Gestión › Equipo y contenido › Instructivos.</span></div>`; }
   if (t === "cat") { const cats = CAT_ORDER.concat([...new Set(S.productos.map(x => x.categoria))].filter(c => !CAT_ORDER.includes(c)));
     return `<label class="f ed-f" for="${fid}">${lab}<select class="input" id="${fid}" data-ek="${k}">${cats.map(c => `<option ${c === v ? "selected" : ""}>${esc(c)}</option>`).join("")}${v && !cats.includes(v) ? `<option selected>${esc(v)}</option>` : ""}</select></label>`; }
   if (t === "riesgo") return `<div class="f ed-f"><span>${lab}</span><div class="seg ed-riesgo">${[1,2,3,4,5].map(n => `<button type="button" data-act="edRiesgo" data-v="${n}" aria-pressed="${+v === n}">${risk(n)}</button>`).join("")}</div></div>`;
@@ -1513,8 +1551,8 @@ function edOnePager(p, id){
 function edPreview(){
   const E = S.ed, p = Object.assign({}, S.byId[E.id], E.p);
   if (E.sec === "op" && !Array.isArray(p.onePagers)) return "";
-  const cuerpo = E.sec === "ase" ? playbook(p) : clienteView(p);
-  return `<div class="ed-prev-h"><span class="eyebrow">Vista previa · ${E.sec === "ase" ? "Para el asesor" : "Para el cliente"}</span><span class="tiny muted">Así la ven los asesores al guardar</span></div>
+  const cuerpo = E.sec === "ase" ? playbook(p) : E.sec === "inst" ? instFichaHTML(p) : clienteView(p);
+  return `<div class="ed-prev-h"><span class="eyebrow">Vista previa · ${E.sec === "ase" ? "Para el asesor" : E.sec === "inst" ? "Pestaña Instructivos" : "Para el cliente"}</span><span class="tiny muted">Así la ven los asesores al guardar</span></div>
     <div class="ed-prev-card"><div class="ed-prev-hero"><span class="kicker">${esc(p.categoria)}</span><h2>${esc(p.nombre)}</h2><span class="units" style="display:flex;gap:4px">${units(p)}</span><p>${esc(p.cliente.titular)}</p></div><div class="ed-prev-in">${cuerpo}</div></div>`;
 }
 function edRefrescar(){ const pv = $("#edPrev"); if (pv) pv.innerHTML = edPreview(); const d = $("#edDirty"); if (d) d.hidden = !S.ed.dirty; }
@@ -1584,6 +1622,7 @@ function fichaCambios(base, p){
     if (JSON.stringify(a ?? (t === "list" || t === "pairs" || t === "units" || t === "imp" ? [] : "")) === JSON.stringify(b ?? (t === "list" || t === "pairs" || t === "units" || t === "imp" ? [] : ""))) return;
     if (t === "list") { const A = a || [], B = b || []; const mas = B.filter(x => !A.includes(x)), menos = A.filter(x => !B.includes(x)); out.push(mas.length || menos.length ? {tit, mas, menos} : {tit, nota: "cambió el orden"}); return; }
     if (t === "pairs") { const A = (a || []).map(x => x.join(" — ")), B = (b || []).map(x => x.join(" — ")); const mas = B.filter(x => !A.includes(x)), menos = A.filter(x => !B.includes(x)); out.push(mas.length || menos.length ? {tit, mas, menos} : {tit, nota: "cambió el orden"}); return; }
+    if (t === "inst") { const A = instTitulosFicha(base), B = instTitulosFicha(p); if (JSON.stringify(A) === JSON.stringify(B)) return; out.push({tit, mas: B.filter(x => !A.includes(x)), menos: A.filter(x => !B.includes(x))}); return; }
     if (t === "units") { const A = a || [], B = b || []; out.push({tit, mas: B.filter(x => !A.includes(x)), menos: A.filter(x => !B.includes(x))}); return; }
     if (t === "imp") { const T = (S.imp && S.imp.tablas) || {}, nom = k2 => (T[k2] || {}).nombre || k2, A = impKeys(a), B = impKeys(b); if (JSON.stringify(A) === JSON.stringify(B)) return; out.push({tit, mas: B.filter(x => !A.includes(x)).map(nom), menos: A.filter(x => !B.includes(x)).map(nom)}); return; }
     if (t === "riesgo") { out.push({tit, antes: RISK_TXT[a] || "", despues: RISK_TXT[b] || ""}); return; }
@@ -3035,7 +3074,7 @@ function usoHTML(){
   return `<details class="fold uso" style="margin-bottom:18px" ${S.usoAbierto ? "open" : ""}><summary>Uso del Hub <span class="tiny muted">qué fichas se miran y qué se envía</span></summary><div class="in">${cuerpo}</div></details>`;
 }
 /* Gestión: pestañas (Para hacer · Fichas · Equipo y contenido · Actividad). */
-const GES_TABS = [["hacer","Para hacer"],["fichas","Fichas"],["equipo","Equipo y contenido"],["act","Actividad"]];
+const GES_TABS = [["hacer","Para hacer"],["fichas","Fichas"],["equipo","Equipo y contenido"],["act","Actividad"],["guia","Cómo actualizar"]];
 const GES_VIEJAS = {pend: "hacer", inst: "equipo", uso: "act", hist: "act"};
 function vGestion(){
   const rows = S.productos.map(p=>({p, e:estadoDe(p)})).sort((a,b)=>(a.e.d??999)-(b.e.d??999));
@@ -3055,6 +3094,7 @@ function vGestion(){
     ${ocultos.length ? `<details class="fold" style="margin-top:16px"><summary>Productos eliminados <span class="tiny muted">(${ocultos.length})</span></summary><div class="in stack" style="gap:8px">${ocultos.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(p.nombre)} <span class="tiny muted">· ${esc(p.categoria)}</span></span><button class="btn ghost" data-act="prodRestaurar" data-id="${p.id}">Restaurar</button></div>`).join("")}</div></details>` : ""}`;
   } else if (tab === "hacer") cuerpo = hacerHTML(rows);
   else if (tab === "equipo") cuerpo = equipoHTML();
+  else if (tab === "guia") cuerpo = guiaHTML();
   else { S.usoAbierto = true; cuerpo = usoHTML() + (historialHTML(true) || `<div class="panel"><h3>Historial de cambios</h3><p class="small muted" style="margin:0">Todavía no hay cambios registrados.</p></div>`); }
   return `<div class="page-head"><div><div class="eyebrow">Gestión · Marketing y administradores</div><h1>Gestión del Hub</h1>
   <p class="muted">Lo que hay que resolver, las fichas, el equipo y el contenido del Hub.</p></div>
@@ -3082,15 +3122,76 @@ function hacerHTML(rows){
    ${sec("_chat", "Notas de los asesores", H.notas.length, "Lo que pidieron cambiar o corregir en las fichas", H.notas.map(n => it(`<div class="tiny muted"><a href="#p-${esc(n.producto)}">${esc(n.productoNombre||n.producto)}</a> · ${quienN(n)} · ${cuando(n.fecha)}</div><p class="small" style="margin:4px 0 0">${esc(n.texto)}</p>`,
       `<a class="btn ghost" href="#editar-${esc(n.producto)}">Editar ficha</a><button class="btn primary" data-act="notaRes" data-id="${esc(n.id)}" data-v="1">${ico("_check")}Resuelta</button>`)).join(""))}
    ${sec("_doc", "Fichas sin one pager oficial", H.sinOp.length, "Usan el one pager automático que arma el Hub. Cuando tengas el PDF oficial, subilo acá", H.sinOp.map(({p}) => it(`<b class="small">${esc(p.nombre)}</b><div class="tiny muted">${esc(p.categoria)} · ${esc(p.unidades.join(", "))}</div>`, btnEd(p) + (S.assets ? `<label class="btn primary">${ico("_up")}Subir PDF<input type="file" accept="application/pdf" data-opq="${p.id}" hidden></label>` : ""))).join(""))}
+   ${(() => { const conObs = S.productos.filter(p => !p.oculto && (p.observaciones || []).length).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")), n = conObs.reduce((a, p) => a + p.observaciones.length, 0);
+      return sec("_check", "Pendientes del relevamiento", n, "Cosas para validar o corregir en cada ficha (con la Mesa, Banca Corporativa o Legales). Cuando esté resuelto, tocá Resuelto", conObs.map(p => p.observaciones.map((o, i) => it(`<div class="tiny muted"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a></div><div class="small">${esc(o)}</div>`,
+        `<a class="btn ghost" href="#editar-${esc(p.id)}">Editar ficha</a><button class="btn primary" data-act="obsRes" data-id="${esc(p.id)}" data-v="${i}">${ico("_check")}Resuelto</button>`)).join("")).join(""), true); })()}
    ${resueltas.length ? `<details class="fold" style="margin-top:12px"><summary>Notas resueltas <span class="tiny muted">(${resueltas.length})</span></summary><div class="in">${resueltas.slice(0,30).map(n=>`<div class="pend-it"><div class="pend-tx"><div class="tiny muted"><a href="#p-${esc(n.producto)}">${esc(n.productoNombre||n.producto)}</a> · ${quienN(n)} · ${cuando(n.fecha)}</div><p class="small">${esc(n.texto)}</p></div><button class="btn ghost" data-act="notaRes" data-id="${esc(n.id)}" data-v="0">Reabrir</button></div>`).join("")}</div></details>` : ""}`;
 }
 
+/* Pendiente del relevamiento resuelto: se saca de la ficha (queda registrado en Actividad). */
+async function obsResolver(id, i, b){
+  const p = S.byId[id]; if (!p || !S.db || !(p.observaciones || [])[i]) return;
+  const o = p.observaciones[i];
+  if (!await confirmar({titulo: "¿Marcar como resuelto?", texto: `${p.nombre}: "${o}". Se saca de los pendientes de la ficha.`, si: "Resuelto", no: "Cancelar"})) return;
+  if (b) b.disabled = true;
+  try { window.neixQue = "resolvió un pendiente"; await S.db.doc("productos/" + id).update({observaciones: p.observaciones.filter((_, k) => k !== i)}); toast("Pendiente resuelto"); render(); }
+  catch(e) { toast("No se pudo guardar: " + (e && e.message && e.message !== "guardar" ? e.message : "probá de nuevo.")); if (b) b.disabled = false; }
+}
 /* ── Equipo y contenido: asesores, instructivos y fondos ── */
-const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"], ["reco", "Recomendaciones"]];
+const CFG_DOMINIO = (window.neixRuntime && window.neixRuntime.dominio) || "neix.com.ar";
+const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"], ["reco", "Recomendaciones"], ["fondos", "Fondos"], ["editores", "Editores"]];
+const gesSubs = () => GES_SUB.filter(x => x[0] !== "editores" || (S.me && S.me.dueno));
 function equipoHTML(){
-  const sub = GES_SUB.some(x => x[0] === S.gesSub) ? S.gesSub : "ases";
-  return `<div class="seg ges-sub" role="tablist">${GES_SUB.map(([k, t]) => `<button role="tab" data-act="gesSub" data-v="${k}" aria-pressed="${sub === k}">${t}</button>`).join("")}</div>
-    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : sub === "reco" ? recoEditorHTML(false) : instEditorHTML()}`;
+  const subs = gesSubs(), sub = subs.some(x => x[0] === S.gesSub) ? S.gesSub : "ases";
+  return `<div class="seg ges-sub" role="tablist">${subs.map(([k, t]) => `<button role="tab" data-act="gesSub" data-v="${k}" aria-pressed="${sub === k}">${t}</button>`).join("")}</div>
+    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : sub === "reco" ? recoEditorHTML(false) : sub === "fondos" ? fondosEdHTML() : sub === "editores" ? editoresEdHTML() : instEditorHTML()}`;
+}
+/* Editores: los dueños (EDITORES en Vercel) suman o sacan editores desde acá, sin entrar a Vercel. */
+function editoresEdHTML(){
+  if (!S.edts) { if (S.edts === undefined) { S.edts = null; fetch("api/datos?editores=1", {cache: "no-store", credentials: "same-origin"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.edts = j ? {duenos: j.duenos || [], lista: (j.lista || []).slice(), orig: (j.lista || []).slice()} : {error: true, duenos: [], lista: [], orig: []}; softRender(); }); }
+    return `<div class="panel"><h3>Editores</h3><p class="small muted" style="margin:0">Cargando…</p></div>`; }
+  const E = S.edts, cambio = JSON.stringify(E.lista) !== JSON.stringify(E.orig);
+  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Editores del Hub</h3><p class="small muted" style="margin:4px 0 0">Los editores ven Gestión y pueden cambiar fichas, instructivos, recomendaciones, asesores, FAs y fondos. Solo cuentas de Neix; los FAs nunca son editores.</p></div></div>
+    ${E.error ? `<div class="alert warn" style="margin:12px 0">No pudimos leer la lista. Probá de nuevo en un rato.</div>` : ""}
+    <h4 class="eq-sub" style="margin:16px 0 8px">Dueños</h4><p class="tiny muted" style="margin:0 0 8px">Pueden sumar y sacar editores. Se cambian en Vercel (variable EDITORES).</p>
+    <ul class="clean small">${E.duenos.map(m => `<li>${esc(m)}</li>`).join("") || `<li class="muted">—</li>`}</ul>
+    <h4 class="eq-sub" style="margin:18px 0 8px">Editores sumados desde acá</h4>
+    <div class="stack" style="gap:6px">${E.lista.map((m, i) => `<div class="hc-it"><div class="hc-tx">${esc(m)}</div><button class="btn ghost" data-act="edtDel" data-v="${i}">${ico("_trash")}Sacar</button></div>`).join("") || `<p class="small muted" style="margin:0">Todavía no sumaste editores.</p>`}</div>
+    <div class="btn-row" style="margin-top:12px"><input class="input" id="edtNuevo" type="email" placeholder="nombre@${esc(CFG_DOMINIO)}" style="max-width:320px" autocomplete="off"><button class="btn" data-act="edtAdd">${ico("_plus")}Sumar editor</button></div>
+    <div class="eq-pie"><span class="tiny muted">El cambio rige en unos minutos (hasta 5). Quien ya tenía el Hub abierto lo ve al recargar.</span><button class="btn primary" data-act="edtSave" ${cambio ? "" : "disabled"}>Guardar editores</button></div></div>`;
+}
+async function edtGuardar(b){
+  const E = S.edts; if (!E) return;
+  const mas = E.lista.filter(m => !E.orig.includes(m)), menos = E.orig.filter(m => !E.lista.includes(m));
+  if (!await confirmarCambios([{tit: "Editores", mas, menos}], "de los editores")) return;
+  b.disabled = true; b.textContent = "Guardando…";
+  try {
+    const r = await fetch("api/datos", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({accion: "editores", lista: E.lista})});
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "guardar");
+    S.edts = {duenos: E.duenos, lista: j.lista.slice(), orig: j.lista.slice()}; toast("Editores guardados"); render();
+  } catch(e) { toast("No se pudieron guardar: " + (e.message !== "guardar" ? e.message : "probá de nuevo.")); b.disabled = false; b.textContent = "Guardar editores"; }
+}
+/* Cómo actualizar: guía de Gestión, con el botón para ir a cada lugar. */
+function guiaHTML(){
+  const ir = (t, act, v, extra = "") => `<button class="btn" data-act="${act}" data-v="${v}" ${extra}>${t}</button>`;
+  const fila = (titulo, como, boton) => `<div class="hc-it"><div class="hc-tx"><b>${titulo}</b><span class="small muted" style="display:block;margin-top:3px">${como}</span></div><div class="btn-row">${boton}</div></div>`;
+  const sec = (t, filas) => `<section class="panel hc-sec"><div class="hc-head"><span class="hc-h"><b>${t}</b></span></div><div class="hc-list">${filas.join("")}</div></section>`;
+  return `<p class="small muted" style="margin:0 0 16px;max-width:75ch">Todo lo del Hub se actualiza desde Gestión. Antes de guardar, siempre ves qué cambia. Lo que guardás se ve en el Hub al instante y queda registrado en Actividad.</p>
+  ${sec("Todas las semanas", [
+    fila("Recomendaciones de la Mesa", "Los lunes: subí el PDF de la Semanal Neix y la IA arma las carteras (solo bonos y ONs). Revisás, corregís lo que haga falta y guardás. También se pueden cargar a mano.", ir("Ir a Recomendaciones", "guiaIr", "reco")),
+    fila("Notas de los asesores", "Lo que los asesores marcan para corregir en las fichas. Lo resolvés y lo marcás como hecho.", ir("Ir a Para hacer", "gesTab", "hacer"))])}
+  ${sec("Fichas de productos", [
+    fila("Editar una ficha", "Textos para el cliente, datos, la parte del asesor y los pendientes del relevamiento. Con vista previa en vivo.", ir("Ir a Fichas", "gesTab", "fichas")),
+    fila("One pager de una ficha", "En Editar ficha › One pager: subí o reemplazá el PDF. Con \"Completar con IA\" se completa la ficha a partir del PDF.", ir("Ir a Fichas", "gesTab", "fichas")),
+    fila("Instructivos de una ficha", "En Editar ficha › Instructivos: tildá cuáles se muestran en la pestaña Instructivos de esa ficha.", ir("Ir a Fichas", "gesTab", "fichas")),
+    fila("Producto nuevo o eliminar uno", "Botón \"Nuevo producto\" arriba a la derecha. Para eliminarlo: Editar ficha › Eliminar producto (se puede restaurar).", `<button class="btn" data-act="prodNuevo">${ico("_plus")}Nuevo producto</button>`)])}
+  ${sec("Contenido y equipo", [
+    fila("Instructivos", "PDF, video o link. Cada uno con su sección y portada (automática o la que subas).", ir("Ir a Instructivos", "guiaIr", "inst")),
+    fila("Asesores y FAs", "Nombre, mail, teléfono y área. Se usan para completar propuestas y presentaciones; la lista de FAs define quién puede entrar como FA.", ir("Ir a Asesores", "guiaIr", "ases") + ir("Ir a FAs", "guiaIr", "fas")),
+    fila("Fondos", "Los fondos que ofrecemos en la ficha de FCI: tipo, especie, moneda, plazos y rendimiento.", ir("Ir a Fondos", "guiaIr", "fondos")),
+    ...(S.me && S.me.dueno ? [fila("Editores", "Sumá o sacá quién puede usar Gestión.", ir("Ir a Editores", "guiaIr", "editores"))] : [])])}
+  ${sec("Ver qué pasó", [fila("Actividad", "Quién cambió qué y cuándo. Y en Uso del Hub, qué fichas se miran y se envían.", ir("Ir a Actividad", "gesTab", "act"))])}
+  <p class="tiny muted" style="margin:14px 0 0">Todavía se actualizan por fuera de Gestión: el cuadro de tratamiento impositivo, la lista de aforos de BYMA para cauciones, los simuladores y los videos del repositorio.</p>`;
 }
 function asesoresEdHTML(){
   if (!S.asesEd) S.asesEd = JSON.parse(JSON.stringify(S.asesores || [])).map((a, i) => Object.assign(a, {_o: i}));
@@ -3296,7 +3397,7 @@ async function instEnviarGo(){
   await copiar(texto); cerrarEnvio();
   toast("Se descargó el archivo: adjuntalo en WhatsApp o en el mail. El mensaje quedó copiado.");
 }
-function instTarjeta({x, i, u}){ const vid = esVideo(u), pdf = esArchivoHub(u) || esPdfHub(u), m = INST_META[u] || {}, tipo = vid ? "Video" + (m.dur ? " · " + m.dur : "") : pdf ? "PDF" : u ? "Link" : "Próximamente";
+function instTarjeta({x, i, u}){ const vid = esVideo(u), pdf = !vid && (esArchivoHub(u) || esPdfHub(u)), m = INST_META[u] || {}, tipo = vid ? "Video" + (m.dur ? " · " + m.dur : "") : pdf ? "PDF" : u ? "Link" : "Próximamente";
     const img = x.portada ? `<img class="inst-auto" src="${esc(blobUrl(x.portada))}" alt="" loading="lazy">` : m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf, ico(vid ? "_inst" : pdf ? "_doc" : "_link"));
     const cuerpo = `<span class="inst-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</span><span class="inst-tx"><b>${esc(tituloInst(x))}</b><span class="tiny muted">${tipo}</span></span>`;
     if (!u) return `<div class="inst-card off">${cuerpo}</div>`;
@@ -3306,12 +3407,17 @@ function instTarjeta({x, i, u}){ const vid = esVideo(u), pdf = esArchivoHub(u) |
 /* Instructivos que se muestran dentro de una ficha (pestaña "Instructivos"): palabras clave del título, en orden. */
 const INST_FICHA = {"facturas-fce": ["epyme", "fce"]};
 function instDeFicha(p){
-  const claves = (p.instructivos || INST_FICHA[p.id] || []).map(k => claveInst(k));
-  if (!claves.length) return [];
   const l = (S.instructivos || []).map((x, i) => ({x, i, u: instUrl(x)})).filter(o => !o.x.oculto && o.u);
+  if (Array.isArray(p.instructivos)) {   // elegidos en Gestión (Editar ficha › Instructivos), en ese orden
+    const t = p.instructivos.map(claveInst), pos = o => t.indexOf(claveInst(o.x.titulo));
+    return l.filter(o => pos(o) >= 0).sort((a, b) => pos(a) - pos(b));
+  }
+  const claves = (INST_FICHA[p.id] || []).map(k => claveInst(k));
+  if (!claves.length) return [];
   const pos = o => claves.findIndex(k => claveInst(o.x.titulo).includes(k));
   return l.filter(o => pos(o) >= 0).sort((a, b) => pos(a) - pos(b) || (esVideo(b.u) ? 1 : 0) - (esVideo(a.u) ? 1 : 0));
 }
+const instTitulosFicha = p => instDeFicha(p).map(o => String(o.x.titulo || ""));
 function instFichaHTML(p){
   const l = instDeFicha(p);
   return `<div class="panel"><h3 class="ph">Instructivos</h3><p class="small muted" style="margin:0 0 14px">Guías para acompañar al cliente con este producto. Podés verlas o enviárselas.</p>
@@ -3385,16 +3491,17 @@ function instEditorHTML(){
   if (!S.instEd) S.instEd = JSON.parse(JSON.stringify(S.instructivos || [])).map((x, i) => Object.assign(x, {_o: i}));
   const l = S.instEd;
   const tarjeta = (x, i) => {
-    const u = instUrl(x), vid = esVideoHub(u), pdfHub = esPdfHub(u), pdf = esArchivoHub(x.url), m = INST_META[u] || {};
+    const u = instUrl(x), vsub = esArchivoHub(x.url) && esVideo(x.url), vid = esVideoHub(u) || vsub, pdfHub = esPdfHub(u), pdf = esArchivoHub(x.url) && !vsub, m = INST_META[u] || {};
     const img = x.portada ? `<img class="inst-auto" src="${esc(blobUrl(x.portada))}" alt="" loading="lazy">` : m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : instPortadaHTML(u, pdf || pdfHub, ico(pdf ? "_doc" : u ? "_link" : "_inst"));
-    const tipo = vid ? "Video del Hub" + (m.dur ? " · " + m.dur : "") : pdfHub ? "PDF del Hub" : pdf ? "PDF cargado" : u ? "Link" : "Sin contenido todavía";
+    const tipo = vsub ? "Video cargado" : vid ? "Video del Hub" + (m.dur ? " · " + m.dur : "") : pdfHub ? "PDF del Hub" : pdf ? "PDF cargado" : u ? "Link" : "Sin contenido todavía";
     return `<div class="ie-card"><div class="ie-img">${img}${vid ? `<span class="inst-play" aria-hidden="true"></span>` : ""}</div><div class="ie-in">
       <input class="input" data-inst="${i}" data-f="titulo" value="${esc(x.titulo || "")}" placeholder="Título del instructivo" aria-label="Título">
       <span class="ie-meta"><span class="tiny muted">${tipo}</span><select class="input ie-sec" data-inst="${i}" data-f="seccion" aria-label="Sección">${INST_SECCIONES.map(([k, t]) => `<option value="${k}" ${seccionInst(x) === k ? "selected" : ""}>${k === "bancos" ? "Bancarios" : k === "onboarding" ? "Onboarding" : "Para operar"}</option>`).join("")}</select></span>
       ${vid || pdf || pdfHub ? "" : `<input class="input" data-inst="${i}" data-f="url" value="${esc(x.url || "")}" placeholder="https://… (link al instructivo)" aria-label="Link">`}
-      <div class="ie-acc">${vid || pdfHub ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">${vid ? "Ver video" : "Ver PDF"}</button>`
+      <div class="ie-acc">${vsub ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">Ver video</button><button class="mini" type="button" data-act="instSinPdf" data-v="${i}">Quitar video</button>`
+        : vid || pdfHub ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">${vid ? "Ver video" : "Ver PDF"}</button>`
         : pdf ? `<button class="mini" type="button" data-act="instVer" data-v="${i}" data-ed="1">Ver PDF</button><button class="mini" type="button" data-act="instSinPdf" data-v="${i}">Quitar PDF</button>`
-        : `<label class="mini">${ico("_up")}Subir PDF<input type="file" accept="application/pdf" data-instpdf="${i}" hidden></label>`}
+        : `<label class="mini">${ico("_up")}Subir PDF<input type="file" accept="application/pdf" data-instpdf="${i}" hidden></label><label class="mini">${ico("_up")}Subir video<input type="file" accept="video/mp4,.mp4" data-instvid="${i}" hidden></label>`}
         <label class="mini">${ico("_up")}${x.portada ? "Cambiar portada" : "Subir portada"}<input type="file" accept="image/*" data-instimg="${i}" hidden></label>${x.portada ? `<button class="mini" type="button" data-act="instSinPortada" data-v="${i}">Quitar portada</button>` : ""}
         <button class="mini ie-del" type="button" data-act="instDel" data-v="${i}" aria-label="Eliminar ${esc(x.titulo || "instructivo")}">${ico("_trash")}Eliminar</button></div></div></div>`;
   };
@@ -3421,6 +3528,15 @@ async function instSubirPdf(i, file){
   toast("Subiendo PDF…");
   try { const a = await S.assets.upload(await enlazarPDF(file), "instructivo"); S.instEd[i].url = a.id; if (!S.instEd[i].titulo) S.instEd[i].titulo = file.name.replace(/\.pdf$/i, ""); toast("PDF cargado. Tocá Guardar instructivos."); render(); }
   catch(e) { toast(e && e.message && e.message !== "subir" ? e.message : "No se pudo subir el PDF"); }
+}
+/* Video de un instructivo: va directo a Vercel Blob (privado). Hasta 200 MB; conviene MP4. */
+async function instSubirVideo(i, file){
+  if (!file || !S.assets) return;
+  if (!(file.type === "video/mp4" || /\.mp4$/i.test(file.name))) { toast("Tiene que ser un video MP4"); return; }
+  if (file.size > 200 * 1024 * 1024) { toast("El video pesa más de 200 MB. Exportalo más liviano (por ejemplo en 1080p) y probá de nuevo."); return; }
+  toast("Subiendo video… puede tardar un poco");
+  try { const a = await S.assets.upload(file, "instructivo", {tipo: "video"}); if (!S.instEd || !S.instEd[i]) return; S.instEd[i].url = a.id; if (!S.instEd[i].titulo) S.instEd[i].titulo = file.name.replace(/\.mp4$/i, ""); toast("Video cargado. Subile una portada si querés y tocá Guardar instructivos."); render(); }
+  catch(e) { toast(e && e.message && e.message !== "subir" ? e.message : "No se pudo subir el video"); }
 }
 /* Portada a mano: la imagen se achica a 960 px de ancho (JPEG) y se guarda como archivo privado del Hub. */
 async function instSubirPortada(i, file){
@@ -3554,6 +3670,14 @@ document.addEventListener("click", e => {
   else if (a==="impDl") dlImpPDF(b);
   else if (a==="gesTab") { S.gesTab = v; render(); }
   else if (a==="gesSub") { S.gesSub = v; render(); }
+  else if (a==="guiaIr") { S.gesTab = "equipo"; S.gesSub = v; render(); window.scrollTo({top: 0}); }
+  else if (a==="edtDel") { S.edts.lista.splice(+v, 1); render(); }
+  else if (a==="edtAdd") { const i = $("#edtNuevo"), m = String((i && i.value) || "").trim().toLowerCase();
+    if (!new RegExp("^[^\\s@]+@" + CFG_DOMINIO.replace(/\./g, "\\.") + "$").test(m)) { toast("Tiene que ser un mail @" + CFG_DOMINIO); return; }
+    if (S.edts.duenos.includes(m) || S.edts.lista.includes(m)) { toast("Ya es editor"); return; }
+    S.edts.lista.push(m); render(); }
+  else if (a==="edtSave") edtGuardar(b);
+  else if (a==="obsRes") obsResolver(id, +v, b);
   else if (a==="recoEd") { S.recoEd = null; recoEditorHTML(true); render(); }
   else if (a==="recoCancel") { S.recoEd = null; render(); }
   else if (a==="recoAdd") { const l = S.recoEd.perfiles[v], ult = l[l.length - 1]; l.push({seccion: ult ? ult.seccion || "" : "", ticker: "", desc: "", tipo: "", ars: "", usd: "", tir: "", dur: ""}); render(); const ins = document.querySelectorAll(`[data-rp="${v}"][data-f="ticker"]`); if (ins.length) ins[ins.length - 1].focus(); }
@@ -3665,10 +3789,13 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.eu && S.ed) { const u = new Set(S.ed.p.unidades || []); t.checked ? u.add(t.dataset.eu) : u.delete(t.dataset.eu); S.ed.p.unidades = Object.keys(UNI).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
   if ((t.id === "shDoc" || t.id === "shPres") && S.envio && S.envio.tipo === "prop") { S.envio.sel[t.id === "shDoc" ? "doc" : "pres"] = t.checked; propListo(); return; }
   if (t.dataset.instpdf !== undefined) { instSubirPdf(+t.dataset.instpdf, t.files[0]); return; }
+  if (t.dataset.recopdf !== undefined) { recoDesdeSemanal(t.files[0]); t.value = ""; return; }
+  if (t.dataset.instvid !== undefined) { instSubirVideo(+t.dataset.instvid, t.files[0]); return; }
   if (t.dataset.instimg !== undefined) { instSubirPortada(+t.dataset.instimg, t.files[0]); return; }
   if (t.id === "fd_fam") { S.fdFam = t.value; fondosFiltrar(); return; }
   if (t.dataset.opq) { upOPArchivo(t.dataset.opq, t.files[0]); t.value = ""; return; }
   if (t.dataset.fd !== undefined && S.fondEd && t.tagName === "SELECT") { S.fondEd[+t.dataset.fd][t.dataset.f] = t.value; return; }
+  if (t.dataset && t.dataset.einst !== undefined && S.ed) { const actual = instTitulosFicha(S.ed.p).filter(x => claveInst(x) !== claveInst(t.dataset.einst)); S.ed.p.instructivos = t.checked ? actual.concat([t.dataset.einst]) : actual; S.ed.dirty = true; edRefrescar(); return; }
   if (t.dataset && t.dataset.eimp && S.ed) { const u = new Set(impKeys(S.ed.p.impuestos)); t.checked ? u.add(t.dataset.eimp) : u.delete(t.dataset.eimp); S.ed.p.impuestos = Object.keys((S.imp && S.imp.tablas) || {}).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
   if (t.id==="fEstado") { S.fEstado = t.value; render(); }
   else if (t.dataset.pzp) { const i = S.pz.items.indexOf(t.dataset.pzp); if (t.checked && i<0) { S.pz.items.push(t.dataset.pzp); uso(t.dataset.pzp, "p"); } if (!t.checked && i>=0) S.pz.items.splice(i,1); pzSave(); render(); }
