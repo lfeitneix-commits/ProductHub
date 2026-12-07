@@ -2371,14 +2371,14 @@ function pedirOutlook(){
   confirmar({titulo: "Antes de armar la propuesta, habilitá el envío por Outlook", texto: "Así, cuando termines, la mandás directo desde tu casilla con el PDF adjunto. Microsoft te pide permiso una sola vez y volvés acá; lo que tengas armado se conserva.", si: "Habilitar ahora", no: "Más tarde"})
     .then(ok => { if (ok) location.href = "/api/auth/login?mail=1&next=" + encodeURIComponent(location.pathname + location.hash); else { try { localStorage.setItem("neix-hub-outlook", S.me.sid || "1"); } catch(_) {} } });
 }
-/* Aviso "antes de enviar": WhatsApp Web en la compu y el envío por Outlook habilitado de entrada (así no se corta el trabajo). */
+/* Aviso "antes de enviar": WhatsApp de escritorio en la compu y el envío por Outlook habilitado de entrada (así no se corta el trabajo). */
 function envioAvisoHTML(){
   const wa = !esCelular(), mailOk = S.me && S.me.email && S.me.rol !== "fa", habil = mailOk && S.me.mail;
   if (!wa && (!mailOk || habil)) return "";
   const next = encodeURIComponent(location.pathname + location.hash);
   return `<div class="env-av">${mailOk ? `<div class="env-it${habil ? " ok" : ""}"><span class="env-ic">${ico("_mail")}</span><div><b>${habil ? "Envío por Outlook habilitado" : "Antes de empezar: habilitá el envío por Outlook"}</b><span>${habil ? `Los mails salen desde tu casilla (${esc(S.me.email)}) con el PDF adjunto y quedan en tus Enviados.` : "Hacelo ahora, antes de armar la propuesta: Microsoft te pide permiso una sola vez y volvés acá. Lo que tengas armado se conserva."}</span></div>${habil ? "" : `<a class="btn primary" href="/api/auth/login?mail=1&next=${next}">${ico("_mail")}Habilitar Outlook</a>`}</div>` : ""}
    ${!mailOk && wa ? `<div class="env-it"><span class="env-ic">${ico("_mail")}</span><div><b>Para mail con Gmail</b><span>Al tocar Mail, elegí "Abrir en Gmail": se abre con el destinatario, el asunto y el mensaje, y el PDF se descarga para que lo arrastres.</span></div><a class="btn" href="https://mail.google.com/" target="_blank" rel="noopener">Abrir Gmail</a></div>` : ""}
-   ${wa ? `<div class="env-it"><span class="env-ic">${ico("_wa")}</span><div><b>Para WhatsApp, tené WhatsApp Web abierto en la compu</b><span>El envío se abre en WhatsApp Web: iniciá sesión en este navegador (escaneando el QR con tu celular) antes de mandar. El PDF se descarga para que lo arrastres al chat.</span></div><a class="btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">Abrir WhatsApp Web</a></div>` : ""}</div>`;
+   ${wa ? `<div class="env-it"><span class="env-ic">${ico("_wa")}</span><div><b>Para WhatsApp, tené instalada la app de WhatsApp en la compu</b><span>El envío se abre en WhatsApp de escritorio, con la sesión iniciada. Si el navegador pregunta, tocá "Abrir WhatsApp". El PDF se descarga para que lo arrastres al chat.</span></div><a class="btn" href="https://www.whatsapp.com/download" target="_blank" rel="noopener">Descargar WhatsApp</a></div>` : ""}</div>`;
 }
 function vPropuesta(){
   const P = S.prop, sug = {};
@@ -2776,7 +2776,7 @@ async function dlPropPDF(b){
 
 /* ── Enviar por mail o WhatsApp con el archivo ──
    Celular: se abre el menú de compartir del teléfono con el PDF ya adjunto.
-   Compu: se descarga el PDF y se abre el mail o WhatsApp Web con el destinatario y el mensaje
+   Compu: se descarga el PDF y se abre el mail o WhatsApp de escritorio con el destinatario y el mensaje
    (el navegador no permite adjuntar archivos a un mail o a WhatsApp por su cuenta). */
 const esCelular = () => matchMedia("(pointer:coarse)").matches && matchMedia("(max-width:900px)").matches;
 /* ¿El navegador puede compartir archivos? (Chrome y Edge en Windows/Mac, Safari, celulares). Ahí el PDF va adjunto de verdad. */
@@ -2820,7 +2820,7 @@ function abrirEnvio(canal, tipo, id){
     ${directo ? (S.me.mail ? `<p class="tiny muted" style="margin:0">Sale desde tu casilla de Outlook (${esc(S.me.email)}) con el PDF adjunto, y queda en tus Enviados.</p>`
       : `<div class="habil"><b>Mandalo directo desde tu Outlook</b><span>Habilitalo una sola vez: Microsoft te pide permiso y volvés acá. Mientras tanto, podés enviarlo como antes.</span><a class="btn" href="/api/auth/login?mail=1&next=${encodeURIComponent(location.pathname + location.hash)}">${ico("_mail")}Habilitar envío desde Outlook</a></div>`) : ""}
     ${gmail ? `<p class="tiny" style="margin:0;color:var(--arena)">¿Usás Gmail? Tocá <b>Abrir en Gmail</b>: se abre con el destinatario, el asunto y el mensaje, y el PDF se descarga para que lo arrastres al mail.</p>` : ""}
-    ${wa && !esCelular() ? `<p class="tiny" style="margin:0;color:var(--arena)">Necesitás WhatsApp Web abierto y con sesión iniciada en este navegador (<a href="https://web.whatsapp.com/" target="_blank" rel="noopener">web.whatsapp.com</a>).</p>` : ""}
+    ${wa && !esCelular() ? `<p class="tiny" style="margin:0;color:var(--arena)">Se abre la app de WhatsApp de la compu. Si no la tenés, <a href="https://www.whatsapp.com/download" target="_blank" rel="noopener">descargala acá</a>.</p>` : ""}
     <p class="tiny muted" style="margin:0${directo && S.me.mail ? ";display:none" : ""}">${cel ? `Al tocar Enviar se abre el menú para compartir con el PDF adjunto: elegí ${wa?"WhatsApp":"Outlook"} y el contacto. El mensaje queda copiado; si no aparece, pegalo con Ctrl+V.` : `Este navegador no permite adjuntar archivos: se abre ${wa?"WhatsApp":"tu mail"} con el mensaje${tipo==="op"&&p&&p.onePager?" y el link al PDF":""}, y el PDF se descarga para arrastrarlo. Para adjuntarlo directo, usá Chrome o Edge.`}</p>
     <div class="btn-row" style="justify-content:flex-end"><button class="btn ghost" data-act="shClose">Cancelar</button>${gmail ? `<button class="btn${gPrim ? " primary" : ""}" data-act="shSend" data-gmail="1" id="shGm" disabled title="Abre Gmail en una pestaña nueva con el mail armado">${ico("_mail")}Abrir en Gmail</button>` : ""}${directo && S.me.mail ? `<button class="btn ghost" data-act="shSend" data-viejo="1" id="shOld" disabled title="Abre tu mail o el menú de compartir, como antes">Usar Outlook</button>` : ""}<button class="btn${gPrim ? "" : " primary"}" id="shSend" data-act="shSend" disabled>${wa?ico("_wa"):ico("_mail")}${gmail ? "Otro programa de mail" : "Enviar"}</button></div></div>`;
   document.body.appendChild(div);
@@ -2892,9 +2892,9 @@ async function enviar(b){
   const texto = lk && !msg.includes(lk) ? msg + "\n\nOne pager: " + lk : msg;
   if (!wa && to && to.split(/[,;\s]+/).filter(Boolean).some(m => !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(m))) { toast("Revisá el mail"); return; }
   const url = wa
-    ? (esCelular() ? `https://wa.me/${telWA(to)}?text=${encodeURIComponent(texto)}` : `https://web.whatsapp.com/send?${to?"phone="+telWA(to)+"&":""}text=${encodeURIComponent(texto)}`)
+    ? (esCelular() ? `https://wa.me/${telWA(to)}?text=${encodeURIComponent(texto)}` : `whatsapp://send?${to?"phone="+telWA(to)+"&":""}text=${encodeURIComponent(texto)}`)
     : `mailto:${to.split(/[,;\s]+/).filter(Boolean).map(encodeURIComponent).join(",")}?subject=${encodeURIComponent((($("#shAsunto")||{}).value || E.asunto))}&body=${encodeURIComponent(texto)}`;
-  if (wa) { if (!window.open(url, "_blank", "noopener")) abrirLink(url, true); } else abrirLink(url);
+  if (wa && esCelular()) { if (!window.open(url, "_blank", "noopener")) abrirLink(url, true); } else abrirLink(url);   // compu: whatsapp:// abre la app de escritorio
   if (S.dl) for (const f of archivos) { try { await S.dl.save({filename: f.name, data: f}); } catch(_) {} }
   cerrarEnvio();
   toast(archivos.length > 1 ? "Se descargaron los archivos: arrastralos al mensaje para adjuntarlos" : archivos.length ? "Se descargó el archivo: arrastralo al mensaje para adjuntarlo" : "Se abrió el mensaje");
