@@ -201,7 +201,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .ops-c .note{color:var(--arena)}.ops-c .btn-row{margin-top:auto;padding-top:6px;flex-wrap:wrap;gap:6px}.ops-c .btn-row .btn{padding:6px 12px;font-size:12.5px;min-height:0}
 .env-av{display:grid;gap:10px;margin:0 0 22px}.env-it{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:var(--surface)}
 .env-it b{display:block;font-weight:500;font-size:14px}.env-it span{font-size:12.5px;color:var(--ink-2)}.env-ic{width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}.env-ic .ico{width:17px;height:17px}
-.env-it.ok{background:var(--surface-2)}.env-it.ok .env-ic{background:var(--surface)}
+.env-it.ok{background:var(--surface-2)}.env-av.ini{margin:0;text-align:left}.env-av.ini .env-it{grid-template-columns:auto 1fr}.env-av.ini a{color:inherit;text-decoration:underline}.env-it.ok .env-ic{background:var(--surface)}
 @media (max-width:640px){.env-it{grid-template-columns:auto 1fr}.env-it .btn{grid-column:1/-1;justify-self:start}}
 .opstrip{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:36px;font-size:13px}
 .opstrip div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.opstrip b{font-weight:500}.opstrip span{color:var(--ink-2)}
@@ -1052,6 +1052,7 @@ window.addEventListener("hashchange", () => {
 /* ── Render ── */
 function render(anim){
   const r = route(), app = $("#app");
+  setTimeout(avisoInicio, 0);   // pop up al entrar: Outlook y WhatsApp de escritorio (una vez por sesión)
   if (["propuesta","presentaciones","cliente"].includes(r)) setTimeout(pedirOutlook, 0);
   const sec = r.startsWith("p-") ? "soluciones" : r.startsWith("editar-") ? "gestion" : r;
   document.querySelectorAll("[data-sec]").forEach(a => a.setAttribute("aria-current", a.dataset.sec === sec ? "page" : "false"));
@@ -2370,6 +2371,22 @@ function pedirOutlook(){
   S.outlookPedido = true;
   confirmar({titulo: "Antes de armar la propuesta, habilitá el envío por Outlook", texto: "Así, cuando termines, la mandás directo desde tu casilla con el PDF adjunto. Microsoft te pide permiso una sola vez y volvés acá; lo que tengas armado se conserva.", si: "Habilitar ahora", no: "Más tarde"})
     .then(ok => { if (ok) location.href = "/api/auth/login?mail=1&next=" + encodeURIComponent(location.pathname + location.hash); else { try { localStorage.setItem("neix-hub-outlook", S.me.sid || "1"); } catch(_) {} } });
+}
+/* Pop up al entrar al Hub (una vez por sesión): habilitar Outlook y tener WhatsApp de escritorio abierto. */
+function avisoInicio(){
+  if (!S.me || !S.me.email || S.avisoInicio || $(".cfm-box") || $("#shm")) return;
+  const wa = !esCelular(), mailOk = S.me.rol !== "fa", habil = mailOk && S.me.mail, pedir = mailOk && !habil;
+  if (!wa && !pedir) return;
+  try { if (localStorage.getItem("neix-hub-aviso") === S.me.sid) return; } catch(_) {}
+  S.avisoInicio = true;
+  const it = (icono, t, d) => `<div class="env-it"><span class="env-ic">${ico(icono)}</span><div><b>${t}</b><span>${d}</span></div></div>`;
+  const html = `<div class="env-av ini">${mailOk ? it("_mail", habil ? "Envío por Outlook habilitado" : "1. Habilitá el envío por Outlook", habil ? `Los mails salen desde tu casilla (${esc(S.me.email)}) con el PDF adjunto.` : "Así mandás propuestas y one pagers desde tu casilla, con el PDF adjunto. Microsoft te pide permiso una sola vez y volvés acá.")
+      : wa ? it("_mail", "Para mail, usá Gmail", "Al tocar Mail, elegí \"Abrir en Gmail\": se abre con el mensaje y el PDF se descarga para que lo arrastres.") : ""}
+    ${wa ? it("_wa", (pedir ? "2. " : "") + "Para WhatsApp, tené abierto WhatsApp de escritorio", "Los envíos se abren en la app de WhatsApp de la compu, con tu sesión iniciada. Si el navegador pregunta, tocá \"Abrir WhatsApp\". ¿No la tenés? <a href=\"https://www.whatsapp.com/download\" target=\"_blank\" rel=\"noopener\">Descargala acá</a>.") : ""}</div>`;
+  confirmar({titulo: "Antes de empezar", html, si: pedir ? "Habilitar Outlook" : "Entendido", no: pedir ? "Más tarde" : "Cerrar"}).then(ok => {
+    try { localStorage.setItem("neix-hub-aviso", S.me.sid || "1"); } catch(_) {}
+    if (ok && pedir) location.href = "/api/auth/login?mail=1&next=" + encodeURIComponent(location.pathname + location.hash);
+  });
 }
 /* Aviso "antes de enviar": WhatsApp de escritorio en la compu y el envío por Outlook habilitado de entrada (así no se corta el trabajo). */
 function envioAvisoHTML(){
