@@ -3238,41 +3238,64 @@ function aforosEdHTML(){
     <div class="stack" style="gap:6px">${E.costos.map((c, i) => `<div class="btn-row" style="flex-wrap:nowrap"><input class="input" data-afc="${i}" data-j="0" value="${esc(c[0])}" placeholder="Concepto"><input class="input" data-afc="${i}" data-j="1" value="${esc(c[1])}" placeholder="Valor" style="max-width:160px"><button class="btn ghost icon" data-act="afDelC" data-v="${i}" aria-label="Quitar">${ico("_trash")}</button></div>`).join("")}</div>
     <button class="btn ghost ed-add" data-act="afAddC">${ico("_plus")}Agregar costo</button>
     <label class="f" style="margin-top:10px">Aclaración<textarea class="input" data-af="nota" rows="3">${esc(E.nota || "")}</textarea></label></div>
-  <div class="panel"><div class="eq-h"><div><h3 style="margin:0">Aforos de BYMA</h3><p class="small muted" style="margin:4px 0 0">${E.lista.length} especies. El asesor busca acá el aforo de cada garantía.</p></div>
-    <label class="btn primary">${ico("_up")}Reemplazar con el Excel de BYMA<input type="file" accept=".xlsx,.xls,.csv" data-afxls="1" hidden></label></div>
-    <p class="tiny muted" style="margin:8px 0 12px">El Excel tiene que tener una columna con la especie (ticker) y otra con el aforo; si tiene una con el tipo (Títulos públicos, Acciones…), también se toma. Antes de guardar ves cuántas especies cambian.</p>
-    <div class="reco-top"><label class="f">Al día<input class="input" type="date" data-af="fecha" value="${esc(E.fecha || "")}"></label><label class="f">Fuente<input class="input" data-af="fuente" value="${esc(E.fuente || "")}"></label></div>
-    <div class="search ges-search" style="margin:12px 0">${ico("_search")}<input class="input" id="afQ" type="search" placeholder="Buscá una especie para corregir su aforo" value="${esc(S.afQ || "")}" autocomplete="off"></div>
+  <div class="panel"><div class="eq-h"><div><h3 style="margin:0">Aforos de BYMA</h3><p class="small muted" style="margin:4px 0 0">${E.lista.length} especies · ${esc(E.fuente || "BYMA")}${E.fecha ? " · actualizada el " + E.fecha.split("-").reverse().join("/") : ""}</p></div>
+    <label class="btn primary">${ico("_up")}Subir el PDF de aforos de BYMA<input type="file" accept="application/pdf,.pdf" data-afpdf="1" hidden></label></div>
+    <p class="tiny muted" style="margin:8px 0 12px">Es el Anexo I de la circular de BYMA "Listas de especies aceptadas como garantía". Al subirlo se reemplaza la lista entera; antes de guardar ves qué especies entran, salen o cambian de aforo. La lista no se edita a mano.</p>
+    <div class="chips">${Object.entries(E.lista.reduce((o, x) => (o[x.s] = (o[x.s] || 0) + 1, o), {})).map(([k, n]) => `<span class="chip" style="cursor:default">${esc(k)} · ${n}</span>`).join("")}</div>
+    <div class="search ges-search" style="margin:12px 0">${ico("_search")}<input class="input" id="afQ" type="search" placeholder="Buscá una especie para ver su aforo" value="${esc(S.afQ || "")}" autocomplete="off"></div>
     <div class="tw" id="afTabla">${afTablaHTML(vis, E)}</div>
-    <button class="btn ghost ed-add" data-act="afAdd">${ico("_plus")}Agregar especie</button>
-    ${datPie("Se guardan los costos, la aclaración y la lista.", "afSave", "Guardar caución")}</div>`;
+    ${datPie(S.afNuevo ? "Hay una lista nueva sin guardar." : "Se guardan los costos, la aclaración y la lista.", "afSave", "Guardar caución")}</div>`;
 }
 function afTablaHTML(vis, E){
-  return `<table class="eq-t"><thead><tr><th>Especie</th><th>Tipo</th><th>Aforo %</th><th></th></tr></thead><tbody>${vis.map(({x, i}) => `<tr><td data-l="Especie"><input class="input" data-afl="${i}" data-f="e" value="${esc(x.e)}" style="min-width:90px"></td><td data-l="Tipo"><input class="input" data-afl="${i}" data-f="s" value="${esc(x.s)}" list="afTipos"></td><td data-l="Aforo"><input class="input" data-afl="${i}" data-f="a" type="number" min="0" max="100" value="${esc(x.a)}" style="width:90px"></td><td><button class="btn ghost icon" data-act="afDel" data-v="${i}" aria-label="Quitar">${ico("_trash")}</button></td></tr>`).join("")}
-    ${vis.length ? "" : `<tr><td colspan="4" class="small muted">Sin especies con esa búsqueda.</td></tr>`}</tbody></table><datalist id="afTipos">${[...new Set(E.lista.map(x => x.s))].map(t => `<option value="${esc(t)}">`).join("")}</datalist>${E.lista.length > 60 && vis.length === 60 ? `<p class="tiny muted">Se muestran 60. Buscá para encontrar otras.</p>` : ""}`;
+  return `<table class="eq-t"><thead><tr><th>Especie</th><th>Tipo</th><th>Aforo</th></tr></thead><tbody>${vis.map(({x}) => `<tr><td data-l="Especie">${esc(x.e)}</td><td data-l="Tipo">${esc(x.s)}</td><td data-l="Aforo">${esc(x.a)}%</td></tr>`).join("")}
+    ${vis.length ? "" : `<tr><td colspan="3" class="small muted">Sin especies con esa búsqueda.</td></tr>`}</tbody></table>${E.lista.length > 60 && vis.length === 60 ? `<p class="tiny muted">Se muestran 60. Buscá para encontrar otras.</p>` : ""}`;
 }
-async function afDesdeExcel(file){
+/* Lee el PDF de BYMA (Anexo I, "Listas de especies aceptadas como garantía"): arma las filas por posición y toma especie y aforo de cada sección. */
+function afParsear(filas){
+  const SEC = [[/^t[ií]tulos p[uú]blicos$/i, "Títulos públicos"], [/^obligaciones negociables$/i, "Obligaciones negociables"], [/^letras del tesoro nacional$/i, "Letras"], [/^acciones locales$/i, "Acciones"], [/^cedears?$/i, "CEDEARs"], [/fondos comunes de inversi[oó]n$/i, "FCI"]];
+  let sec = null; const lista = [], vistos = new Set();
+  filas.forEach(c => {
+    const t = c.join(" ").trim(), m = SEC.find(([r]) => r.test(t));
+    if (m) { sec = m[1]; return; }
+    if (!sec) return;
+    let e, a, s = sec;
+    if (sec === "FCI") {
+      const i = c.findIndex(x => /^\d+(,\d+)?%$/.test(x));
+      if (i < 3 || !/^\d+$/.test(c[1])) return;
+      const nom = c.slice(2, i).join(" "), cl = /^[A-Z][A-Z0-9]{0,3}$/.test(c[i + 1] || "") ? c[i + 1] : "";
+      e = cl ? nom + " · Clase " + cl : nom; a = c[i];
+    } else {
+      if (c.length < 3 || !/^\d+$/.test(c[1]) || !/^\d+(,\d+)?%$/.test(c[2])) return;
+      e = c[0]; a = c[2];
+      if (/^\d+$/.test(e)) s = "Otros valores (código Caja de Valores)";
+    }
+    a = parseFloat(a.replace(",", "."));
+    if (!e || !isFinite(a) || vistos.has(e)) return;
+    vistos.add(e); lista.push({s, e, a});
+  });
+  return lista;
+}
+async function afDesdePdf(file){
   if (!file) return;
-  toast("Leyendo el Excel…");
+  if (!(file.type === "application/pdf" || /\.pdf$/i.test(file.name))) { toast("Tiene que ser el PDF de aforos de BYMA"); return; }
+  toast("Leyendo el PDF de BYMA…");
   try {
-    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
-    const wb = window.XLSX.read(await file.arrayBuffer(), {type: "array"}), filas = [];
-    wb.SheetNames.forEach(n => window.XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, defval: ""}).forEach(r => filas.push(r.map(x => String(x).trim()))));
-    const hi = filas.findIndex(r => r.some(c => /especie|ticker|simbolo|símbolo/i.test(c)) && r.some(c => /aforo/i.test(c)));
-    if (hi < 0) throw new Error("No encontramos las columnas de especie y aforo en el Excel");
-    const h = filas[hi], ce = h.findIndex(c => /especie|ticker|simbolo|símbolo/i.test(c)), ca = h.findIndex(c => /aforo/i.test(c)), cs = h.findIndex(c => /tipo|clase|categor/i.test(c));
-    let tipo = "";
-    const lista = [];
-    filas.slice(hi + 1).forEach(r => {
-      const e = r[ce], a = parseFloat(String(r[ca]).replace("%", "").replace(",", "."));
-      if (e && !isFinite(a) && !r[ca]) { tipo = e; return; }   // filas de título de sección
-      if (!e || !isFinite(a)) return;
-      lista.push({s: (cs >= 0 && r[cs]) || tipo || "Otros", e, a: a <= 1 ? Math.round(a * 100) : Math.round(a)});
-    });
-    if (lista.length < 20) throw new Error("Encontramos muy pocas especies (" + lista.length + "). Revisá el archivo.");
-    S.afEd.lista = lista; S.afQ = ""; S.afEd.fecha = new Date().toISOString().slice(0,10); S.afEd.fuente = "BYMA · " + file.name.replace(/\.(xlsx|xls|csv)$/i, "");
-    toast(lista.length + " especies leídas. Revisá y tocá Guardar caución."); render();
-  } catch(e) { toast(e && e.message ? e.message : "No pudimos leer el Excel"); }
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    const pdfjs = window.pdfjsLib; pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const src = await pdfjs.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise, filas = [];
+    let circ = "";
+    for (let n = 1; n <= src.numPages; n++) {
+      const it = (await (await src.getPage(n)).getTextContent()).items.filter(x => x.str.trim()), pag = [];
+      it.forEach(x => { const y = x.transform[5]; let r = pag.find(f => Math.abs(f.y - y) < 3); if (!r) pag.push(r = {y, c: []}); r.c.push([x.transform[4], x.str.trim()]); });
+      pag.sort((a, b) => b.y - a.y).forEach(r => filas.push(r.c.sort((a, b) => a[0] - b[0]).map(c => c[1])));
+      if (!circ) { const m = it.map(x => x.str).join(" ").match(/Circular\s*N[°º]?\s*(\d+)/i); if (m) circ = m[1]; }
+    }
+    const lista = afParsear(filas);
+    if (lista.length < 200) throw new Error(lista.length ? "Encontramos solo " + lista.length + " especies. ¿Es el PDF de aforos de BYMA (Anexo I)?" : "No encontramos especies con aforo. ¿Es el PDF de aforos de BYMA (Anexo I)?");
+    Object.assign(S.afEd, {lista, fecha: new Date().toISOString().slice(0, 10), fuente: "BYMA · Lista de especies aceptadas como garantía" + (circ ? " (Circular N° " + circ + ")" : "")});
+    S.afQ = ""; S.afNuevo = true;
+    toast(lista.length + " especies leídas. Tocá Guardar caución para ver los cambios y confirmar."); render();
+  } catch(e) { toast(e && e.message ? e.message : "No pudimos leer el PDF"); }
 }
 async function afGuardar(b){
   const E = JSON.parse(JSON.stringify(S.afEd)), A = S.aforos || {lista: []};
@@ -3285,7 +3308,7 @@ async function afGuardar(b){
   if ((A.nota || CAU_NOTA) !== E.nota) cambios.push({tit: "Aclaración", antes: A.nota || CAU_NOTA, despues: E.nota});
   if ((A.fecha || "") !== (E.fecha || "")) cambios.push({tit: "Fecha de la lista", antes: A.fecha || "", despues: E.fecha || ""});
   if (nuevas.length || quitadas.length || cambian.length) cambios.push({tit: "Aforos", nota: `${nuevas.length} especies nuevas, ${quitadas.length} se quitan y ${cambian.length} cambian de aforo${cambian.length ? " (" + cambian.slice(0, 8).map(k => k + ": " + a0[k] + "% → " + a1[k] + "%").join(", ") + (cambian.length > 8 ? "…" : "") + ")" : ""}`});
-  await guardarConfig("aforos", E, cambios, "de la caución", b, "Guardar caución", () => { S.aforos = E; S.afEd = null; });
+  await guardarConfig("aforos", E, cambios, "de la caución", b, "Guardar caución", () => { S.aforos = E; S.afEd = null; S.afNuevo = false; });
 }
 /* Simuladores: los valores con los que arranca cada simulador (el asesor después los cambia en la simulación). */
 function simsEdHTML(){
@@ -3320,7 +3343,7 @@ function guiaHTML(){
     ...(S.me && S.me.dueno ? [fila("Editores", "Sumá o sacá quién puede usar Gestión.", ir("Ir a Editores", "guiaIr", "editores"))] : [])])}
   ${sec("Datos y simuladores", [
     fila("Tratamiento impositivo", "El cuadro de Ganancias y Bienes Personales por instrumento. Cada ficha elige qué instrumentos muestra en Editar ficha › Datos.", ir("Ir a Tratamiento impositivo", "guiaDat", "imp")),
-    fila("Caución: aforos y costos", "Subí el Excel de aforos de BYMA y se reemplaza la lista entera (antes de guardar ves qué especies cambian). También podés corregir una especie a mano y editar los costos de referencia.", ir("Ir a Caución", "guiaDat", "aforos")),
+    fila("Caución: aforos y costos", "Cuando BYMA publica una circular nueva, subí el PDF de aforos (Anexo I) y se reemplaza la lista entera; antes de guardar ves qué especies cambian. Los costos de referencia y la aclaración se editan ahí mismo.", ir("Ir a Caución", "guiaDat", "aforos")),
     fila("Simuladores", "Las tasas, aranceles y comisiones con las que arranca cada simulador.", ir("Ir a Simuladores", "guiaDat", "sims"))])}
   ${sec("Ver qué pasó", [fila("Actividad", "Quién cambió qué y cuándo. Y en Uso del Hub, qué fichas se miran y se envían.", ir("Ir a Actividad", "gesTab", "act"))])}
 `;
@@ -3819,8 +3842,6 @@ document.addEventListener("click", e => {
   else if (a==="impSave") impGuardar(b);
   else if (a==="afAddC") { S.afEd.costos.push(["",""]); render(); }
   else if (a==="afDelC") { S.afEd.costos.splice(+v, 1); render(); }
-  else if (a==="afAdd") { S.afEd.lista.unshift({s: "", e: "", a: ""}); S.afQ = ""; render(); }
-  else if (a==="afDel") { S.afEd.lista.splice(+v, 1); render(); }
   else if (a==="afSave") afGuardar(b);
   else if (a==="simSave") simGuardar(b);
   else if (a==="recoEd") { S.recoEd = null; recoEditorHTML(true); render(); }
@@ -3903,7 +3924,6 @@ document.addEventListener("input", e => {
   else if (t.dataset.impt && S.impEd) { const tb = S.impEd.tablas[t.dataset.impt]; if (t.dataset.f) tb[t.dataset.f] = t.value; else { const r = tb.filas[+t.dataset.i]; r[+t.dataset.j] = t.value; } }
   else if (t.dataset.af && S.afEd) { S.afEd[t.dataset.af] = t.value; }
   else if (t.dataset.afc !== undefined && S.afEd) { S.afEd.costos[+t.dataset.afc][+t.dataset.j] = t.value; }
-  else if (t.dataset.afl !== undefined && S.afEd) { S.afEd.lista[+t.dataset.afl][t.dataset.f] = t.value; }
   else if (t.id === "afQ" && S.afEd) { S.afQ = t.value; const q = sinAcento(t.value).trim().split(/\s+/).filter(Boolean), tb = $("#afTabla"); if (tb) tb.innerHTML = afTablaHTML(S.afEd.lista.map((x, i) => ({x, i})).filter(o => q.every(w => sinAcento(o.x.e + " " + o.x.s).includes(w))).slice(0, 60), S.afEd); }
   else if (t.dataset.simk && S.simEd) { S.simEd[t.dataset.simk] = t.value; }
   else if (t.dataset.inst !== undefined && S.instEd) { S.instEd[+t.dataset.inst][t.dataset.f] = t.value; }
@@ -3941,7 +3961,7 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.eu && S.ed) { const u = new Set(S.ed.p.unidades || []); t.checked ? u.add(t.dataset.eu) : u.delete(t.dataset.eu); S.ed.p.unidades = Object.keys(UNI).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
   if ((t.id === "shDoc" || t.id === "shPres") && S.envio && S.envio.tipo === "prop") { S.envio.sel[t.id === "shDoc" ? "doc" : "pres"] = t.checked; propListo(); return; }
   if (t.dataset.instpdf !== undefined) { instSubirPdf(+t.dataset.instpdf, t.files[0]); return; }
-  if (t.dataset.afxls !== undefined) { afDesdeExcel(t.files[0]); t.value = ""; return; }
+  if (t.dataset.afpdf !== undefined) { afDesdePdf(t.files[0]); t.value = ""; return; }
   if (t.dataset.recopdf !== undefined) { recoDesdeSemanal(t.files[0]); t.value = ""; return; }
   if (t.dataset.instvid !== undefined) { instSubirVideo(+t.dataset.instvid, t.files[0]); return; }
   if (t.dataset.instimg !== undefined) { instSubirPortada(+t.dataset.instimg, t.files[0]); return; }
