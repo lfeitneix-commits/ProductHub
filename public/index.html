@@ -3157,23 +3157,23 @@ async function obsResolver(id, i, b){
 }
 /* ── Equipo y contenido: asesores, instructivos y fondos ── */
 const CFG_DOMINIO = (window.neixRuntime && window.neixRuntime.dominio) || "neix.com.ar";
-const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"], ["reco", "Recomendaciones"], ["fondos", "Fondos"], ["editores", "Editores"]];
+const GES_SUB = [["ases", "Asesores"], ["fas", "FAs"], ["inst", "Instructivos"], ["reco", "Recomendaciones"], ["editores", "Editores"]];
 const gesSubs = () => GES_SUB.filter(x => x[0] !== "editores" || (S.me && S.me.dueno));
 function equipoHTML(){
   const subs = gesSubs(), sub = subs.some(x => x[0] === S.gesSub) ? S.gesSub : "ases";
   return `<div class="seg ges-sub" role="tablist">${subs.map(([k, t]) => `<button role="tab" data-act="gesSub" data-v="${k}" aria-pressed="${sub === k}">${t}</button>`).join("")}</div>
-    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : sub === "reco" ? recoEditorHTML(false) : sub === "fondos" ? fondosEdHTML() : sub === "editores" ? editoresEdHTML() : instEditorHTML()}`;
+    ${sub === "ases" ? asesoresEdHTML() : sub === "fas" ? fasEdHTML() : sub === "reco" ? recoEditorHTML(false) : sub === "editores" ? editoresEdHTML() : instEditorHTML()}`;
 }
 /* Editores: los dueños (EDITORES en Vercel) suman o sacan editores desde acá, sin entrar a Vercel. */
 function editoresEdHTML(){
   if (!S.edts) { if (S.edts === undefined) { S.edts = null; fetch("api/datos?editores=1", {cache: "no-store", credentials: "same-origin"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.edts = j ? {duenos: j.duenos || [], lista: (j.lista || []).slice(), orig: (j.lista || []).slice()} : {error: true, duenos: [], lista: [], orig: []}; softRender(); }); }
     return `<div class="panel"><h3>Editores</h3><p class="small muted" style="margin:0">Cargando…</p></div>`; }
   const E = S.edts, cambio = JSON.stringify(E.lista) !== JSON.stringify(E.orig);
-  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Editores del Hub</h3><p class="small muted" style="margin:4px 0 0">Los editores ven Gestión y pueden cambiar fichas, instructivos, recomendaciones, asesores, FAs y fondos. Solo cuentas de Neix; los FAs nunca son editores.</p></div></div>
+  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">Editores del Hub</h3><p class="small muted" style="margin:4px 0 0">Los editores ven Gestión y pueden cambiar fichas, instructivos, recomendaciones, asesores y FAs. Solo cuentas de Neix; los FAs nunca son editores.</p></div></div>
     ${E.error ? `<div class="alert warn" style="margin:12px 0">No pudimos leer la lista. Probá de nuevo en un rato.</div>` : ""}
-    <h4 class="eq-sub" style="margin:16px 0 8px">Dueños</h4><p class="tiny muted" style="margin:0 0 8px">Pueden sumar y sacar editores. Se cambian en Vercel (variable EDITORES).</p>
+    <h4 class="eq-sub" style="margin:16px 0 8px">Dueños</h4><p class="tiny muted" style="margin:0 0 8px">Pueden sumar y sacar editores. Estos no se pueden sacar desde acá: se cambian en Vercel (variable EDITORES).</p>
     <ul class="clean small">${E.duenos.map(m => `<li>${esc(m)}</li>`).join("") || `<li class="muted">—</li>`}</ul>
-    <h4 class="eq-sub" style="margin:18px 0 8px">Editores sumados desde acá</h4>
+    <h4 class="eq-sub" style="margin:18px 0 8px">Editores sumados desde acá</h4><p class="tiny muted" style="margin:0 0 8px">Se suman y se sacan solo desde acá: no hace falta tocar nada en Vercel.</p>
     <div class="stack" style="gap:6px">${E.lista.map((m, i) => `<div class="hc-it"><div class="hc-tx">${esc(m)}</div><button class="btn ghost" data-act="edtDel" data-v="${i}">${ico("_trash")}Sacar</button></div>`).join("") || `<p class="small muted" style="margin:0">Todavía no sumaste editores.</p>`}</div>
     <div class="btn-row" style="margin-top:12px"><input class="input" id="edtNuevo" type="email" placeholder="nombre@${esc(CFG_DOMINIO)}" style="max-width:320px" autocomplete="off"><button class="btn" data-act="edtAdd">${ico("_plus")}Sumar editor</button></div>
     <div class="eq-pie"><span class="tiny muted">El cambio rige en unos minutos (hasta 5). Quien ya tenía el Hub abierto lo ve al recargar.</span><button class="btn primary" data-act="edtSave" ${cambio ? "" : "disabled"}>Guardar editores</button></div></div>`;
@@ -3339,7 +3339,6 @@ function guiaHTML(){
   ${sec("Contenido y equipo", [
     fila("Instructivos", "PDF, video o link. Cada uno con su sección y portada (automática o la que subas).", ir("Ir a Instructivos", "guiaIr", "inst")),
     fila("Asesores y FAs", "Nombre, mail, teléfono y área. Se usan para completar propuestas y presentaciones; la lista de FAs define quién puede entrar como FA.", ir("Ir a Asesores", "guiaIr", "ases") + ir("Ir a FAs", "guiaIr", "fas")),
-    fila("Fondos", "Los fondos que ofrecemos en la ficha de FCI: tipo, especie, moneda, plazos y rendimiento.", ir("Ir a Fondos", "guiaIr", "fondos")),
     ...(S.me && S.me.dueno ? [fila("Editores", "Sumá o sacá quién puede usar Gestión.", ir("Ir a Editores", "guiaIr", "editores"))] : [])])}
   ${sec("Datos y simuladores", [
     fila("Tratamiento impositivo", "El cuadro de Ganancias y Bienes Personales por instrumento. Cada ficha elige qué instrumentos muestra en Editar ficha › Datos.", ir("Ir a Tratamiento impositivo", "guiaDat", "imp")),
