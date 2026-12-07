@@ -923,7 +923,7 @@ async function copy(text){ try { await navigator.clipboard.writeText(text); toas
 /* Riesgo: verde (muy bajo y bajo), amarillo (medio), rojo (medio alto y alto). */
 const risk = n => RISK_TXT[n] ? `<span class="risk ${n<=2?"r-lo":n===3?"r-mid":"r-hi"}" title="Riesgo ${esc(RISK_TXT[n].toLowerCase())}"><i aria-hidden="true"></i>Riesgo ${esc(RISK_TXT[n].toLowerCase())}</span>` : "";
 /* Gestión (one pagers y vigencia): abierta a todos hasta definir accesos (Marketing y responsables). Para cerrarla: false. */
-const GESTION_ABIERTA = true;
+const GESTION_ABIERTA = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // sin confirmar el usuario, Gestión solo se muestra en la compu de desarrollo
 // Con el ingreso de Microsoft activo (Vercel), Gestión es solo para los mails de EDITORES; en local queda abierta.
 const puedeGestionar = () => S.canEdit || (S.me ? !!S.me.editor : GESTION_ABIERTA);
 /* Color de cada área (tarjetas, fichas y filtros), de la paleta secundaria de Neix. */
