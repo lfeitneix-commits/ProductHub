@@ -6,6 +6,12 @@ export default function handler(req, res) {
   const url = new URL(req.url, "https://x");
   let destino = url.searchParams.get("next") || "/";
   if (!destino.startsWith("/") || destino.startsWith("//")) destino = "/";
+  if (url.searchParams.get("baja")) return enviarPagina(res, 200, {
+    eyebrow: "Hub de Productos Neix",
+    titulo: "Tu acceso al Hub terminó",
+    texto: "Tu cuenta ya no está habilitada para entrar al Hub. Si creés que es un error, hablá con tu contacto en Neix.",
+    links: [{ href: "/api/auth/ingresar", texto: "Entrar con otra cuenta" }],
+  });
   enviarPagina(res, 200, {
     eyebrow: "Bancas · FAs · Mesa",
     titulo: "Productos, clientes y propuestas en un solo lugar",

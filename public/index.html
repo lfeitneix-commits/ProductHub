@@ -3374,7 +3374,7 @@ async function asGuardar(b){
 function fasEdHTML(){
   if (!S.fasEd) S.fasEd = JSON.parse(JSON.stringify(S.fas || [])).map((a, i) => Object.assign(a, {_o: i}));
   const l = S.fasEd;
-  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">FAs con acceso al Hub</h3><p class="small muted" style="margin:4px 0 0">Entran con su mail en "Entrar con Google" (Gmail o mail de empresa en Google) o "Entrar con Microsoft" (Hotmail, Outlook o mail de empresa en Microsoft). Ven todo el Hub menos Gestión. Si sacás a alguien, deja de poder entrar desde el día siguiente.</p></div>
+  return `<div class="panel"><div class="eq-h"><div><h3 style="margin:0">FAs con acceso al Hub</h3><p class="small muted" style="margin:4px 0 0">Entran con su mail en "Entrar con Google" (Gmail o mail de empresa en Google) o "Entrar con Microsoft" (Hotmail, Outlook o mail de empresa en Microsoft). Ven todo el Hub menos Gestión. Si sacás a alguien y guardás, queda afuera en unos minutos, aunque esté usando el Hub.</p></div>
     <button class="btn" data-act="faAdd">${ico("_plus")}Agregar FA</button></div>
     <details class="fold fa-pegar" ${l.length ? "" : "open"}><summary>Pegar una lista de mails</summary><div class="in"><p class="tiny muted" style="margin:0 0 8px">Uno por línea: <b>Nombre &lt;mail&gt; celular</b>, <b>Nombre, mail</b> o solo el mail (el celular es opcional). Si el mail ya está, se le completa el celular. Los @neix.com.ar no se suman.</p>
       <textarea class="input" id="faPegar" rows="5" placeholder="Juan Pérez <juan@gmail.com> +54 9 11 5555-5555&#10;maria@empresa.com"></textarea><div class="btn-row" style="margin-top:8px"><button class="btn" data-act="faImportar">Sumar a la lista</button></div></div></details>
@@ -3982,6 +3982,11 @@ document.addEventListener("keydown", e => { if (e.key==="Enter" && e.target.id==
 /* ── Arranque ── */
 /* One pagers originales (config/onepagers: id -> ruta, o {pdf, fecha}) para fichas sin uno subido desde Gestión. */
 function conOnePager(p){ const r = S.onepagers && S.onepagers[p.id]; if (!p.onePager && r && !p.onePagerQuitado) { const o = typeof r === "string" ? {pdf:r} : r; p.onePager = {pdf:o.pdf, archivo:p.nombre+" - Neix.pdf", fecha:o.fecha||p.ultimaRevision||"", repo:true}; } return p; }
+/* FAs: si los dan de baja en Gestión mientras usan el Hub, quedan afuera en pocos minutos (el servidor revisa la lista de FAs). */
+function vigilarAcceso(){
+  const revisar = () => { if (document.hidden) return; fetch("api/datos?me=1", {cache: "no-store", credentials: "same-origin"}).then(r => { if (r.status === 401) location.href = "/api/auth/logout?baja=1"; }).catch(() => {}); };
+  setInterval(revisar, 180000); document.addEventListener("visibilitychange", revisar);
+}
 function setProductos(list){ S.raw = list; S.ocultos = list.filter(p => p.oculto).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")); list = list.filter(p => !p.oculto).map(p=>conOnePager(Object.assign({}, p))); S.productos = list.sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")); S.byId = {}; list.forEach(p=>S.byId[p.id]=p);
   S.ocultos.forEach(p => { if (p.fusionadoEn && S.byId[p.fusionadoEn] && !S.byId[p.id]) S.byId[p.id] = S.byId[p.fusionadoEn]; });   // las fichas unificadas (ej. CER/DL y ONs en Bonos) siguen respondiendo por su id
   list.forEach(p => (p.onePagers || []).forEach((o, i) => { S.byId[opId(p, i)] = Object.assign({}, p, {id: opId(p, i), nombre: o.titulo, onePager: {pdf: o.pdf, archivo: o.archivo, fecha: p.ultimaRevision || "", repo: true}, cliente: Object.assign({}, p.cliente, {titular: String(o.desc || "").split(/(?<=\.)\s/)[0].replace(/\.$/, "")}), onePagers: null}); })); }
@@ -4135,7 +4140,7 @@ async function boot(){
   // Quién está usando el Hub (ingreso con Microsoft en Vercel). En local no existe y se ignora.
   if (window.neixBase) window.neixBase().then(b => { S.base = b; if (route() === "gestion") softRender(); });
   if (window.neixCambios) window.neixCambios().then(c => { S.cambios = (c || []).concat(S.cambios.filter(x => !(c || []).some(y => y.fecha === x.fecha && y.id === x.id))).sort((a,b) => String(b.fecha).localeCompare(String(a.fecha))); if (route() === "gestion") softRender(); });
-  fetch("api/datos?me=1", {cache:"no-store", credentials:"same-origin"}).then(r => r.ok ? r.json() : null).then(me => { if (me && me.email) { S.me = me; revisarSesion(me.sid); render(); } }).catch(()=>{});
+  fetch("api/datos?me=1", {cache:"no-store", credentials:"same-origin"}).then(r => r.ok ? r.json() : null).then(me => { if (me && me.email) { S.me = me; revisarSesion(me.sid); render(); if (me.rol === "fa") vigilarAcceso(); } }).catch(()=>{});
   setTimeout(usoEnviar, 4000);
   const c = window.neixRuntime;
   if (!c || !c.use) { S.loading = false; S.dbMissing = true; render(); return; }

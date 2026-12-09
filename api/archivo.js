@@ -3,7 +3,7 @@
 import { get, issueSignedToken, presignUrl } from "@vercel/blob";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { hayArchivos } from "../lib/datos.js";
+import { hayArchivos, quien } from "../lib/datos.js";
 
 // Videos: link firmado de Blob, válido 1 hora (el video se baja directo de Blob y puede adelantarse).
 const firmados = new Map();
@@ -21,6 +21,7 @@ export default async function handler(req, res) {
   const p = new URL(req.url, "https://x").searchParams.get("p") || "";
   if (!/^onepagers\/[A-Za-z0-9._-]+\.(pdf|jpg|mp4)$/.test(p)) return res.status(400).json({ error: "Archivo inválido" });
   if (!hayArchivos()) return res.status(503).json({ error: "Falta conectar Vercel Blob" });
+  if (!(await quien(req))) return res.status(401).json({ error: "Iniciá sesión" });   // también corta a un FA dado de baja
   if (p.endsWith(".mp4")) {
     try { res.setHeader("Cache-Control", "private, no-store"); res.writeHead(302, { Location: await linkVideo(p) }); return res.end(); }
     catch (e) { console.error("video firmado", e); }   // si falla, se manda por acá
