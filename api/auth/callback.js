@@ -1,8 +1,8 @@
 // GET /api/auth/callback  <-  vuelta de Microsoft o de Google: valida la cuenta y deja la sesión abierta hasta las 4 de la mañana.
 // Entran las cuentas de Neix habilitadas y los FAs de la lista de Gestión (con su Gmail, Hotmail o mail de empresa).
 import { enviarPagina } from "../../lib/pagina.js";
-import { buscarFA } from "../../lib/datos.js";
-import { CFG, GOOGLE, SESION, ESTADO, MAIL, SCOPE_MAIL, DIAS_SESION, segundosHastaFinDelDia, azar, firmar, verificar, leerCookie, decodificarJWT, cookie, origen, habilitado, cifrar } from "../../lib/auth.js";
+import { buscarFA, guardarPermisoMail } from "../../lib/datos.js";
+import { CFG, GOOGLE, SESION, ESTADO, MAIL, SCOPE_MAIL, DIAS_SESION, segundosHastaFinDelDia, azar, firmar, verificar, leerCookie, decodificarJWT, cookie, origen, habilitado, cifrar, cookieMail } from "../../lib/auth.js";
 
 const pagina = (res, status, titulo, texto) => enviarPagina(res, status, {
   eyebrow: "Acceso", titulo, texto,
@@ -55,7 +55,10 @@ export default async function handler(req, res) {
   const sid = previa && previa.email === email && previa.sid ? previa.sid : azar().slice(0, 12);
   const sesion = await firmar({ email, nombre, rol, sid, exp: Math.floor(ahora + dura) });   // sid: cada ingreso es una sesión nueva (el navegador borra los borradores de la anterior)
   const cookies = [cookie(SESION, sesion, dura), cookie(ESTADO, "", 0)];
-  if (rol === "neix" && estado.mail && tok.refresh_token) cookies.push(cookie(MAIL, await cifrar({ rt: tok.refresh_token, email }), DIAS_SESION * 86400));   // para enviar mails desde su casilla
+  if (rol === "neix" && estado.mail && tok.refresh_token) {   // para enviar mails desde su casilla: queda guardado en el servidor (se habilita una sola vez)
+    cookies.push(await cookieMail(email, tok.refresh_token));
+    await guardarPermisoMail(email, await cifrar({ rt: tok.refresh_token, email })).catch((e) => console.error("guardar permiso mail", e));
+  }
   res.setHeader("Set-Cookie", cookies);
   res.writeHead(302, { Location: estado.destino || "/" });
   res.end();

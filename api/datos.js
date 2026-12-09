@@ -12,17 +12,22 @@
 //   POST  { accion: "editores", lista: [mails] }  guarda los editores sumados desde Gestión (solo dueños).
 //   (Van en esta función porque el plan Hobby de Vercel permite hasta 12 funciones, y el middleware cuenta como una.)
 // Lo que no está guardado acá sale de los archivos del repo (public/data). Almacenamiento: lib/datos.js.
-import { CFG, MAIL, SCOPE_MAIL, leerCookie, cifrar, descifrar, cookie, duenos } from "../lib/auth.js";
-import { hayBase, hayArchivos, leerTodo, guardarDoc, colValida, quien, idValido, CONFIG_EDITABLE, buscarFA, resolverNota, leerUso, sumarUso, leerEditores, guardarEditores } from "../lib/datos.js";
+import { CFG, MAIL, SCOPE_MAIL, leerCookie, cifrar, descifrar, cookie, cookieMail, duenos } from "../lib/auth.js";
+import { hayBase, hayArchivos, leerTodo, guardarDoc, colValida, quien, idValido, CONFIG_EDITABLE, buscarFA, resolverNota, leerUso, sumarUso, leerEditores, guardarEditores, guardarPermisoMail, leerPermisoMail } from "../lib/datos.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const u = await quien(req);
   if (!u) return res.status(401).json({ error: "Iniciá sesión con tu cuenta de Neix" });
   if (req.method === "GET" && req.query && req.query.me) {   // quién está usando el Hub (antes api/me)
-    const m = await descifrar(leerCookie(req.headers.cookie, MAIL));
+    let m = await descifrar(leerCookie(req.headers.cookie, MAIL));
+    if (u.rol !== "fa" && !(m && m.email === u.email)) {   // sin cookie (sesión nueva, otra computadora): se recupera el permiso guardado
+      const g = await descifrar(await leerPermisoMail(u.email).catch(() => null));
+      if (g && g.email === u.email && g.rt) { m = g; res.setHeader("Set-Cookie", await cookieMail(u.email, g.rt)); }
+      else res.setHeader("Set-Cookie", cookie(MAIL, await cifrar({ email: u.email, no: 1 }), 6 * 3600));   // no lo habilitó: no se vuelve a buscar en cada página
+    }
     const fa = u.rol === "fa" ? await buscarFA(u.email).catch(() => null) : null;   // el FA ve sus propios datos (para completar Propuesta y Presentaciones)
-    return res.status(200).json(Object.assign({}, u, { mail: !!(m && m.email === u.email) }, fa ? { nombre: fa.nombre || u.nombre, tel: fa.tel || "" } : {}));
+    return res.status(200).json(Object.assign({}, u, { mail: !!(m && m.email === u.email && !m.no) }, fa ? { nombre: fa.nombre || u.nombre, tel: fa.tel || "" } : {}));
   }
   if (req.method === "POST" && req.body && (req.body.accion === "mail" || (typeof req.body === "string" && req.body.includes('"accion":"mail"')))) return enviarMail(req, res, u);
   if (!hayBase()) return res.status(200).json({ base: false });
@@ -80,7 +85,8 @@ const esMail = (m) => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(m);
 const escHTML = (t) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 async function enviarMail(req, res, u) {
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-  const m = await descifrar(leerCookie(req.headers.cookie, MAIL));
+  let m = await descifrar(leerCookie(req.headers.cookie, MAIL));
+  if (!m || m.email !== u.email || !m.rt) m = await descifrar(await leerPermisoMail(u.email).catch(() => null));   // la cookie solo lleva la marca, o no está
   if (!m || m.email !== u.email || !m.rt) return res.status(409).json({ habilitar: true, error: "Falta habilitar el envío desde tu Outlook" });
   const para = (Array.isArray(body.para) ? body.para : String(body.para || "").split(/[,;\s]+/)).map((x) => String(x).trim()).filter(Boolean);
   if (!para.length || para.length > 10 || !para.every(esMail)) return res.status(400).json({ error: "Revisá los mails de destino" });
@@ -99,9 +105,13 @@ async function enviarMail(req, res, u) {
   if (!r.ok || !tok.access_token) {
     console.error("mail token", r.status, tok.error, tok.error_description);
     res.setHeader("Set-Cookie", cookie(MAIL, "", 0));
+    await guardarPermisoMail(u.email, null).catch(() => {});   // permiso vencido o revocado en Microsoft: se pide de nuevo
     return res.status(409).json({ habilitar: true, error: "Hay que volver a habilitar el envío desde tu Outlook" });
   }
-  if (tok.refresh_token) res.setHeader("Set-Cookie", cookie(MAIL, await cifrar({ rt: tok.refresh_token, email: u.email }), 90 * 86400));
+  if (tok.refresh_token) {   // Microsoft renueva el token en cada uso: se actualizan la cookie y lo guardado
+    res.setHeader("Set-Cookie", await cookieMail(u.email, tok.refresh_token));
+    await guardarPermisoMail(u.email, await cifrar({ rt: tok.refresh_token, email: u.email })).catch((e) => console.error("guardar permiso mail", e));
+  }
 
   // 2) Armar el mail: el texto y la firma de Neix (datos del asesor + logo como imagen incrustada)
   const f = body.firma && typeof body.firma === "object" ? body.firma : {};

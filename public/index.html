@@ -2433,14 +2433,14 @@ function avisoInicio(){
   if (!S.me || !S.me.email || S.avisoInicio || $(".cfm-box") || $("#shm")) return;
   const wa = !esCelular(), mailOk = S.me.rol !== "fa", habil = mailOk && S.me.mail, pedir = mailOk && !habil;
   if (!wa && !pedir) return;
-  try { if (localStorage.getItem("neix-hub-aviso") === S.me.sid) return; } catch(_) {}
+  try { if (localStorage.getItem("neix-hub-aviso") === S.me.sid || (habil && localStorage.getItem("neix-hub-aviso-ok"))) return; } catch(_) {}   // con Outlook habilitado, el aviso se muestra una sola vez
   S.avisoInicio = true;
   const it = (icono, t, d) => `<div class="env-it"><span class="env-ic">${ico(icono)}</span><div><b>${t}</b><span>${d}</span></div></div>`;
   const html = `<div class="env-av ini">${mailOk ? it("_mail", habil ? "Envío por Outlook habilitado" : "1. Habilitá el envío por Outlook", habil ? `Los mails salen desde tu casilla (${esc(S.me.email)}) con el PDF adjunto.` : "Así mandás propuestas y one pagers desde tu casilla, con el PDF adjunto. Microsoft te pide permiso una sola vez y volvés acá.")
       : wa ? it("_mail", "Para mail, usá Gmail", "Al tocar Mail, elegí \"Abrir en Gmail\": se abre con el mensaje y el PDF se descarga para que lo arrastres.") : ""}
     ${wa ? it("_wa", (pedir ? "2. " : "") + "Para WhatsApp, tené abierto WhatsApp de escritorio", "Los envíos se abren en la app de WhatsApp de la computadora, con tu sesión iniciada. Si el navegador pregunta, tocá \"Abrir WhatsApp\". ¿No la tenés? <a href=\"https://www.whatsapp.com/download\" target=\"_blank\" rel=\"noopener\">Descargala acá</a>.") : ""}</div>`;
   confirmar({titulo: "Antes de empezar", html, si: pedir ? "Habilitar Outlook" : "Entendido", no: pedir ? "Más tarde" : "Cerrar"}).then(ok => {
-    try { localStorage.setItem("neix-hub-aviso", S.me.sid || "1"); } catch(_) {}
+    try { localStorage.setItem("neix-hub-aviso", S.me.sid || "1"); if (habil) localStorage.setItem("neix-hub-aviso-ok", "1"); } catch(_) {}
     if (ok && pedir) location.href = "/api/auth/login?mail=1&next=" + encodeURIComponent(location.pathname + location.hash);
   });
 }
