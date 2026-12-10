@@ -653,6 +653,7 @@ td:first-child{color:var(--ink)}
 .dif-up{color:var(--ok)} .dif-dn{color:var(--crit)}
 /* Presentaciones */
 .pz-grid{display:grid;grid-template-columns:370px minmax(0,1fr);gap:22px;align-items:start}
+.inst-marca{outline:3px solid var(--arena);outline-offset:4px;transition:outline-color .4s}
 .pz-grid>.stack,.pz-grid .panel,.pr-grid>.stack,.pr-grid .panel,.tus-datos{min-width:0}
 .pz-list{display:grid;gap:4px;max-height:360px;overflow:auto;padding-right:4px}
 .pz-list label{display:flex;gap:10px;align-items:center;font-size:13px;padding:6px 8px;border-radius:8px;cursor:pointer}
@@ -2489,7 +2490,7 @@ function vPropuesta(){
   P.items.forEach(it => { const p = S.byId[it.id]; if (!p) return; p.interno.relacionados.forEach(r => { if (!P.items.some(i=>i.id===r) && S.byId[r]) (sug[r] = sug[r] || []).push(p.nombre); }); });
   return `<div class="page-head"><div><div class="eyebrow">Propuesta</div><h1>Armá la propuesta</h1>
   </div>
-  <div class="btn-row">${P.items.length ? envMenu("prop") : `<button class="btn" disabled>${ico("_mail")}Enviar</button>`}<button class="btn primary" data-act="dlProp" ${P.items.length?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
+  <div class="btn-row">${P.items.length || P.inst ? envMenu("prop") : `<button class="btn" disabled>${ico("_mail")}Enviar</button>`}<button class="btn primary" data-act="dlProp" ${P.items.length || P.inst?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
   ${envioAvisoHTML()}
   <div class="pr-grid"><div class="stack">
    ${P.analisis ? `<div class="panel ia-prop" style="margin:0"><div><b>Incluye el análisis de cartera</b><span>Hecho el ${fdate(P.analisis.fecha)} desde Cliente. Va antes de los productos.</span></div><button class="btn ghost" data-act="iaPropQuitar">Quitar</button></div>` : ""}
@@ -2517,14 +2518,14 @@ function propDoc(){
   const fecha = new Date().toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"});
   const nombre = P.cliente || "vos";
   return `<div class="pp"><div class="pp-cover"><img src="${LOGO_LIGHT}" alt="NEIX"><div class="ey">Propuesta personalizada</div><h1>Ideas para ${esc(nombre)}</h1>
-   <div class="pp-meta"><span>${esc(fecha)}</span>${P.asesor?`<span>Tu asesor: ${esc(P.asesor)}</span>`:""}<span>${items.length} ${items.length===1?"producto":"productos"}</span></div></div>
+   <div class="pp-meta"><span>${esc(fecha)}</span>${P.asesor?`<span>Tu asesor: ${esc(P.asesor)}</span>`:""}${items.length ? `<span>${items.length} ${items.length===1?"producto":"productos"}</span>` : ""}</div></div>
   <div class="pp-body">
    ${P.mensaje||objs.length?`<div class="pp-sec">${P.mensaje?`<p class="pp-msg">${esc(P.mensaje)}</p>${P.asesor?`<p class="pp-firma">${esc(P.asesor)}</p>`:""}`:""}${objs.length?`<div style="margin-top:${P.mensaje?"16px":"0"}"><div class="ey">Lo que buscás</div><div class="pp-obj">${objs.map(o=>`<span>${esc(o)}</span>`).join("")}</div></div>`:""}</div>`:""}
    ${P.inst ? `<div class="pp-sec pp-neix"><div class="ey">Quiénes somos</div><p style="margin-top:8px">Neix es una ALyC boutique que acompaña a familias, empresas e inversores desde hace 18 años. Trabajamos con cuatro equipos especializados (Banca Privada, Banca Corporativa, Financial Advisors y Mercado de Capitales) y una misma forma de hacer las cosas: atención cercana, mirada de largo plazo y ejecución propia en el mercado.</p>
     <div class="pp-nums"><div><b>18</b>años en el mercado de capitales</div><div><b>Top 5</b>en ByMA</div><div><b>Top 10</b>en A3 Mercados</div><div><b>7°</b>año consecutivo Great Place to Work</div></div></div>` : ""}
    ${analisisDoc(P.analisis)}
-   <div class="pp-sec"><div class="ey">Tu propuesta en una mirada</div><table class="pp-glance"><thead><tr><th></th><th>Producto</th><th class="hide-s">Moneda</th><th class="hide-s">Plazo</th><th>Riesgo</th></tr></thead><tbody>
-    ${items.map(({p},i)=>`<tr><td>${String(i+1).padStart(2,"0")}</td><td><b>${esc(p.nombre)}</b><br><span style="color:var(--paper-ink-2)">${esc(p.cliente.titular)}</span></td><td class="hide-s">${esc(p.cliente.ficha.moneda)}</td><td class="hide-s">${esc(p.cliente.ficha.plazo)}</td><td>${esc(RISK_TXT[p.riesgoNivel])}</td></tr>`).join("")}</tbody></table></div>
+   ${items.length ? `<div class="pp-sec"><div class="ey">Tu propuesta en una mirada</div><table class="pp-glance"><thead><tr><th></th><th>Producto</th><th class="hide-s">Moneda</th><th class="hide-s">Plazo</th><th>Riesgo</th></tr></thead><tbody>
+    ${items.map(({p},i)=>`<tr><td>${String(i+1).padStart(2,"0")}</td><td><b>${esc(p.nombre)}</b><br><span style="color:var(--paper-ink-2)">${esc(p.cliente.titular)}</span></td><td class="hide-s">${esc(p.cliente.ficha.moneda)}</td><td class="hide-s">${esc(p.cliente.ficha.plazo)}</td><td>${esc(RISK_TXT[p.riesgoNivel])}</td></tr>`).join("")}</tbody></table></div>` : ""}
    ${items.map(({it,p},i)=>`<div class="pp-sec pp-item"><div class="pp-n">${String(i+1).padStart(2,"0")}</div><div><div class="ey">${esc(p.nombre)}</div><h3>${esc(p.cliente.titular)}</h3>
     ${it.nota?`<div class="pp-why"><b>Por qué para vos</b>${esc(it.nota)}</div>`:""}
     <p>${esc(p.cliente.queEs)}</p>
@@ -2556,9 +2557,16 @@ function verConversamos(){
 }
 document.addEventListener("focusin", e => { if (e.target.dataset && e.target.dataset.cv !== undefined) { S._cvFoco = true; verConversamos(); } });
 document.addEventListener("focusout", e => { if (e.target.dataset && e.target.dataset.cv !== undefined) { S._cvFoco = false; setTimeout(() => { if (!S._cvFoco) document.querySelectorAll(".slide-wrap.editando").forEach(x => x.classList.remove("editando")); }, 150); } });
+/* Al sumar la presentación institucional, la vista previa va hasta esa parte y la marca un momento. */
+function verInstitucional(sel){
+  setTimeout(() => { const pv = $(sel); if (!pv) return;
+    const ws = [...pv.querySelectorAll(".slide-wrap")], el = pv.querySelector(".pp-neix") || [/Inteligencia Financiera/, /Neix nace en 2008/].map(r => ws.find(w => r.test(w.innerText))).find(Boolean);
+    if (!el) return; el.scrollIntoView({block: "center", behavior: "smooth"}); el.classList.add("inst-marca"); setTimeout(() => el.classList.remove("inst-marca"), 1800);
+    toast("Sumaste la presentación institucional"); }, 120);
+}
 function refreshPreview(){
   const pv = $("#preview"); if (!pv) return;
-  if (!S.prop.items.length) { pv.innerHTML = `<div class="empty" style="background:var(--surface)">La vista previa aparece cuando sumás productos.</div>`; return; }
+  if (!S.prop.items.length && !S.prop.inst) { pv.innerHTML = `<div class="empty" style="background:var(--surface)">La vista previa aparece cuando sumás productos o la presentación institucional.</div>`; return; }
   if (S.propFmt === "pres") {
     if (!S._pzFont) { S._pzFont = 1; cpdFuentes().then(() => refreshPreview()); }
     const top = pv.scrollTop; pv.className = "slides"; pv.innerHTML = deckSlides(propCfg()).map(h => `<div class="slide-wrap">${h}</div>`).join(""); scaleDeck(); pv.scrollTop = top;
@@ -2641,7 +2649,7 @@ function vPresentaciones(){
   const cats = CAT_ORDER.filter(c=>byCat[c]).concat(Object.keys(byCat).filter(c=>!CAT_ORDER.includes(c)));
   return `<div class="page-head"><div><div class="eyebrow">Presentaciones</div><h1>Armá una presentación</h1>
   </div>
-  <div class="btn-row">${P.items.length ? envMenu("pz") : `<button class="btn" disabled>${ico("_mail")}Enviar</button>`}<button class="btn primary" data-act="pzPDF" ${P.items.length?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
+  <div class="btn-row">${P.items.length || P.inst ? envMenu("pz") : `<button class="btn" disabled>${ico("_mail")}Enviar</button>`}<button class="btn primary" data-act="pzPDF" ${P.items.length || P.inst?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
   ${envioAvisoHTML()}
   <div class="pz-grid"><div class="stack">
    <div class="panel stack"><h3 style="margin:0">Para quién</h3>
@@ -2793,7 +2801,7 @@ function deckSlides(cfg){
 function refreshDeck(){
   const d = $("#deck"); if (!d) return;
   if (!S._pzFont) { S._pzFont = 1; cpdFuentes().then(() => refreshDeck()); }
-  if (!S.pz.items.length) { d.innerHTML = `<div class="empty" style="background:var(--surface)">Elegí productos o empezá con una de las selecciones sugeridas.</div>`; const n=$("#pzCount"); if(n) n.textContent="Vista previa"; return; }
+  if (!S.pz.items.length && !S.pz.inst) { d.innerHTML = `<div class="empty" style="background:var(--surface)">La vista previa aparece cuando elegís productos o sumás la presentación institucional.</div>`; const n=$("#pzCount"); if(n) n.textContent="Vista previa"; return; }
   const sl = deckSlides(); d.innerHTML = sl.map(h=>`<div class="slide-wrap">${h}</div>`).join("");
   const n = $("#pzCount"); if (n) n.textContent = `Vista previa · ${sl.length} diapositivas`;
   scaleDeck();
@@ -4007,8 +4015,8 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.eimp && S.ed) { const u = new Set(impKeys(S.ed.p.impuestos)); t.checked ? u.add(t.dataset.eimp) : u.delete(t.dataset.eimp); S.ed.p.impuestos = Object.keys((S.imp && S.imp.tablas) || {}).filter(x => u.has(x)); S.ed.dirty = true; edRefrescar(); return; }
   if (t.id==="fEstado") { S.fEstado = t.value; render(); }
   else if (t.dataset.pzp) { const i = S.pz.items.indexOf(t.dataset.pzp); if (t.checked && i<0) { S.pz.items.push(t.dataset.pzp); uso(t.dataset.pzp, "p"); } if (!t.checked && i>=0) S.pz.items.splice(i,1); pzSave(); render(); }
-  else if (t.id==="pz_inst") { S.pz.inst = t.checked; pzSave(); refreshDeck(); }
-  else if (t.id==="pr_inst") { S.prop.inst = t.checked; persist(); refreshPreview(); }
+  else if (t.id==="pz_inst") { S.pz.inst = t.checked; pzSave(); render(); if (t.checked) verInstitucional("#deck"); }
+  else if (t.id==="pr_inst") { S.prop.inst = t.checked; persist(); render(); if (t.checked) verInstitucional("#preview"); }
   else if (t.id==="pz_area") { S.pz.area = t.value; pzSave(); refreshDeck(); }
   else if (t.id==="patrimonio") { S.cliente.patrimonio = t.value; persist(); render(); }
   else if (t.dataset.s && (t.tagName==="SELECT" || t.type==="checkbox")) { S.simv[S.sim][t.dataset.s] = t.type==="checkbox" ? t.checked : +t.value; $("#simForm").innerHTML = simForm(); calcSim(); }
