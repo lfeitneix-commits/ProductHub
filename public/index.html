@@ -2466,12 +2466,26 @@ function envioAvisoHTML(){
    ${!mailOk && wa ? `<div class="env-it"><span class="env-ic">${ico("_mail")}</span><div><b>Para mail con Gmail</b><span>Al tocar Mail, elegí "Abrir en Gmail": se abre con el destinatario, el asunto y el mensaje, y el PDF se descarga para que lo arrastres.</span></div><a class="btn" href="https://mail.google.com/" target="_blank" rel="noopener">Abrir Gmail</a></div>` : ""}
    ${wa ? `<div class="env-it"><span class="env-ic">${ico("_wa")}</span><div><b>Para WhatsApp, tené instalada la app de WhatsApp en la computadora</b><span>El envío se abre en WhatsApp de escritorio, con la sesión iniciada. Si el navegador pregunta, tocá "Abrir WhatsApp". El PDF se descarga para que lo arrastres al chat.</span></div><a class="btn" href="https://www.whatsapp.com/download" target="_blank" rel="noopener">Descargar WhatsApp</a></div>` : ""}</div>`;
 }
+/* Tus datos de asesor salen de la cuenta con la que entraste: nombre y mail del login; teléfono de la lista de
+   asesores de Gestión o, si no está ahí, el que escribiste la última vez en esta computadora. */
+const MITEL = () => "neix-hub-mitel|" + ((S.me && S.me.email) || "").toLowerCase();
+function misDatos(){
+  if (!S.me || !S.me.email) return null;
+  const mail = S.me.email.toLowerCase(), a = asesoresTodos().find(x => String(x.mail || "").toLowerCase() === mail) || {};
+  let tel = a.tel || S.me.tel || ""; if (!tel) { try { tel = localStorage.getItem(MITEL()) || ""; } catch(_) {} }
+  return {nombre: a.nombre || S.me.nombre || "", mail: S.me.email, tel, area: a.area || ""};
+}
+function completarMisDatos(P, conArea){
+  const d = misDatos(); if (!d) return;
+  if (!P.asesor) { P.asesor = d.nombre; P.mail = P.mail || d.mail; }
+  if (!P.mail && normNom(P.asesor) === normNom(d.nombre)) P.mail = d.mail;
+  if (!P.tel && String(P.mail || "").toLowerCase() === d.mail.toLowerCase()) P.tel = d.tel;
+  if (conArea && !P.area && d.area && AREAS[d.area] && P.mail === d.mail) P.area = d.area;
+}
+function recordarMiTel(P){ if (S.me && S.me.email && String(P.mail || "").toLowerCase() === S.me.email.toLowerCase()) { try { if (P.tel) localStorage.setItem(MITEL(), P.tel); } catch(_) {} } }
 function vPropuesta(){
   const P = S.prop, sug = {};
-  if (!P.asesor && S.me && S.me.email) {   // tus datos salen de tu cuenta (y de la lista de asesores): no hay que tipearlos
-    const a = asesoresTodos().find(x => String(x.mail || "").toLowerCase() === S.me.email.toLowerCase());
-    P.asesor = (a && a.nombre) || S.me.nombre || ""; P.mail = P.mail || S.me.email; P.tel = P.tel || (a && a.tel) || S.me.tel || "";
-  }
+  completarMisDatos(P);
   P.items.forEach(it => { const p = S.byId[it.id]; if (!p) return; p.interno.relacionados.forEach(r => { if (!P.items.some(i=>i.id===r) && S.byId[r]) (sug[r] = sug[r] || []).push(p.nombre); }); });
   return `<div class="page-head"><div><div class="eyebrow">Propuesta</div><h1>Armá la propuesta</h1>
   </div>
@@ -2481,7 +2495,7 @@ function vPropuesta(){
    ${P.analisis ? `<div class="panel ia-prop" style="margin:0"><div><b>Incluye el análisis de cartera</b><span>Hecho el ${fdate(P.analisis.fecha)} desde Cliente. Va antes de los productos.</span></div><button class="btn ghost" data-act="iaPropQuitar">Quitar</button></div>` : ""}
    <div class="panel stack"><h3 style="margin:0">Para quién</h3>
     <label class="f" for="pr_cliente">Cliente<input class="input" id="pr_cliente" data-pf="cliente" value="${esc(P.cliente)}" placeholder="Nombre o razón social"></label>
-    <details class="fold tus-datos"${P.asesor ? "" : " open"}><summary>Tus datos <span class="tiny muted">${P.asesor ? esc([P.asesor, P.mail].filter(Boolean).join(" · ")) : "para la firma"}</span></summary><div class="in stack">
+    <details class="fold tus-datos"${P.asesor ? "" : " open"}><summary>Tus datos <span class="tiny muted">${P.asesor ? esc([P.asesor, P.mail, P.tel].filter(Boolean).join(" · ")) + (P.tel ? "" : " · sumá tu teléfono") : "para la firma"}</span></summary><div class="in stack">
     <label class="f" for="pr_asesor">Asesor<input class="input" id="pr_asesor" data-pf="asesor" value="${esc(P.asesor)}" placeholder="Tu nombre" list="asesoresList" autocomplete="off"></label>${asesoresList()}
     <label class="f" for="pr_mail">Mail<input class="input" id="pr_mail" data-pf="mail" type="email" value="${esc(P.mail||"")}" placeholder="nombre@neix.com.ar"></label>
     <label class="f" for="pr_tel">Teléfono<input class="input" id="pr_tel" data-pf="tel" type="tel" value="${esc(P.tel||"")}" placeholder="+54 9 11 …"></label></div></details>
@@ -2622,7 +2636,7 @@ function revisarSesion(sid){   // si es otra sesión (venció o entró de nuevo)
   try { localStorage.setItem(SID_KEY, sid); } catch(_) {}
 }
 function vPresentaciones(){
-  const P = S.pz, byCat = {};
+  const P = S.pz, byCat = {}; completarMisDatos(P, true);
   S.productos.forEach(p => (byCat[p.categoria] = byCat[p.categoria] || []).push(p));
   const cats = CAT_ORDER.filter(c=>byCat[c]).concat(Object.keys(byCat).filter(c=>!CAT_ORDER.includes(c)));
   return `<div class="page-head"><div><div class="eyebrow">Presentaciones</div><h1>Armá una presentación</h1><p>Los productos que elijas, en el formato de marca. Si querés, sumale la presentación institucional de Neix. Se descarga en PDF.</p></div>
@@ -3952,10 +3966,10 @@ document.addEventListener("input", e => {
   else if (t.id === "faQ") { S.faQ = t.value; faFiltrar(); }
   else if (t.dataset.fd !== undefined && S.fondEd) { S.fondEd[+t.dataset.fd][t.dataset.f] = t.value; }
   else if (t.id === "fdEdQ") { S.fdEdQ = t.value; fdEdFiltrar(); }
-  else if (t.dataset.pz) { S.pz[t.dataset.pz] = t.value;
+  else if (t.dataset.pz) { S.pz[t.dataset.pz] = t.value; if (t.dataset.pz==="tel") recordarMiTel(S.pz);
     if (t.dataset.pz==="asesor") { const a = findAsesor(t.value); if (a && t.value !== a.nombre) { t.value = S.pz.asesor = a.nombre; } if (a) { S.pz.mail = a.mail || ""; S.pz.tel = a.tel || ""; const m = $("#pz_mail"), te = $("#pz_tel"); if (m) m.value = S.pz.mail; if (te) te.value = S.pz.tel; } if (a && AREAS[a.area]) { S.pz.area = a.area; const sel = $("#pz_area"); if (sel) sel.value = a.area; } }
     pzSave(); refreshDeck(); }
-  else if (t.dataset.pf) { S.prop[t.dataset.pf] = t.value;
+  else if (t.dataset.pf) { S.prop[t.dataset.pf] = t.value; if (t.dataset.pf==="tel") recordarMiTel(S.prop);
     if (t.dataset.pf==="asesor") { const a = findAsesor(t.value); if (a) { if (t.value !== a.nombre) t.value = S.prop.asesor = a.nombre; S.prop.mail = a.mail || ""; S.prop.tel = a.tel || ""; delete S.prop.contacto; const m = $("#pr_mail"), te = $("#pr_tel"); if (m) m.value = S.prop.mail; if (te) te.value = S.prop.tel; } }
     persist(); refreshPreview(); }
   else if (t.dataset.pi) { S.prop.items[+t.dataset.pi].nota = t.value; persist(); refreshPreview(); }
