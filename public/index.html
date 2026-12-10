@@ -653,7 +653,7 @@ td:first-child{color:var(--ink)}
 .dif-up{color:var(--ok)} .dif-dn{color:var(--crit)}
 /* Presentaciones */
 .pz-grid{display:grid;grid-template-columns:370px minmax(0,1fr);gap:22px;align-items:start}
-.pz-grid>.stack,.pz-grid .panel,.tus-datos{min-width:0}
+.pz-grid>.stack,.pz-grid .panel,.pr-grid>.stack,.pr-grid .panel,.tus-datos{min-width:0}
 .pz-list{display:grid;gap:4px;max-height:360px;overflow:auto;padding-right:4px}
 .pz-list label{display:flex;gap:10px;align-items:center;font-size:13px;padding:6px 8px;border-radius:8px;cursor:pointer}
 .pz-list label:hover{background:var(--surface-2)}
@@ -2539,8 +2539,8 @@ function propDoc(){
 /* "Lo que conversamos" de la presentación (como "Lo que nos plantearon" en la de Holcim): lo único que se edita en ese formato. */
 function conversamosHTML(){
   const l = S.prop.conversamos || [];
-  return `<div class="panel stack"><div><h3 style="margin:0">Lo que conversamos</h3><p class="tiny muted" style="margin:4px 0 0">Lo que te planteó el cliente, en puntos cortos. Es lo único que se edita en la presentación: la información de los productos sale de las fichas.</p></div>
-    ${l.map((x, i) => `<div class="cv-row"><div class="h"><span class="tiny muted">Punto ${i + 1}</span><button class="btn ghost" type="button" data-act="cvDel" data-v="${i}">Quitar</button></div>
+  return `<div class="panel stack"><div><h3 style="margin:0">Lo que conversamos</h3><p class="tiny muted" style="margin:4px 0 0">Lo que te planteó el cliente, en puntos cortos.</p></div>
+    ${l.map((x, i) => `<div class="cv-row"><div class="h"><span class="tiny muted">Punto ${i + 1}</span><button class="btn ghost icon" type="button" data-act="cvDel" data-v="${i}" aria-label="Quitar el punto ${i + 1}" title="Quitar">${ico("_trash")}</button></div>
       <input class="input" data-cv="${i}" data-f="t" value="${esc(x.t || "")}" placeholder="Título. Ej.: Capital de trabajo de la cadena de valor" aria-label="Título del punto ${i + 1}">
       <textarea class="input" data-cv="${i}" data-f="d" style="min-height:64px" placeholder="Qué te contó. Ej.: Buscan que sus proveedores cobren antes sin sumar deuda al balance." aria-label="Detalle del punto ${i + 1}">${esc(x.d || "")}</textarea></div>`).join("")}
     ${l.length < 6 ? `<button class="btn" type="button" data-act="cvAdd" style="justify-self:start">${ico("_plus")}Agregar punto</button>` : `<span class="tiny muted">Hasta 6 puntos.</span>`}</div>`;
