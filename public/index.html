@@ -1169,8 +1169,9 @@ function vSoluciones(){
    </div>
   <div class="search">${ico("_search")}<input class="input" id="q" type="search" placeholder="Buscá productos, instructivos o simuladores" value="${esc(S.q)}" aria-label="Buscar productos, instructivos o simuladores" autocomplete="off"></div>
   ${otrosResultadosHTML()}
+  <div class="needs grupos" role="group" aria-label="Grupo de productos">${GRUPOS.map(([g]) => { const n = sinGrupo.filter(p => grupoP(p) === g).length;
+    return `<button class="need" data-act="fGrupo" data-v="${esc(g)}" aria-pressed="${S.fGrupo === g}"><span class="ic">${ico(GRUPO_ICO[g])}</span><b>${esc(g)}</b><span class="n">${n} ${n === 1 ? "producto" : "productos"}</span></button>`; }).join("")}</div>
   <div class="filters">
-   <div class="frow"><span class="lbl">Tipo</span><div class="chips scroll">${[["","Todos"]].concat(GRUPOS.map(([g]) => [g, g])).map(([g,t]) => { const n = g ? sinGrupo.filter(p => grupoP(p) === g).length : 0; return (g && !n) ? "" : `<button class="chip" data-act="fGrupo" data-v="${esc(g)}" aria-pressed="${(S.fGrupo||"") === g}">${esc(t)}</button>`; }).join("")}</div></div>
    <div class="frow"><span class="lbl">Unidad</span><div class="chips scroll">${[["","Todas"]].concat(Object.keys(UNI).map(u=>[u, u==="Mercado de Capitales"?"Mesa · Mercado de Capitales":u])).map(([u,t])=>`<button class="chip${u?" uchip":""}" style="--u:${UNI_COLOR[u]||"#999"}" data-act="fUnidad" data-v="${esc(u)}" aria-pressed="${S.fUnidad===u}">${esc(t)}</button>`).join("")}<button class="chip favchip" data-act="fFav" aria-pressed="${!!S.fFav}" title="${S.fav.length ? "Ver solo tus favoritos" : "Marcá productos con la estrella para verlos acá"}">${ico("_star")}Favoritos${S.fav.length ? ` · ${S.fav.filter(id => S.byId[id]).length}` : ""}</button></div></div>
    ${any ? `<div class="rescount"><span>${list.length} ${list.length===1?"resultado":"resultados"}${S.q.trim() ? ` para <b>“${esc(S.q.trim())}”</b> <button class="qchip" data-act="qClear" aria-label="Borrar la búsqueda">✕ Borrar búsqueda</button>` : ""}</span><span class="btn-row">
 
