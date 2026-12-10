@@ -1202,7 +1202,7 @@ function vProducto(id){
   const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]].concat(p.recomendaciones || p.id === "bonos-soberanos" ? [["reco","Recomendaciones"]] : []).concat((Array.isArray(p.instructivos) ? p.instructivos.length : INST_FICHA[p.id]) ? [["inst","Instructivos"]] : []);
   if (!tabs.some(t => t[0] === S.view)) S.view = "cliente";
   const conOP = !((p.sinOnePager && !p.onePager) || (p.onePagers || []).length);
-  return `<div class="p-hero"><div style="min-width:0"><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
+  return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
    <h1 class="p-tit">${esc(p.nombre)}${favBtn(p.id)}</h1>${p.subtitulo ? `<p class="p-sub">${esc(p.subtitulo)}</p>` : ""}</div>
    <div style="min-width:0"><div class="units" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">${units(p)}</div><p class="lead">${esc(p.cliente.titular)}<span>${esc(p.cliente.bajada)}</span></p>
    <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button></div></div></div>
