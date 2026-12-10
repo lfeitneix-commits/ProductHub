@@ -5,7 +5,7 @@ import { buscarFA, guardarPermisoMail } from "../../lib/datos.js";
 import { CFG, GOOGLE, SESION, ESTADO, MAIL, SCOPE_MAIL, DIAS_SESION, segundosHastaFinDelDia, azar, firmar, verificar, leerCookie, decodificarJWT, cookie, origen, habilitado, cifrar, cookieMail } from "../../lib/auth.js";
 
 const pagina = (res, status, titulo, texto) => enviarPagina(res, status, {
-  eyebrow: "Acceso", titulo, texto,
+  titulo, texto,
   boton: { href: "/api/auth/ingresar", texto: "Volver a intentar" },
   links: [{ href: "/api/auth/login?cuenta=1", texto: "Entrar con otra cuenta" }],
 });
