@@ -562,6 +562,12 @@ main{max-width:1180px;padding-block:0 0}
 .p-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 56px;align-items:end}
 .p-hero h1{font-size:clamp(34px,4.2vw,52px);line-height:1.02;margin:18px 0 0}
 .back{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line-2);color:var(--ink-2);border-radius:999px;padding:5px 12px 5px 9px;font:inherit;font-size:12.5px;cursor:pointer;margin-bottom:14px} .back:hover{color:var(--ink);border-color:var(--ink-3)} .back svg{width:15px;height:15px}
+.p-tit .fav{display:inline-flex;vertical-align:middle;margin:0 0 .12em 12px;position:relative;top:-.05em}
+.envdd{position:relative}.envdd>summary{list-style:none;cursor:pointer}.envdd>summary::-webkit-details-marker{display:none}
+.envdd-m{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;display:grid;min-width:190px}
+.envdd-m button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}.envdd-m button:hover{background:var(--line)}
+.sugerir{margin:36px 0 8px;border-top:1px solid var(--line);padding-top:18px}.sugerir>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)}.sugerir>summary::-webkit-details-marker{display:none}.sugerir>summary:hover{color:var(--ink)}
+.sugerir-in{max-width:560px;margin-top:12px}
 .p-hero .back{border-color:rgba(255,255,255,.22);color:var(--dark-2)} .p-hero .back:hover{color:var(--dark-ink);border-color:rgba(255,255,255,.5)}
 .p-hero .crumb{margin:0 0 22px;color:var(--dark-2)} .p-hero .crumb a{color:var(--dark-2)} .p-hero .crumb a:hover{color:var(--dark-ink)}
 .p-hero .units .utag{background:rgba(255,255,255,.08);color:var(--dark-2)}
@@ -1189,14 +1195,15 @@ function vProducto(id){
   const e = estadoDe(p), inProp = S.prop.items.some(i=>i.id===id);
   const tabs = [["cliente","Para el cliente"],["interno","Para el asesor"]].concat(p.recomendaciones || p.id === "bonos-soberanos" ? [["reco","Recomendaciones"]] : []).concat((Array.isArray(p.instructivos) ? p.instructivos.length : INST_FICHA[p.id]) ? [["inst","Instructivos"]] : []);
   if (!tabs.some(t => t[0] === S.view)) S.view = "cliente";
-  return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
-   <span class="kicker">${esc(p.categoria)}</span><h1>${esc(p.nombre)}</h1>${p.subtitulo ? `<p class="p-sub">${esc(p.subtitulo)}</p>` : ""}</div>
+  const conOP = !((p.sinOnePager && !p.onePager) || (p.onePagers || []).length);
+  return `<div class="p-hero"><div style="min-width:0"><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
+   <h1 class="p-tit">${esc(p.nombre)}${favBtn(p.id)}</h1>${p.subtitulo ? `<p class="p-sub">${esc(p.subtitulo)}</p>` : ""}</div>
    <div style="min-width:0"><div class="units" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">${units(p)}</div><p class="lead">${esc(p.cliente.titular)}<span>${esc(p.cliente.bajada)}</span></p>
-   <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button>${favBtn(p.id, true)}</div></div></div>
+   <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button></div></div></div>
   <div class="p-bar"><div class="seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${t}</button>`).join("")}</div>
-   <div class="btn-row">${(p.sinOnePager && !p.onePager) || (p.onePagers || []).length ? "" : `<button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Mail</button>`}${PROD_SIM[p.id]?`<button class="btn" data-act="irSim">${ico("_calc")}Simular</button>`:""}</div></div>
-  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : S.view==="reco" ? recoHTML() : S.view==="inst" ? instFichaHTML(p) : playbook(p), lado = S.view==="reco" || S.view==="inst" ? "" : aside(p, e, S.view==="cliente");
-     return lado ? `<div class="p-grid"><div style="min-width:0">${cuerpo}</div>${lado}</div>` : `<div class="p-grid full"><div style="min-width:0">${cuerpo}</div></div>`; })()}`;
+   <div class="btn-row">${conOP ? `<details class="envdd"><summary class="btn">${ico("_mail")}Enviar</summary><div class="envdd-m"><button data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}Por WhatsApp</button><button data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Por mail</button></div></details><button class="btn" data-act="opVer" data-id="${p.id}">${ico("_doc")}One pager</button>` : ""}${PROD_SIM[p.id] && S.view === "interno" ? `<button class="btn" data-act="irSim">${ico("_calc")}Simular</button>` : ""}</div></div>
+  ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : S.view==="reco" ? recoHTML() : S.view==="inst" ? instFichaHTML(p) : playbook(p), lado = S.view==="interno" ? aside(p, e, false) : "", pieNota = S.view==="cliente" ? sugerirHTML(p) : "";
+     return lado ? `<div class="p-grid"><div style="min-width:0">${cuerpo}</div>${lado}</div>` : `<div class="p-grid full"><div style="min-width:0">${cuerpo}${pieNota}</div></div>`; })()}`;
 }
 /* Columna lateral de la ficha. La nota para Marketing va en "Para el cliente"; en las otras pestañas, solo los pendientes del relevamiento (editores). */
 function aside(p, e, conNota){
@@ -1207,26 +1214,27 @@ function aside(p, e, conNota){
   const obs = S.canEdit && p.observaciones.length ? `<details class="warnbox"><summary>${p.observaciones.length} pendientes del relevamiento</summary><ul class="clean small">${p.observaciones.map(o=>`<li>${esc(o)}</li>`).join("")}</ul></details>` : "";
   return nota || obs ? `<aside class="aside">${nota}${obs}</aside>` : "";
 }
+/* "Sugerir un cambio": nota para Marketing sobre la ficha, al final de "Para el cliente". */
+function sugerirHTML(p){
+  return `<details class="sugerir"><summary>${ico("_send")}Sugerir un cambio</summary><div class="sugerir-in"><p class="small muted" style="margin:0 0 10px">¿Cambió un dato, falta algo o un cliente preguntó por algo? Dejá una nota sobre esta ficha.</p>
+   <div style="display:grid;gap:8px">${(p.onePagers || []).length ? `<select class="input" id="mkOp" aria-label="Sobre qué one pager es la nota"><option value="">¿Sobre qué one pager?</option>${p.onePagers.map(o => `<option>${esc(o.titulo)}</option>`).join("")}<option>General (toda la ficha)</option></select>` : ""}<textarea class="input" id="mkNota" placeholder="Ej.: cambió el mínimo, falta un dato, un cliente preguntó por…" aria-label="Nota sobre esta ficha"></textarea>
+   <div><button class="btn" data-act="notaMkt" data-id="${p.id}">Enviar nota</button></div></div></div></details>`;
+}
 function facts(f){ return `<dl class="facts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Riesgo",f.riesgo],["Monto",f.minimo],["Liquidez",f.liquidez],["Dónde opera",f.mercado]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`; }
 function clienteView(p){
   if ((p.onePagers || []).length) return onePagersHTML(p);
-  const o = p.onePager;
-  if (!o && p.sinOnePager) return "";   // fichas sin one pager (por ejemplo, NEIX Connect)
-  if (!o) return `<div class="opstrip"><div><b>One pager</b><span>Armado con el contenido de esta ficha</span></div><span class="btn-row"><button class="btn ghost" data-act="opVer" data-id="${p.id}">Ver one pager</button><button class="btn" data-act="dlOnePager" data-id="${p.id}">${ico("_dl")}Descargar PDF</button></span></div>${onePager(p)}`;
-  return `<div class="opstrip"><div><b>One pager oficial</b></div><span class="btn-row"><button class="btn ghost" data-act="opVer" data-id="${p.id}">Ver one pager</button><button class="btn" data-act="dlPdf" data-id="${p.id}">${ico("_dl")}Descargar PDF</button></span></div>${onePager(p)}`;
+  if (!p.onePager && p.sinOnePager) return "";   // fichas sin one pager (por ejemplo, NEIX Connect)
+  return onePager(p);
 }
 function onePager(p){
   const c = p.cliente, f = c.ficha;
   return `<div class="x1">
-   <dl class="xf">${[["Moneda",f.moneda],["Plazo",f.plazo],["Riesgo",f.riesgo],["Dónde opera",f.mercado]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-   <section class="xsplit"><h2>Para quién</h2><div class="t"><p>${esc(c.paraQuien)}</p>${c.aTener[0]?`<p class="note">${esc(c.aTener[0])}</p>`:""}</div></section>
-   <section class="xsplit"><h2>De qué se trata</h2><div class="t"><p>${esc(c.queEs)}</p><p class="small"><b style="color:var(--ink);font-weight:500">Monto</b> ${esc(f.minimo)} · <b style="color:var(--ink);font-weight:500">Liquidez</b> ${esc(f.liquidez)}</p></div></section>
+   <dl class="xf">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Riesgo",f.riesgo]].filter(([k,v]) => v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+   <section class="xsplit"><h2>Para quién</h2><div class="t"><p>${esc(c.paraQuien)}</p></div></section>
+   <section class="xsplit"><h2>De qué se trata</h2><div class="t"><p>${esc(c.queEs)}</p></div></section>
    ${(c.lineas || []).length ? `<section class="xsplit"><h2>${esc(c.lineasTitulo || "Qué incluye")}</h2><div class="t"><div class="xlin">${c.lineas.map(l => `<div><b>${esc(l[0])}</b><span>${esc(l[1])}</span>${l[2] ? `<em>${esc(l[2])}</em>` : ""}</div>`).join("")}</div>${(c.bancos || []).length ? `<p class="small" style="margin-top:12px"><b style="color:var(--ink);font-weight:500">Con</b> ${esc(c.bancos.join(" · "))}</p>` : ""}</div></section>` : ""}
    <section class="xbox"><div><span class="ic">${ico(p.categoria)}</span><h2>Ventajas</h2></div><div class="xben">${c.beneficios.map(b=>`<div><b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join("")}</div></section>
-   <section class="xsplit"><h2>Cómo funciona</h2><ol class="xsteps">${c.comoFunciona.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol></section>
-   ${impKeys(p.impuestos).length ? `<section class="xtax"><div class="xtax-h"><h2>Tratamiento impositivo</h2><div><p class="small muted" style="margin-bottom:10px">Por instrumento, tipo de persona e ingreso.</p><div class="seg">${["Persona física","Persona jurídica"].map(x=>`<button data-act="persona" data-v="${x}" aria-pressed="${S.persona===x}">${x}</button>`).join("")}</div></div></div>
-     ${impKeys(p.impuestos).map(k=>taxTable(k, S.persona, true)).join("")}<p class="tiny muted" style="margin-top:12px">Información orientativa. Consultá tu caso con tu asesor impositivo.</p></section>` : ""}
-   <section class="xsplit"><h2>Lo que tenés que saber</h2><div class="t"><ul class="clean" style="font-size:14.5px">${c.aTener.map(a=>`<li>${esc(a)}</li>`).join("")}</ul><div class="xneix"><div class="eyebrow" style="margin-bottom:6px">En Neix</div>${esc(c.enNeix)}</div></div></section>
+   ${c.enNeix ? `<section class="xsplit"><h2>En Neix</h2><div class="t"><p>${esc(c.enNeix)}</p></div></section>` : ""}
   </div>`;
 }
 /* Cuadro impositivo (encuadre fiscal 2024): filas [persona, ingreso, Ganancias, Bienes Personales].
@@ -1498,6 +1506,7 @@ function playbook(p){
    ${(i.operacion || []).filter(Boolean).length ? `<div class="panel"><h3>Cómo es la operación</h3><ul class="clean oper">${i.operacion.filter(Boolean).map(x => { const m = String(x).match(/^([^:]{2,40}):\s+(.*)$/); return `<li>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(x)}</li>`; }).join("")}</ul></div>` : ""}
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
    ${curvasHTML(i)}${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
+   ${(p.cliente.aTener || []).filter(Boolean).length ? `<div class="panel"><h3>A tener en cuenta</h3>${li(p.cliente.aTener.filter(Boolean))}</div>` : ""}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
    <div><div class="panel"><h3>Encaje</h3><dl class="kv"><dt>Clientes</dt><dd>${p.match.tipos.map(t=>TIPO[t]).join(", ")}</dd><dt>Objetivos</dt><dd>${p.match.objetivos.map(o=>OBJ[o]).join(", ")}</dd><dt>Mínimo</dt><dd>${p.match.minimoUSD?usd(p.match.minimoUSD):"Sin mínimo relevante"}</dd></dl></div></div>
 
@@ -1812,7 +1821,7 @@ async function notaMkt(id){
     S.notas.unshift({id: j.id || Date.now().toString(36), producto:id, productoNombre: nombre, texto:t, fecha:new Date().toISOString(), autor: S.me ? S.me.email : "", autorNombre: S.me ? S.me.nombre || "" : "", enviada:true});
     pendBadge(); toast("Nota enviada. ¡Gracias!");
   } catch(e) { toast("No pudimos enviar la nota. Probá de nuevo en un rato."); }
-  if (b) { b.disabled = false; b.textContent = "Enviar"; }
+  if (b) { b.disabled = false; b.textContent = "Enviar nota"; }
 }
 async function validar(id){
   if (!S.db) return;
@@ -3762,6 +3771,7 @@ function historialHTML(abierto){
 
 /* ── Eventos ── */
 document.addEventListener("click", e => {
+  document.querySelectorAll("details.envdd[open]").forEach(d => { if (!d.contains(e.target) || e.target.closest(".envdd-m [data-act]")) d.open = false; });
   const fila = e.target.closest(".ges-tabla tr[data-href]"); if (fila && !e.target.closest("a,button")) { location.hash = fila.dataset.href; return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, v = b.dataset.v, id = b.dataset.id;
