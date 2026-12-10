@@ -12,7 +12,7 @@ export default function handler(req, res) {
     links: [{ href: "/api/auth/ingresar", texto: "Entrar con otra cuenta" }],
   });
   enviarPagina(res, 200, {
-    titulo: "Ingresá al Hub",
+    titulo: "Ingresá al Hub de Productos",
     boton: { href: "/api/auth/login?next=" + encodeURIComponent(destino), texto: "Entrar con Microsoft", microsoft: true },
     boton2: hayGoogle() ? { href: "/api/auth/login?prov=google&next=" + encodeURIComponent(destino), texto: "Entrar con Google", google: true } : null,
     links: [{ href: "/api/auth/login?cuenta=1&next=" + encodeURIComponent(destino), texto: "Entrar con otra cuenta" }],
