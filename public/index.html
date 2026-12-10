@@ -370,7 +370,8 @@ th.fds-th:not(.r) button{margin:-4px 0 -4px -9px}
 @media (max-width:640px){.reco-top{grid-template-columns:1fr}}
 .curvas-v{width:100%;border-radius:var(--r);background:#000;display:block;margin-top:4px}
 .fds-cr{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:14px 0;padding:14px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);text-decoration:none}.fds-cr>span:first-child{display:grid;gap:3px}.fds-cr b{font-weight:500;font-size:15px}.fds-cr .small{opacity:.8}.fds-cr-go{white-space:nowrap;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;background:var(--bg);color:var(--ink)}.fds-cr:hover .fds-cr-go{opacity:.9}
-.pb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pb3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fold-p>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}.fold-p>summary::-webkit-details-marker{display:none}.fold-p>summary h3{margin:0;display:flex;align-items:center;gap:8px}.fold-p[open]>summary .tiny{display:none}
 .pb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .warnbox{background:var(--warn-bg);border-radius:var(--r);padding:12px 16px}
 .warnbox summary{cursor:pointer;color:var(--warn);font-weight:700;font-size:12.5px;letter-spacing:.04em}
@@ -1098,7 +1099,7 @@ function render(anim){
   app.innerHTML = `<div class="${anim?"view":""}">${html}</div>`;
   footer(r);
   if (document.querySelector("[data-portada]")) setTimeout(instPortadas, 0);   // portada automática de los instructivos en PDF
-  if ($("#simOut")) { calcSim(); if (S.simScroll) { S.simScroll = false; setTimeout(() => { const el = $("#simProd"); if (el) el.scrollIntoView({block: "start"}); }, 50); } }   // simulador dentro de la ficha (Cheques y FAL)
+  if ($("#simOut")) { calcSim(); if (S.simScroll) { S.simScroll = false; setTimeout(() => { const el = $("#simProd"); if (el) { el.open = S.simAbierto = true; } if (el) el.scrollIntoView({block: "start"}); }, 50); } }   // simulador dentro de la ficha (Cheques y FAL)
   if (r === "propuesta") refreshPreview();
   if (r === "presentaciones") { refreshDeck(); pzFiltrar(); }
   if (r === "gestion") { gesFiltrar(); fdEdFiltrar(); faFiltrar(); }
@@ -1201,7 +1202,7 @@ function vProducto(id){
    <div style="min-width:0"><div class="units" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">${units(p)}</div><p class="lead">${esc(p.cliente.titular)}<span>${esc(p.cliente.bajada)}</span></p>
    <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button></div></div></div>
   <div class="p-bar"><div class="seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${t}</button>`).join("")}</div>
-   <div class="btn-row">${conOP ? `<details class="envdd"><summary class="btn">${ico("_mail")}Enviar</summary><div class="envdd-m"><button data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}Por WhatsApp</button><button data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Por mail</button></div></details><button class="btn" data-act="opVer" data-id="${p.id}">${ico("_doc")}One pager</button>` : ""}${PROD_SIM[p.id] && S.view === "interno" ? `<button class="btn" data-act="irSim">${ico("_calc")}Simular</button>` : ""}</div></div>
+   <div class="btn-row">${conOP ? `<details class="envdd"><summary class="btn">${ico("_mail")}Enviar</summary><div class="envdd-m"><button data-act="share" data-v="wa" data-k="op" data-id="${p.id}">${ico("_wa")}Por WhatsApp</button><button data-act="share" data-v="mail" data-k="op" data-id="${p.id}">${ico("_mail")}Por mail</button></div></details><button class="btn" data-act="opVer" data-id="${p.id}">${ico("_doc")}One pager</button>` : ""}</div></div>
   ${(() => { const cuerpo = S.view==="cliente" ? clienteView(p) : S.view==="reco" ? recoHTML() : S.view==="inst" ? instFichaHTML(p) : playbook(p), lado = S.view==="interno" ? aside(p, e, false) : "", pieNota = S.view==="cliente" ? sugerirHTML(p) : "";
      return lado ? `<div class="p-grid"><div style="min-width:0">${cuerpo}</div>${lado}</div>` : `<div class="p-grid full"><div style="min-width:0">${cuerpo}${pieNota}</div></div>`; })()}`;
 }
@@ -1501,14 +1502,13 @@ function playbook(p){
   const i = p.interno, f = p.cliente.ficha, li = a => a && a.length ? `<ul class="clean small">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small muted">Sin cargar.</p>`;
   return `<div class="pb">
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1]?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
-    <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)} ${esc(RISK_TXT[p.riesgoNivel])}</span></div></div>
+    <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)}</span></div></div>
+   <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div>${(p.cliente.aTener || []).filter(Boolean).length ? `<div class="panel"><h3>A tener en cuenta</h3>${li(p.cliente.aTener.filter(Boolean))}</div>` : ""}</div>
+   ${impProductoHTML(p)}
+   ${curvasHTML(i)}${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}
    ${simProdHTML(p)}
    ${(i.operacion || []).filter(Boolean).length ? `<div class="panel"><h3>Cómo es la operación</h3><ul class="clean oper">${i.operacion.filter(Boolean).map(x => { const m = String(x).match(/^([^:]{2,40}):\s+(.*)$/); return `<li>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(x)}</li>`; }).join("")}</ul></div>` : ""}
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
-   ${curvasHTML(i)}${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}${impProductoHTML(p)}
-   ${(p.cliente.aTener || []).filter(Boolean).length ? `<div class="panel"><h3>A tener en cuenta</h3>${li(p.cliente.aTener.filter(Boolean))}</div>` : ""}
-   <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div><div class="panel"><h3>Qué preguntar</h3>${li(i.preguntas)}</div></div>
-   <div><div class="panel"><h3>Encaje</h3><dl class="kv"><dt>Clientes</dt><dd>${p.match.tipos.map(t=>TIPO[t]).join(", ")}</dd><dt>Objetivos</dt><dd>${p.match.objetivos.map(o=>OBJ[o]).join(", ")}</dd><dt>Mínimo</dt><dd>${p.match.minimoUSD?usd(p.match.minimoUSD):"Sin mínimo relevante"}</dd></dl></div></div>
 
   </div>`;
 }
@@ -2106,8 +2106,8 @@ const PROD_SIM = {cheques: ["cpd", "Cheques: Neix vs. banco"], fal: ["fal", "Sim
 function simProdHTML(p){
   const m = PROD_SIM[p.id]; if (!m) return "";
   S.sim = m[0];
-  return `<div class="panel sim-prod" id="simProd"><h3>${esc(m[1])}</h3><p class="small muted" style="margin:-4px 0 14px">Las tasas son de ejemplo: confirmalas con la Mesa antes de compartir.</p>
-    <div class="sim"><div class="panel stack" id="simForm">${simForm()}</div><div id="simOut" style="min-width:0"></div></div></div>`;
+  return `<details class="panel sim-prod fold-p" id="simProd"${S.simAbierto ? " open" : ""}><summary><h3>${ico("_calc")}Simulador: ${esc(m[1].replace(/^Simulador\s+/i, ""))}</h3><span class="tiny muted">Abrir</span></summary><p class="small muted" style="margin:10px 0 14px">Las tasas son de ejemplo: confirmalas con la Mesa antes de compartir.</p>
+    <div class="sim"><div class="panel stack" id="simForm">${simForm()}</div><div id="simOut" style="min-width:0"></div></div></details>`;
 }
 function vSimuladores(){
   const tabs = [["caucion","Caución"],["descuento","Descuento de documentos"],["cpd","Cheques: Neix vs. banco"],["fal","FAL"]];
@@ -3770,6 +3770,7 @@ function historialHTML(abierto){
 }
 
 /* ── Eventos ── */
+document.addEventListener("toggle", e => { if (e.target && e.target.id === "simProd") S.simAbierto = e.target.open; }, true);   // el simulador de la ficha sigue abierto al recalcular
 document.addEventListener("click", e => {
   document.querySelectorAll("details.envdd[open]").forEach(d => { if (!d.contains(e.target) || e.target.closest(".envdd-m [data-act]")) d.open = false; });
   const fila = e.target.closest(".ges-tabla tr[data-href]"); if (fila && !e.target.closest("a,button")) { location.hash = fila.dataset.href; return; }
@@ -3903,7 +3904,7 @@ document.addEventListener("click", e => {
   else if (a==="pzClear") { S.pz.items = []; pzSave(); render(); }
   else if (a==="pzPDF") pzPDF();
   else if (a==="simIr") { S.view = "interno"; S.simScroll = true; }   // el link navega a la ficha; al dibujarla baja al simulador
-  else if (a==="irSim") { S.view = "interno"; render(); const el = $("#simProd"); if (el) el.scrollIntoView({behavior: "smooth", block: "start"}); }
+  else if (a==="irSim") { S.view = "interno"; render(); S.simAbierto = true; const el = $("#simProd"); if (el) el.open = true; if (el) el.scrollIntoView({behavior: "smooth", block: "start"}); }
   else if (a==="fav") { e.preventDefault(); e.stopPropagation(); favToggle(id); }
   else if (a==="instEnviar") instEnviar(+v);
   else if (a==="instEnviarGo") instEnviarGo();
@@ -4078,7 +4079,7 @@ function impProductoHTML(p){
   if (!ks.length) return "";
   return `<div class="panel imp-p"><div class="imp-h"><h3>Tratamiento impositivo</h3><a class="tiny" href="#impuestos">Ver el cuadro completo →</a></div>
     <p class="small muted" style="margin:-4px 0 10px">${["cheques", "pagares", "on-emision", "facturas-fce"].includes(p.id) ? "Cómo tributa para quien invierte en el instrumento." : "Cómo tributa según quién invierte."}</p>
-    ${ks.map(impTablaInstrumento).join("")}${impNota}
+    ${ks.map(impTablaInstrumento).join("")}<p class="tiny muted imp-nota">Orientativo: que lo confirme el contador del cliente.</p>
     <details class="fold imp-det"><summary>Detalle por tipo de ingreso</summary><div class="in">${ks.map(k => taxTable(k, null, false)).join("")}</div></details></div>`;
 }
 function impFiltrar(){
