@@ -1072,6 +1072,7 @@ window.addEventListener("hashchange", () => {
     S.ed = null;
   }
   if (S.envio || $("#shm")) cerrarEnvio();
+  if (location.hash === "#instructivos") S.instSec = "";   // al entrar a Instructivos arranca en el primero (onboarding)
   if (rutaActual !== null) scrollPos[rutaActual] = window.scrollY;
   const r = route(), y = volviendo ? (scrollPos[r] || 0) : 0;
   prevRoute = volviendo ? null : rutaActual; volviendo = false; rutaActual = r;
@@ -3624,7 +3625,7 @@ function instFichaHTML(p){
 function vInstructivos(){
   const l = (S.instructivos || []).map((x, i) => ({x, i, u: instUrl(x)})).filter(o => !o.x.oculto);
   const tarjeta = instTarjeta;
-  const sec = INST_SECCIONES.some(x => x[0] === S.instSec) ? S.instSec : "plataformas", actual = INST_SECCIONES.find(x => x[0] === sec), xs = l.filter(o => seccionInst(o.x) === sec);
+  const sec = INST_SECCIONES.some(x => x[0] === S.instSec) ? S.instSec : INST_SECCIONES[0][0], actual = INST_SECCIONES.find(x => x[0] === sec), xs = l.filter(o => seccionInst(o.x) === sec);
   const botones = `<div class="needs inst-tabs" role="tablist" aria-label="Tipo de instructivo">${INST_SECCIONES.map(([k, t]) =>
     `<button class="need" role="tab" data-act="instSec" data-v="${k}" aria-pressed="${sec === k}"><span class="ic">${ico(k === "bancos" ? "Productos bancarios" : k === "onboarding" ? "_cli" : "_inst")}</span><b>${esc(t)}</b></button>`).join("")}</div>`;
   const secs = botones + `<section class="inst-sec">${!xs.length ? `<div class="empty">Todavía no hay instructivos en esta sección.</div>`
