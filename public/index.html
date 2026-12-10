@@ -566,7 +566,10 @@ main{max-width:1180px;padding-block:0 0}
 .p-tit .fav{display:inline-flex;vertical-align:middle;margin:0 0 .12em 12px;position:relative;top:-.05em}
 .envdd{position:relative}.envdd>summary{list-style:none;cursor:pointer}.envdd>summary::-webkit-details-marker{display:none}
 .envdd-m{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;display:grid;min-width:190px}
+.page-head .envdd-m{top:auto;bottom:calc(100% + 6px);left:0;right:auto}   /* la cabecera oscura recorta lo que sobresale abajo: el menú se abre hacia arriba */
 .envdd-m button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}.envdd-m button:hover{background:var(--line)}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit;justify-self:start}.linkbtn:hover{color:var(--ink)}.linkbtn .ico{width:14px;height:14px}
+.tus-datos>summary{display:flex;gap:10px;align-items:baseline;white-space:nowrap;min-width:0}.tus-datos>summary .tiny{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .sugerir{margin:36px 0 8px;border-top:1px solid var(--line);padding-top:18px}.sugerir>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)}.sugerir>summary::-webkit-details-marker{display:none}.sugerir>summary:hover{color:var(--ink)}
 .sugerir-in{max-width:560px;margin-top:12px}
 .p-hero .back{border-color:rgba(255,255,255,.22);color:var(--dark-2)} .p-hero .back:hover{color:var(--dark-ink);border-color:rgba(255,255,255,.5)}
@@ -1215,6 +1218,7 @@ function aside(p, e, conNota){
   const obs = S.canEdit && p.observaciones.length ? `<details class="warnbox"><summary>${p.observaciones.length} pendientes del relevamiento</summary><ul class="clean small">${p.observaciones.map(o=>`<li>${esc(o)}</li>`).join("")}</ul></details>` : "";
   return nota || obs ? `<aside class="aside">${nota}${obs}</aside>` : "";
 }
+const envMenu = (k, id) => `<details class="envdd"><summary class="btn">${ico("_mail")}Enviar</summary><div class="envdd-m"><button data-act="share" data-v="wa" data-k="${k}"${id ? ` data-id="${id}"` : ""}>${ico("_wa")}Por WhatsApp</button><button data-act="share" data-v="mail" data-k="${k}"${id ? ` data-id="${id}"` : ""}>${ico("_mail")}Por mail</button></div></details>`;
 /* "Sugerir un cambio": nota para Marketing sobre la ficha, al final de "Para el cliente". */
 function sugerirHTML(p){
   return `<details class="sugerir"><summary>${ico("_send")}Sugerir un cambio</summary><div class="sugerir-in"><p class="small muted" style="margin:0 0 10px">¿Cambió un dato, falta algo o un cliente preguntó por algo? Dejá una nota sobre esta ficha.</p>
@@ -2455,8 +2459,8 @@ function avisoInicio(){
 }
 /* Aviso "antes de enviar": WhatsApp de escritorio en la computadora y el envío por Outlook habilitado de entrada (así no se corta el trabajo). */
 function envioAvisoHTML(){
-  const wa = !esCelular(), mailOk = S.me && S.me.email && S.me.rol !== "fa", habil = mailOk && S.me.mail;
-  if (!wa && (!mailOk || habil)) return "";
+  const wa = false, mailOk = S.me && S.me.email && S.me.rol !== "fa", habil = mailOk && S.me.mail;   // solo se muestra si falta habilitar Outlook
+  if (!mailOk || habil) return "";
   const next = encodeURIComponent(location.pathname + location.hash);
   return `<div class="env-av">${mailOk ? `<div class="env-it${habil ? " ok" : ""}"><span class="env-ic">${ico("_mail")}</span><div><b>${habil ? "Envío por Outlook habilitado" : "Antes de empezar: habilitá el envío por Outlook"}</b><span>${habil ? `Los mails salen desde tu casilla (${esc(S.me.email)}) con el PDF adjunto y quedan en tus Enviados.` : "Hacelo ahora, antes de armar la propuesta: Microsoft te pide permiso una sola vez y volvés acá. Lo que tengas armado se conserva."}</span></div>${habil ? "" : `<a class="btn primary" href="/api/auth/login?mail=1&next=${next}">${ico("_mail")}Habilitar Outlook</a>`}</div>` : ""}
    ${!mailOk && wa ? `<div class="env-it"><span class="env-ic">${ico("_mail")}</span><div><b>Para mail con Gmail</b><span>Al tocar Mail, elegí "Abrir en Gmail": se abre con el destinatario, el asunto y el mensaje, y el PDF se descarga para que lo arrastres.</span></div><a class="btn" href="https://mail.google.com/" target="_blank" rel="noopener">Abrir Gmail</a></div>` : ""}
@@ -2464,26 +2468,32 @@ function envioAvisoHTML(){
 }
 function vPropuesta(){
   const P = S.prop, sug = {};
+  if (!P.asesor && S.me && S.me.email) {   // tus datos salen de tu cuenta (y de la lista de asesores): no hay que tipearlos
+    const a = asesoresTodos().find(x => String(x.mail || "").toLowerCase() === S.me.email.toLowerCase());
+    P.asesor = (a && a.nombre) || S.me.nombre || ""; P.mail = P.mail || S.me.email; P.tel = P.tel || (a && a.tel) || S.me.tel || "";
+  }
   P.items.forEach(it => { const p = S.byId[it.id]; if (!p) return; p.interno.relacionados.forEach(r => { if (!P.items.some(i=>i.id===r) && S.byId[r]) (sug[r] = sug[r] || []).push(p.nombre); }); });
   return `<div class="page-head"><div><div class="eyebrow">Propuesta</div><h1>Armá la propuesta</h1>
-  <p class="muted">Sumá productos, contá por qué tienen sentido para este cliente y exportala lista para enviar.</p></div>
-  <div class="btn-row"><button class="btn ghost" data-act="borrarProp" ${P.items.length || P.cliente || P.mensaje || P.asesor || P.mail || P.tel || (P.conversamos || []).some(Boolean) ? "" : "disabled"}>${ico("_trash")}Borrar todo</button><button class="btn" data-act="share" data-v="wa" data-k="prop" ${P.items.length?"":"disabled"}>${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="prop" ${P.items.length?"":"disabled"}>${ico("_mail")}Mail</button><button class="btn primary" data-act="dlProp" ${P.items.length?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
+  </div>
+  <div class="btn-row">${P.items.length ? envMenu("prop") : `<button class="btn" disabled>${ico("_mail")}Enviar</button>`}<button class="btn primary" data-act="dlProp" ${P.items.length?"":"disabled"}>${ico("_dl")}Descargar PDF</button></div></div>
   ${envioAvisoHTML()}
   <div class="pr-grid"><div class="stack">
    ${P.analisis ? `<div class="panel ia-prop" style="margin:0"><div><b>Incluye el análisis de cartera</b><span>Hecho el ${fdate(P.analisis.fecha)} desde Cliente. Va antes de los productos.</span></div><button class="btn ghost" data-act="iaPropQuitar">Quitar</button></div>` : ""}
    <div class="panel stack"><h3 style="margin:0">Para quién</h3>
     <label class="f" for="pr_cliente">Cliente<input class="input" id="pr_cliente" data-pf="cliente" value="${esc(P.cliente)}" placeholder="Nombre o razón social"></label>
+    <details class="fold tus-datos"${P.asesor ? "" : " open"}><summary>Tus datos <span class="tiny muted">${P.asesor ? esc([P.asesor, P.mail].filter(Boolean).join(" · ")) : "para la firma"}</span></summary><div class="in stack">
     <label class="f" for="pr_asesor">Asesor<input class="input" id="pr_asesor" data-pf="asesor" value="${esc(P.asesor)}" placeholder="Tu nombre" list="asesoresList" autocomplete="off"></label>${asesoresList()}
     <label class="f" for="pr_mail">Mail<input class="input" id="pr_mail" data-pf="mail" type="email" value="${esc(P.mail||"")}" placeholder="nombre@neix.com.ar"></label>
-    <label class="f" for="pr_tel">Teléfono<input class="input" id="pr_tel" data-pf="tel" type="tel" value="${esc(P.tel||"")}" placeholder="+54 9 11 …"></label>
-    <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pr_inst" ${P.inst?"checked":""}> Incluir la presentación institucional de Neix (opcional)</label>
+    <label class="f" for="pr_tel">Teléfono<input class="input" id="pr_tel" data-pf="tel" type="tel" value="${esc(P.tel||"")}" placeholder="+54 9 11 …"></label></div></details>
+    <label class="small" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pr_inst" ${P.inst?"checked":""}> Sumar la presentación institucional de Neix</label>
     ${S.propFmt==="pres" ? "" : `<label class="f" for="pr_msg">Tu mensaje<textarea class="input" id="pr_msg" data-pf="mensaje" placeholder="Retomá lo que conversaron: qué te contó, qué busca y por qué estas ideas tienen sentido para su momento.">${esc(P.mensaje)}</textarea></label>`}</div>
    ${S.propFmt==="pres" ? conversamosHTML() : ""}
    <div class="panel stack"><h3 style="margin:0">Productos (${P.items.length})</h3>
     ${P.items.length ? P.items.map((it,i)=>{ const p = S.byId[it.id]; if (!p) return ""; return `<div class="pr-item"><div class="h"><b class="small">${esc(p.nombre)}</b><span class="btn-row" style="gap:2px">
-     <button class="btn ghost icon" data-act="mv" data-i="${i}" data-d="-1" aria-label="Subir" ${i===0?"disabled":""}>↑</button><button class="btn ghost icon" data-act="mv" data-i="${i}" data-d="1" aria-label="Bajar" ${i===P.items.length-1?"disabled":""}>↓</button><button class="btn ghost" data-act="toggleProp" data-id="${p.id}">Quitar</button></span></div>
-     ${S.propFmt==="pres" ? "" : `<textarea class="input" id="pn_${i}" data-pi="${i}" style="min-height:58px" aria-label="Por qué para este cliente" placeholder="Por qué para este cliente. Ej.: para que los dólares de la venta del campo rindan mientras definís la estructura.">${esc(it.nota||"")}</textarea>`}</div>`; }).join("") : `<div class="empty small">Todavía no sumaste productos. <a href="#soluciones">Explorar</a>.</div>`}</div>
-   ${Object.keys(sug).length?`<div class="panel"><h3>Suelen ir juntas</h3><div class="stack" style="gap:8px">${Object.entries(sug).slice(0,5).map(([id,from])=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div class="small"><b>${esc(S.byId[id].nombre)}</b><div class="tiny muted">Complementa ${esc(from.join(", "))}</div></div><button class="btn" data-act="toggleProp" data-id="${id}">${ico("_plus")}</button></div>`).join("")}</div></div>`:""}
+     <button class="btn ghost icon" data-act="mv" data-i="${i}" data-d="-1" aria-label="Subir" ${i===0?"disabled":""}>↑</button><button class="btn ghost icon" data-act="mv" data-i="${i}" data-d="1" aria-label="Bajar" ${i===P.items.length-1?"disabled":""}>↓</button><button class="btn ghost icon" data-act="toggleProp" data-id="${p.id}" aria-label="Quitar ${esc(p.nombre)}" title="Quitar">${ico("_trash")}</button></span></div>
+     ${S.propFmt==="pres" ? "" : `<textarea class="input" id="pn_${i}" data-pi="${i}" style="min-height:58px" aria-label="Por qué para este cliente" placeholder="Por qué para este cliente (opcional)">${esc(it.nota||"")}</textarea>`}</div>`; }).join("") : `<div class="empty small">Todavía no sumaste productos. <a href="#soluciones">Explorar</a>.</div>`}
+    ${Object.keys(sug).length ? `<div><div class="tiny muted" style="margin-bottom:6px">Suelen ir juntos</div><div class="chips">${Object.keys(sug).slice(0,5).map(id => `<button class="chip" data-act="toggleProp" data-id="${id}" title="Complementa ${esc(sug[id].join(", "))}">+ ${esc(S.byId[id].nombre)}</button>`).join("")}</div></div>` : ""}</div>
+   ${P.items.length || P.cliente || P.mensaje || (P.conversamos || []).some(x => x && (x.t || x.d)) ? `<button class="linkbtn tiny" data-act="borrarProp">${ico("_trash")}Empezar de nuevo</button>` : ""}
   </div>
   <div style="min-width:0" class="${S.propFmt==="pres" ? "pres-col" : ""}"><div class="paper-label"><div class="seg fmt-seg">${[["doc","Documento"],["pres","Presentación"]].map(([k,t]) => `<button data-act="propFmt" data-v="${k}" aria-pressed="${(S.propFmt||"doc")===k}">${t}</button>`).join("")}</div><span class="tiny">${S.propFmt==="pres" ? "Diapositivas 16:9 · se descarga en PDF" : "Documento A4 · se descarga en PDF"}</span></div><div class="${S.propFmt==="pres" ? "" : "paper-wrap"}" id="preview"></div></div></div>`;
 }
@@ -2506,7 +2516,7 @@ function propDoc(){
     <p>${esc(p.cliente.queEs)}</p>
     <div class="pp-ben">${p.cliente.beneficios.slice(0,3).map(b=>`<div><h4>${esc(b[0])}</h4><p>${esc(b[1])}</p></div>`).join("")}</div>
     <div class="pp-facts"><span><b>Moneda</b> ${esc(p.cliente.ficha.moneda)}</span><span><b>Plazo</b> ${esc(p.cliente.ficha.plazo)}</span><span><b>Monto</b> ${esc(p.cliente.ficha.minimo)}</span><span><b>Liquidez</b> ${esc(p.cliente.ficha.liquidez)}</span></div>
-    <p class="pp-note">${esc(p.cliente.aTener.join(" "))}</p></div></div>`).join("")}
+    </div></div>`).join("")}
    <div class="pp-sec"><div class="ey">Próximos pasos</div><div class="pp-steps"><div><b>Lo revisamos juntos</b>Repasamos cada idea con tus números y resolvemos tus dudas.</div><div><b>Definimos el plan</b>Montos, plazos y el orden de implementación.</div><div><b>Lo implementamos</b>Nos ocupamos de la operatoria y te acompañamos en el seguimiento.</div></div>
     <div class="pp-contact"><div><div class="ey">Tu asesor en Neix</div><div style="font-family:Inter,Arial,sans-serif;font-weight:300;font-size:18px;margin-top:2px">${esc(P.asesor||"Tu asesor")}</div></div><div style="font-size:13px">${[P.mail ? mailLink(P.mail) : "", P.tel ? telLink(P.tel) : ""].filter(Boolean).join(" · ") || (P.contacto ? enlazarTexto(P.contacto) : FIJO)} · <a class="web" href="https://www.neix.com.ar" target="_blank" rel="noopener">www.neix.com.ar</a></div></div>
     <p class="pp-legal">${esc(LEYENDA)}</p></div>
