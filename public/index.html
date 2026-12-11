@@ -1192,7 +1192,7 @@ const favBtn = (id, grande) => `<button class="fav${grande ? " fav-g" : ""}" typ
 function card(p, conTipo){
   const e = estadoDe(p);
   return `<a class="card" href="#p-${p.id}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="units">${units(p)}</span><span class="btn-row" style="gap:6px">${favBtn(p.id)}</span></div>
-  ${conTipo ? `<span class="card-tipo">${esc(p.categoria)}</span>` : ""}<h3>${esc(p.nombre)}</h3>${p.subtitulo ? `<p class="tiny muted card-sub">${esc(p.subtitulo)}</p>` : ""}<p class="tit">${esc(p.cliente.titular)}</p>
+  <h3>${esc(p.nombre)}</h3>${p.subtitulo ? `<p class="tiny muted card-sub">${esc(p.subtitulo)}</p>` : ""}<p class="tit">${esc(p.cliente.titular)}</p>
   <div class="foot"><span></span>${risk(p.riesgoNivel)}</div></a>`;
 }
 
