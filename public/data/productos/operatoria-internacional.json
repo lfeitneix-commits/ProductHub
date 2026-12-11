@@ -1,42 +1,33 @@
 {
   "categoria": "Internacional",
   "cliente": {
-    "aTener": [
-      "Se opera con dólares cable.",
-      "El tratamiento impositivo depende del activo."
-    ],
-    "bajada": "Acciones, ETFs y T-Bills de los principales mercados, desde tu cuenta comitente en Neix y junto a tus inversiones locales.",
+    "aTener": [],
+    "bajada": "",
     "beneficios": [
       [
-        "Sin cuenta afuera",
-        "Accedés a Estados Unidos desde tu cuenta local, mientras abrís la tuya o si preferís no hacerlo."
+        "Acceso global desde Argentina",
+        "Podés invertir en mercados y productos internacionales directamente desde tu cuenta comitente local, sin necesidad de abrir una cuenta de inversión en el exterior."
       ],
       [
-        "T-Bills desde Argentina",
-        "Operás letras del Tesoro de EE.UU., algo que muchas cuentas locales no permiten."
-      ],
-      [
-        "Todo junto",
-        "Local y exterior en la misma cuenta, con una sola relación."
+        "Bajos montos de entrada",
+        "Las suscripciones a fondos comunes de inversión comienzan desde USD 1.000. Además, no exigimos un capital mínimo para abrir la cuenta. Esto permite que cualquier inversor pueda diversificar globalmente de manera simple, ágil y sin barreras de entrada elevadas."
       ]
     ],
     "comoFunciona": [
-      "Fondeás tu cuenta con dólares cable (transferencia o CCL).",
-      "Definimos con vos qué parte de tu cartera va al exterior.",
-      "Operás local y exterior desde la misma cuenta, con un solo reporte."
+      "La compra debe realizarse con dólares cable, que pueden obtenerse mediante una transferencia desde una cuenta bancaria en el exterior o a través de la operatoria de contado con liquidación."
     ],
-    "enNeix": "Te damos libertad real para operar el exterior desde tu cuenta local y te ayudamos a definir cómo fondearla.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Según el activo",
-      "mercado": "Mercados de EE.UU. e internacionales",
-      "minimo": "Sin mínimo de apertura; FCI desde USD 1.000",
+      "liquidez": "",
+      "mercado": "",
+      "minimo": "Sin capital mínimo para abrir la cuenta; suscripciones a fondos comunes de inversión desde USD 1.000",
       "moneda": "Dólares cable",
-      "plazo": "Según el activo",
-      "riesgo": "Según el activo"
+      "plazo": "",
+      "riesgo": ""
     },
-    "paraQuien": "Inversores que quieren exposición internacional y valoran la simpleza de operar local y exterior desde la misma cuenta.",
-    "queEs": "Desde tu cuenta en Neix podés invertir en activos del exterior, sobre todo renta variable de Estados Unidos: acciones, ETFs y letras del Tesoro (T-Bills). Es la alternativa para quien está abriendo su cuenta afuera, no llega al mínimo de una cuenta internacional o prefiere tener todo en un solo lugar. Las compras se hacen con dólares cable, que podés transferir desde el exterior o conseguir con una operación de contado con liquidación.",
-    "titular": "Invertí en Estados Unidos sin abrir una cuenta afuera"
+    "paraQuien": "Diversos perfiles de inversores, con especial foco en quienes buscan diversificar su cartera, proteger su patrimonio y acceder a oportunidades en los principales mercados globales.",
+    "queEs": "A través de la cuenta comitente en Neix, es posible acceder a una amplia gama de activos internacionales, incluyendo índices globales, fondos mutuos, acciones y bonos de los principales mercados.",
+    "titular": "Operatoria internacional"
   },
   "estado": "validado",
   "fuente": "One pager 12 · Operatoria internacional + relevamiento Mesa (nov 2026)",

@@ -2,40 +2,37 @@
   "categoria": "Eficiencia impositiva",
   "cliente": {
     "aTener": [
-      "No se puede usar para aportes y contribuciones a la seguridad social, obras sociales, ART, seguros de vida obligatorios, impuesto al cheque ni obligaciones como agente de retención o percepción."
+      "Los bonos se computan a su valor técnico, convertido al tipo de cambio fijado por la RG 5469/2023. El BCRA informa periódicamente a ARCA el valor técnico aplicable.",
+      "No se puede usar para cancelar: aportes y contribuciones al Régimen de la Seguridad Social; obras sociales, ART o seguros de vida obligatorios; impuesto a los créditos y débitos bancarios; obligaciones por responsabilidad solidaria o sustitutiva, ni por actuaciones como agente de retención o percepción."
     ],
-    "bajada": "El BOPREAL serie BPOB7 se puede aplicar a su valor técnico para cancelar impuestos nacionales y obligaciones aduaneras.",
+    "bajada": "Una alternativa para que las empresas cancelen impuestos y obligaciones aduaneras, con más eficiencia en la gestión de su flujo financiero.",
     "beneficios": [
       [
-        "Planificación fiscal",
-        "Anticipás tus compromisos con un instrumento líquido."
+        "Planificar con anticipación",
+        "Sus compromisos fiscales."
       ],
       [
-        "Rendimiento mientras tanto",
-        "El bono rinde hasta que lo aplicás."
+        "Optimizar la estructura financiera",
+        "Con un instrumento líquido y respaldado."
       ],
       [
-        "Trazabilidad",
-        "El BCRA informa periódicamente a ARCA el valor técnico aplicable."
+        "Generar rendimiento",
+        "Mientras se anticipan obligaciones futuras."
       ]
     ],
-    "comoFunciona": [
-      "Comprás BPOB7 en el mercado.",
-      "Lo mantenés en cartera generando rendimiento.",
-      "Al momento del vencimiento fiscal, lo aplicás a su valor técnico, al tipo de cambio de la RG 5469/2023."
-    ],
-    "enNeix": "Calculamos con tu empresa cuánto conviene comprar y cuándo, según tu calendario fiscal.",
+    "comoFunciona": [],
+    "enNeix": "Asesoramiento personalizado con especialistas. Soluciones integradas en tipo de cambio y commodities. Top 5 en ByMA y top 10 en A3. Seguridad operativa y altos estándares normativos.",
     "ficha": {
-      "liquidez": "Mercado secundario",
-      "mercado": "ByMA",
-      "minimo": "A consultar",
-      "moneda": "Dólares",
-      "plazo": "Según tus vencimientos fiscales",
-      "riesgo": "Bajo a medio: riesgo BCRA"
+      "liquidez": "",
+      "mercado": "",
+      "minimo": "",
+      "moneda": "",
+      "plazo": "",
+      "riesgo": ""
     },
-    "paraQuien": "Empresas con obligaciones fiscales o aduaneras relevantes que quieren planificarlas y generar rendimiento mientras tanto.",
-    "queEs": "El BPOB7 es una serie del Bono para la Reconstrucción de una Argentina Libre (BOPREAL), emitido por el BCRA. Su particularidad es que se puede usar para pagar impuestos nacionales, obligaciones aduaneras y sus intereses y multas, computado a su valor técnico.",
-    "titular": "Pagá impuestos con un bono que rinde mientras esperás"
+    "paraQuien": "",
+    "queEs": "El BPOB7 es una serie del Bono para la Reconstrucción de una Argentina Libre (BOPREAL), emitido por el BCRA. Su particularidad: puede usarse para pagar impuestos y obligaciones aduaneras desde abril de 2026 (impuestos nacionales, obligaciones aduaneras, intereses y multas vinculados). El valor técnico del bono se aplica a la cancelación de impuestos.",
+    "titular": "BOPREAL para pago de impuestos"
   },
   "estado": "validado",
   "fuente": "One pager 2 · BOPREAL para pago de impuestos (Mesa)",

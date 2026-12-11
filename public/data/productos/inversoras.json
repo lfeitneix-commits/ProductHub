@@ -2,41 +2,62 @@
   "categoria": "Planificación patrimonial",
   "cliente": {
     "aTener": [
-      "Los objetivos de rendimiento son estimados y no están garantizados. Toda inversión implica riesgos."
+      "Objetivos estimados en USD, no garantizados. Toda inversión implica riesgos, incluida la posible pérdida del capital invertido."
     ],
-    "bajada": "El programa de wealth management de Neix para mujeres que deciden su patrimonio, con una asesora o asesor senior dedicado.",
+    "bajada": "",
     "beneficios": [
       [
-        "Asesor senior dedicado",
-        "Una persona que conoce tu historia y tus objetivos."
+        "Portfolio de inversión",
+        "Un plan hecho a medida y revisado periódicamente. Diagnóstico integral de tus activos · Cartera por objetivo y horizonte, local e internacional."
       ],
       [
-        "Tres carteras",
-        "Conservadora (4-5% objetivo anual en USD), moderada (6%) y agresiva (8%). Objetivos estimados, no garantizados."
+        "Planificación familiar",
+        "Reglas claras para que el patrimonio pase de una generación a la siguiente en orden. Plan de sucesión · Estructuras y sociedades · Inclusión de hijos y menores como accionistas."
       ],
       [
-        "Mirada integral",
-        "Inversiones, planificación familiar y eficiencia impositiva."
+        "Eficiencia impositiva",
+        "Asesoramiento en el tratamiento impositivo de inversiones locales e internacionales. Planificación fiscal eficiente y segura · Cumplimiento normativo."
+      ],
+      [
+        "Custodia",
+        "Pershing, el custodio más grande del mundo. FDIC: seguro de USD 250.000. Cobertura adicional: USD 1.500.000 (Pershing). En Argentina: Caja de Valores y CNV."
       ]
     ],
     "comoFunciona": [
-      "Agendás tu diagnóstico con tu asesora o asesor.",
-      "Diseñamos juntos la estrategia según tu etapa.",
-      "Elegís cómo empezar: tu cuenta de inversión (local o internacional) o una estructura societaria.",
-      "Revisamos el plan periódicamente."
+      "Agendá tu diagnóstico con tu asesora o asesor asignado, para diseñar la estrategia según tu momento patrimonial.",
+      "Según tu momento patrimonial, diseñamos juntos la estrategia que mejor se adapte. Tu cartera evoluciona con vos."
     ],
-    "enNeix": "Diseñamos con vos una estrategia que evoluciona con tu vida.",
+    "enNeix": "18 años acompañando familias, empresas e inversores. 1a1 con un asesor senior dedicado.",
     "ficha": {
-      "liquidez": "Según la cartera",
-      "mercado": "Local e internacional (custodia Pershing)",
-      "minimo": "Local sin mínimo; internacional desde USD 100.000",
-      "moneda": "Pesos y dólares",
-      "plazo": "Largo plazo",
-      "riesgo": "Según la cartera elegida"
+      "liquidez": "",
+      "mercado": "",
+      "minimo": "USD 100.000 para la cuenta internacional; sin mínimo para la cuenta local",
+      "moneda": "",
+      "plazo": "",
+      "riesgo": ""
     },
-    "paraQuien": "Mujeres que toman las decisiones sobre su patrimonio y quieren una estrategia propia, con acompañamiento cercano.",
-    "queEs": "Inversoras es un plan integral que ordena tu patrimonio, tu familia y tu legado. Parte de un diagnóstico de tus activos y se arma según tu momento: construir, ordenar, transformar (un divorcio, una viudez, una herencia o la venta de una empresa) o transferir.",
-    "titular": "Un plan para tu patrimonio, pensado para cada etapa"
+    "paraQuien": "Mujeres que deciden su patrimonio.",
+    "queEs": "Un plan integral, con un asesor senior dedicado, que ordena tu patrimonio, tu familia y tu legado. Una decisión para cada etapa: construir, ordenar, transformar y transferir.",
+    "titular": "El primer programa de Wealth Management de Argentina para mujeres que deciden su patrimonio",
+    "lineasTitulo": "Formas de empezar",
+    "lineas": [
+      [
+        "Tu cuenta de inversión · Conservadora",
+        "4–5% objetivo anual estimado en USD. Objetivo: renta en USD. Horizonte: corto / medio."
+      ],
+      [
+        "Tu cuenta de inversión · Moderada",
+        "6% objetivo anual estimado en USD. Objetivo: renta en USD. Horizonte: corto / medio."
+      ],
+      [
+        "Tu cuenta de inversión · Agresiva",
+        "8% objetivo anual estimado en USD. Objetivo: renta en USD. Horizonte: 3 a 5 años."
+      ],
+      [
+        "Estructuras societarias",
+        "Sucesión ordenada, hecho a tu medida, eficiencia internacional, confidencialidad y orden. Costo: desde USD 1.600, constitución y anualidad."
+      ]
+    ]
   },
   "estado": "validado",
   "fuente": "Deck Inversoras (presentación Canva)",

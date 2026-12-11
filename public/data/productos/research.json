@@ -1,41 +1,46 @@
 {
   "categoria": "Ejecución y acceso a mercado",
   "cliente": {
-    "aTener": [
-      "Los informes e ideas son de carácter informativo y no constituyen una recomendación personalizada."
-    ],
-    "bajada": "Un servicio personalizado del equipo de Estrategia para tomar decisiones rápidas y fundamentadas.",
+    "aTener": [],
+    "bajada": "Un servicio personalizado de nuestro equipo de estrategia para tomar decisiones rápidas y fundamentadas.",
     "beneficios": [
       [
-        "Precios e ideas cada semana",
-        "Precios relevantes del mercado, ideas de trading y oportunidades tácticas, con análisis fundamental y contexto macro."
+        "Una ventaja competitiva en las decisiones diarias",
+        "Información seleccionada por nuestros expertos, ideas tácticas y oportunidades concretas de entrada o salida."
       ],
       [
-        "Acceso al equipo de Estrategia",
-        "Neix Talks semanales y el desayuno mensual Neix Advisory Meeting con nuestros especialistas."
-      ],
-      [
-        "Mejor timing",
-        "Información seleccionada e ideas concretas de entrada o salida para operar con más agilidad."
+        "Más agilidad operativa y mejor timing",
+        ""
       ]
     ],
-    "comoFunciona": [
-      "Te sumamos a los envíos de precios e ideas (semanal).",
-      "Participás de los Neix Talks (semanal) y del Neix Advisory Meeting (mensual).",
-      "Si sos asesor independiente, recibís además la lista de difusión diaria."
-    ],
-    "enNeix": "Un equipo de Estrategia propio que sigue el mercado local e internacional todos los días.",
+    "comoFunciona": [],
+    "enNeix": "",
     "ficha": {
-      "liquidez": "No aplica",
-      "mercado": "Local e internacional",
-      "minimo": "Sin mínimo",
-      "moneda": "No aplica",
-      "plazo": "Diario, semanal y mensual",
-      "riesgo": "No aplica (servicio de información)"
+      "liquidez": "",
+      "mercado": "",
+      "minimo": "",
+      "moneda": "",
+      "plazo": "",
+      "riesgo": ""
     },
-    "paraQuien": "Inversores institucionales y clientes que operan activamente en los mercados y buscan optimizar sus decisiones con señales ágiles y analizadas. También asesores financieros independientes.",
-    "queEs": "Research es el servicio del equipo de Estrategia de Neix: envíos semanales con precios relevantes del mercado, ideas de trading y oportunidades tácticas de inversión, con análisis fundamental y contexto macroeconómico, más espacios para conversar con el equipo.",
-    "titular": "El equipo de Estrategia de Neix, a tu servicio"
+    "paraQuien": "Inversores institucionales y clientes que operan activamente en los mercados y buscan optimizar sus decisiones intradiarias con señales ágiles y analizadas.",
+    "queEs": "El envío semanal de precios relevantes del mercado, ideas de trading y oportunidades tácticas de inversión, con análisis fundamental y contexto macroeconómico.",
+    "titular": "Equipo de Estrategia",
+    "lineasTitulo": "Espacios con el equipo de estrategia",
+    "lineas": [
+      [
+        "Neix Talks · Semanal",
+        "Espacio abierto a clientes donde se comparten las tendencias y novedades clave de la semana."
+      ],
+      [
+        "Neix Advisory Meeting · Mensual",
+        "Desayuno exclusivo en el que nuestros especialistas comparten los puntos clave del contexto macroeconómico e ideas de producto."
+      ],
+      [
+        "Lista de difusión · Diaria",
+        "Exclusiva para asesores financieros independientes, con información de relevancia del día."
+      ]
+    ]
   },
   "estado": "validado",
   "fuente": "One pager Estrategia (nov 2026)",
