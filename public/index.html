@@ -1238,10 +1238,10 @@ function onePager(p){
   const c = p.cliente, f = c.ficha;
   return `<div class="x1">
    <dl class="xf">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Riesgo",f.riesgo]].filter(([k,v]) => v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-   <section class="xsplit"><h2>Para quién</h2><div class="t"><p>${esc(c.paraQuien)}</p></div></section>
-   <section class="xsplit"><h2>De qué se trata</h2><div class="t"><p>${esc(c.queEs)}</p></div></section>
+   ${c.paraQuien ? `<section class="xsplit"><h2>Para quién</h2><div class="t"><p>${esc(c.paraQuien)}</p></div></section>` : ""}
+   ${c.queEs ? `<section class="xsplit"><h2>De qué se trata</h2><div class="t"><p>${esc(c.queEs)}</p></div></section>` : ""}
    ${(c.lineas || []).length ? `<section class="xsplit"><h2>${esc(c.lineasTitulo || "Qué incluye")}</h2><div class="t"><div class="xlin">${c.lineas.map(l => `<div><b>${esc(l[0])}</b><span>${esc(l[1])}</span>${l[2] ? `<em>${esc(l[2])}</em>` : ""}</div>`).join("")}</div>${(c.bancos || []).length ? `<p class="small" style="margin-top:12px"><b style="color:var(--ink);font-weight:500">Con</b> ${esc(c.bancos.join(" · "))}</p>` : ""}</div></section>` : ""}
-   <section class="xbox"><div><span class="ic">${ico(p.categoria)}</span><h2>Ventajas</h2></div><div class="xben">${c.beneficios.map(b=>`<div><b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join("")}</div></section>
+   ${(c.beneficios || []).length ? `<section class="xbox"><div><span class="ic">${ico(p.categoria)}</span><h2>Ventajas</h2></div><div class="xben">${c.beneficios.map(b=>`<div><b>${esc(b[0])}</b>${b[1] ? `<span>${esc(b[1])}</span>` : ""}</div>`).join("")}</div></section>` : ""}
    ${c.enNeix ? `<section class="xsplit"><h2>En Neix</h2><div class="t"><p>${esc(c.enNeix)}</p></div></section>` : ""}
   </div>`;
 }
@@ -1509,7 +1509,7 @@ function playbook(p){
   const i = p.interno, f = p.cliente.ficha, li = a => a && a.length ? `<ul class="clean small">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small muted">Sin cargar.</p>`;
   return `<div class="pb">
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1]?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
-    <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)}</span></div></div>
+    <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].filter(([k,v]) => v).map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)}</span></div></div>
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div>${(p.cliente.aTener || []).filter(Boolean).length ? `<div class="panel"><h3>A tener en cuenta</h3>${li(p.cliente.aTener.filter(Boolean))}</div>` : ""}</div>
    ${impProductoHTML(p)}
    ${curvasHTML(i)}${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}
