@@ -194,9 +194,9 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .p-sub{color:var(--dark-2);font-size:15px;line-height:1.5;margin-top:10px;max-width:46ch}.ops-k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--arena)}.card-sub{margin:-2px 0 6px}
 .ope{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:12px}.ope-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.ope-h b{font-weight:500}
 .ops-h{margin-bottom:16px}.ops-h h2{font-size:20px;font-weight:500;margin-bottom:4px}
-.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-bottom:36px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-bottom:36px}
 .ops-c{border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
-.ops-c h3{font-size:17px;font-weight:500;line-height:1.3}.ops-c>p{font-size:14px;color:var(--ink-2);line-height:1.5}
+.ops-c h3{font-size:17px;font-weight:500;line-height:1.3}.ops-c>p{font-size:14px;color:var(--ink-2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ops-d{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:2px 0}.ops-d dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3,var(--ink-2))}.ops-d dd{font-size:13px;margin:0}
 .ops-c .note{color:var(--arena)}.ops-c .btn-row{margin-top:auto;padding-top:6px;flex-wrap:wrap;gap:6px}.ops-c .btn-row .btn{padding:6px 12px;font-size:12.5px;min-height:0}
 .env-av{display:grid;gap:10px;margin:0 0 22px}.env-it{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:var(--surface)}
@@ -1204,7 +1204,7 @@ function vProducto(id){
   if (!tabs.some(t => t[0] === S.view)) S.view = "cliente";
   const conOP = !((p.sinOnePager && !p.onePager) || (p.onePagers || []).length);
   return `<div class="p-hero"><div style="min-width:0"><button class="back" data-act="back" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button><div class="crumb"><a href="#soluciones">Productos</a><span>/</span><a href="#soluciones" data-act="goCat" data-v="${esc(p.categoria)}">${esc(p.categoria)}</a></div>
-   <h1 class="p-tit">${esc(p.nombre)}${favBtn(p.id)}</h1>${p.subtitulo ? `<p class="p-sub">${esc(p.subtitulo)}</p>` : ""}</div>
+   <h1 class="p-tit">${esc(p.nombre)}${favBtn(p.id)}</h1></div>
    <div style="min-width:0"><div class="units" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">${units(p)}</div><p class="lead">${esc(p.cliente.titular)}<span>${esc(p.cliente.bajada)}</span></p>
    <div class="btn-row"><button class="btn" data-act="toggleProp" data-id="${p.id}">${ico(inProp?"_check":"_plus")}${inProp?"En la propuesta":"Agregar a propuesta"}</button></div></div></div>
   <div class="p-bar"><div class="seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${t}</button>`).join("")}</div>
@@ -4038,10 +4038,10 @@ function setProductos(list){ S.raw = list; S.ocultos = list.filter(p => p.oculto
   list.forEach(p => (p.onePagers || []).forEach((o, i) => { S.byId[opId(p, i)] = Object.assign({}, p, {id: opId(p, i), nombre: o.titulo, onePager: {pdf: o.pdf, archivo: o.archivo, fecha: p.ultimaRevision || "", repo: true}, cliente: Object.assign({}, p.cliente, {titular: String(o.desc || "").split(/(?<=\.)\s/)[0].replace(/\.$/, "")}), onePagers: null}); })); }
 const opId = (p, i) => p.id + "~op" + i;   // cada one pager de una ficha con varios (Bonos) se comparte/descarga como una ficha virtual
 function onePagersHTML(p){
-  return `<div class="ops-h"><h2>One pagers oficiales</h2><p class="small muted">${p.onePagers.length} one pagers: abrilos, descargalos o mandalos al cliente.</p></div><div class="ops">${p.onePagers.map((o, i) => { const id = opId(p, i); return `<article class="ops-c">
+  return `<div class="ops-h"><h2>One pagers</h2></div><div class="ops">${p.onePagers.map((o, i) => { const id = opId(p, i); return `<article class="ops-c">
    <span class="ops-k">${esc(o.kicker || "")}</span><h3>${esc(o.titulo)}</h3>
-   <p>${esc(o.desc)}</p>${(o.datos || []).length ? `<dl class="ops-d">${o.datos.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}${o.nota ? `<p class="note small">${esc(o.nota)}</p>` : ""}
-   <div class="btn-row"><button class="btn" data-act="opVer" data-id="${id}">Ver</button><button class="btn" data-act="dlPdf" data-id="${id}">${ico("_dl")}PDF</button><button class="btn" data-act="share" data-v="wa" data-k="op" data-id="${id}">${ico("_wa")}WhatsApp</button><button class="btn" data-act="share" data-v="mail" data-k="op" data-id="${id}">${ico("_mail")}Mail</button></div></article>`; }).join("")}</div>`;
+   <p>${esc(o.desc)}</p>${(o.datos || []).length ? `<dl class="ops-d">${o.datos.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+   <div class="btn-row"><button class="btn" data-act="opVer" data-id="${id}">${ico("_doc")}Ver</button>${envMenu("op", id)}</div></article>`; }).join("")}</div>`;
 }
 /* ── Acceso de editores (Firebase: link al mail) ── */
 function vIngresar(){
