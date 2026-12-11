@@ -2,46 +2,53 @@
   "categoria": "Planificación patrimonial",
   "cliente": {
     "aTener": [
-      "Toda estructura debe cumplir la normativa local e internacional (ARCA, CRS) y declararse correctamente.",
-      "Su conveniencia depende de cada caso: requiere análisis legal y contable."
+      "El riesgo del impuesto a la herencia en EE.UU.: tasa marginal máxima de 40% y mínimo no imponible de USD 60.000. Si una persona humana no residente fallece con activos en EE.UU. a su nombre (acciones, ETFs, cuentas, fondos, inmuebles), se activa el Estate Tax. Por eso conviene evitar la tenencia directa.",
+      "Costo: desde USD 1.600 (constitución y anualidad).",
+      "Las estructuras deben cumplir la normativa local e internacional (ARCA, CRS)."
     ],
-    "bajada": "Una estructura bien diseñada ordena la titularidad de tus inversiones, protege tu patrimonio y prepara una sucesión sin sobresaltos.",
+    "bajada": "Vehículos legales para organizar y proteger activos, optimizar la carga fiscal y planificar la sucesión.",
     "beneficios": [
       [
-        "Sucesión ordenada",
-        "Los activos no pasan por un juicio sucesorio: cambia la titularidad de las acciones."
+        "Sin impuesto a la herencia",
+        "Las personas jurídicas no están sujetas a ese impuesto."
       ],
       [
-        "Eficiencia internacional",
-        "Evita el impuesto a la herencia de EE.UU. sobre activos de no residentes."
+        "Sin proceso sucesorio",
+        "Solo cambia la titularidad accionaria."
       ],
       [
         "A tu medida",
-        "Podés incluir a tus hijos, incluso menores, y definir accionistas, directores y firmantes."
+        "Distintos tipos de acciones, menores como beneficiarios y directores o apoderados independientes."
       ],
       [
         "Inmuebles en EE.UU.",
-        "Una LLC evita el FIRPTA en la venta, con una sociedad holding como segunda capa."
+        "Una LLC evita el FIRPTA, y una sociedad holding en Nevis o BVI suma una segunda capa de protección."
       ]
     ],
-    "comoFunciona": [
-      "Analizamos tu situación patrimonial, familiar y fiscal.",
-      "Diseñamos la estructura con abogados y asesores fiscales internacionales.",
-      "Coordinamos la implementación y la apertura de cuentas.",
-      "Revisamos la estructura cuando cambia tu situación."
-    ],
-    "enNeix": "Analizamos tu caso, diseñamos la estrategia y nos ocupamos de la implementación integral junto a especialistas.",
+    "comoFunciona": [],
+    "enNeix": "Analizamos tu situación patrimonial, familiar y fiscal, diseñamos la estrategia de tenencia y acompañamos la implementación con abogados y asesores fiscales internacionales.",
     "ficha": {
-      "liquidez": "No aplica",
-      "mercado": "BVI, Nevis, EE.UU. (LLC), Canadá",
-      "minimo": "A consultar",
-      "moneda": "Según los activos",
-      "plazo": "Largo plazo",
-      "riesgo": "No aplica: es una herramienta de organización"
+      "liquidez": "",
+      "mercado": "BVI y Nevis; Canadá, en casos específicos",
+      "minimo": "",
+      "moneda": "",
+      "plazo": "Largo",
+      "riesgo": "Bajo"
     },
-    "paraQuien": "Familias, empresarios e inversores con activos en el exterior que quieren planificar a largo plazo y ordenar la sucesión.",
-    "queEs": "Las estructuras societarias son vehículos legales, como sociedades en el exterior, LLC o trusts, que se usan para ordenar la tenencia de activos y planificar su transmisión. Si tenés activos en Estados Unidos a tu nombre (acciones, ETFs, cuentas, inmuebles), al fallecer se activa el Estate Tax, con una tasa de hasta 40% por encima de USD 60.000. Una sociedad como titular evita ese impuesto y que los activos pasen por un proceso sucesorio: solo cambia la titularidad de las acciones.",
-    "titular": "Ordená tu patrimonio para hoy y para los que vienen"
+    "paraQuien": "",
+    "queEs": "Una visión anticipada permite proteger el patrimonio ante contingencias, evitar cargas fiscales innecesarias y asegurar una sucesión ordenada, sobre todo cuando hay activos en el exterior.",
+    "titular": "Planificación patrimonial",
+    "lineas": [
+      [
+        "Sociedades offshore",
+        "International Business Companies (IBC), registradas en jurisdicciones como BVI o Nevis."
+      ],
+      [
+        "Trusts",
+        "Una persona (settlor) transfiere activos a otra (trustee) para que los administre en beneficio de un tercero."
+      ]
+    ],
+    "lineasTitulo": "Tipos de vehículo"
   },
   "estado": "validado",
   "fuente": "One pager 8 · Estructuras societarias + Deck BP Planificación Patrimonial Eficiente + Inversoras",
@@ -117,7 +124,7 @@
     "El deck BP tiene datos viejos: '+70 colaboradores', 'GPTW 5° año', 'MATBA Rofex'.",
     "Costo de referencia en Inversoras: desde USD 1.600 (constitución + anualidad). Validar si se comunica."
   ],
-  "riesgoNivel": 1,
+  "riesgoNivel": 2,
   "simulador": null,
   "ultimaRevision": "2026-11-13",
   "unidades": [

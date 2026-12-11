@@ -2,45 +2,42 @@
   "categoria": "Liquidez y tesorería",
   "cliente": {
     "aTener": [
-      "La obligación de indemnizar no depende del saldo del FAL: si no alcanza, la empresa cubre la diferencia.",
-      "Los rendimientos esperados son teóricos, antes de honorarios (gerente 0,80% y depositaria 0,10% + IVA), y no están garantizados."
+      "Rendimiento esperado de la cartera (29,7%): teórico e hipotético, basado en una cartera modelo y en los supuestos y la metodología de estimación utilizados, medido como tasa de retorno bruta (antes de honorarios y gastos).",
+      "El resultado de la inversión en fondos comunes de inversión no está garantizado por la sociedad gerente ni por la sociedad depositaria.",
+      "Este material es informativo y no constituye asesoramiento de inversión ni una oferta de valores. Ley N.° 27.803, reglamentada por Dec. 408/26."
     ],
-    "bajada": "El FAL es obligatorio desde diciembre de 2026. Elegí cómo se administra y convertí un gasto imprevisto en un flujo planificado.",
+    "bajada": "Un socio internacional para administrar el FAL de tu empresa: Vinci Compass, plataforma latinoamericana de inversiones alternativas con operación en Argentina desde 1997.",
     "beneficios": [
       [
-        "Costo incremental 0%",
-        "El aporte se compensa con las contribuciones al SIPA."
+        "Trayectoria local con respaldo global",
+        "Vinci Compass nace en 2024 de la fusión entre Compass, gestora fundada en 1995 en Chile, y Vinci Partners, gestora brasileña fundada en 2009. Opera en Argentina desde 1997 y la plataforma está presente en Argentina, Brasil, Chile, Colombia, México, Perú, Uruguay y Estados Unidos."
       ],
       [
-        "Exento de Ganancias e IVA",
-        "Los rendimientos del fondo no tributan."
+        "Escala institucional",
+        "La plataforma administra y asesora USD 66.000 millones en activos, con más de 630 colaboradores y más de 200 profesionales dedicados a inversión."
       ],
       [
-        "Patrimonio protegido",
-        "Inembargable y separado del patrimonio de la empresa."
+        "Posición reforzada en Argentina",
+        "Desde junio de 2026 integra la operación de Toronto Trust. Juntas administran más de ARS 2,55 billones en 31 fondos abiertos de renta fija y variable, entre las 5 gestoras independientes más grandes del país."
       ],
       [
-        "Dos perfiles",
-        "Multiempleador I (riesgo muy bajo, 100% bancos, tasa fija) y Multiempleador II (riesgo moderado, 90% soberano)."
+        "Gobierno y control independiente",
+        "Sociedad depositaria a cargo de Banco de Valores y BACS Banco de Crédito y Securitización. Fondos calificados por Moody's y FIX. Honorarios del FAL limitados por ley al 1% anual por todo concepto."
       ]
     ],
-    "comoFunciona": [
-      "Completás el formulario online de apertura y te contactamos.",
-      "Con el ID del fondo, confirmás tu elección en ARCA.",
-      "Vinci Compass te habilita un acceso para ver tu saldo en todo momento."
-    ],
-    "enNeix": "Calculamos el punto de equilibrio entre lo que acumula tu FAL y tu costo indemnizatorio, para que decidas con ese dato a la vista.",
+    "comoFunciona": [],
+    "enNeix": "Coordinamos una reunión para analizar Vinci Compass junto a las demás alternativas disponibles, y dejar la operatoria encaminada antes de noviembre.",
     "ficha": {
-      "liquidez": "Los primeros 6 meses no se puede disponer",
-      "mercado": "FCI FAL de Vinci Compass",
-      "minimo": "Obligatorio por nómina",
-      "moneda": "Pesos",
-      "plazo": "Largo plazo (acumulación)",
-      "riesgo": "Muy bajo (Multiempleador I) o moderado (Multiempleador II)"
+      "liquidez": "",
+      "mercado": "",
+      "minimo": "",
+      "moneda": "",
+      "plazo": "",
+      "riesgo": "Bajo (perfil de riesgo de la cartera del FAL)"
     },
-    "paraQuien": "Todos los empleadores del sector privado con trabajadores registrados de más de 12 meses de antigüedad. Quedan excluidos construcción, empleo público y casas particulares.",
-    "queEs": "Los Fondos de Asistencia Laboral son cuentas individuales por empleador, creadas por la Ley 27.802, con patrimonio separado e inembargable. Sirven para financiar indemnizaciones por despido sin causa, acuerdos de desvinculación o fallecimiento. La contribución mensual es de 2,5% de la masa salarial para micro y pymes y de 1% para grandes empresas, y se compensa con una reducción equivalente de contribuciones patronales: no implica un costo adicional.",
-    "titular": "Una reserva propia para las indemnizaciones, financiada con lo que tu empresa ya aporta"
+    "paraQuien": "",
+    "queEs": "",
+    "titular": "Junto a Vinci Compass"
   },
   "estado": "validado",
   "fuente": "FAL · Guía informativa para empresas (marzo 2026) + FAL Neix Carteras Vinci Compass (octubre 2026)",
@@ -114,7 +111,7 @@
     "Rendimientos esperados (23% y 28% TNA) son a octubre 2026: requieren actualización periódica.",
     "La guía usa 'Neix S.A. (guion) Agente de Liquidación y Compensación. CNV N° 145/419': unificar la leyenda regulatoria."
   ],
-  "riesgoNivel": 1,
+  "riesgoNivel": 2,
   "simulador": "fal",
   "ultimaRevision": "2026-11-13",
   "unidades": [

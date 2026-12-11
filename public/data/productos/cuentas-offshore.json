@@ -2,42 +2,66 @@
   "categoria": "Internacional",
   "cliente": {
     "aTener": [
-      "Requiere documentación de origen de fondos (DDJJ de Bienes Personales o Ganancias, certificación contable, herencia, venta de una propiedad, entre otros).",
-      "Activos en EE.UU. a nombre personal pueden quedar alcanzados por el impuesto a la herencia: conviene evaluar una estructura."
+      "Documentación de origen de fondos: DDJJ de Bienes Personales, DDJJ de Ganancias, certificación contable, certificación de herencia, boleto de compraventa o acta de retiro de dividendos.",
+      "Impuestos: ganancia de capital 15%; renta (dividendos e intereses) 30%; Bienes Personales: alcanzado; impuesto a la herencia: alcanzado."
     ],
-    "bajada": "Una cuenta de inversión en el exterior a tu nombre o el de tu sociedad, con acceso a todos los mercados y tarjeta de débito asociada.",
+    "bajada": "Cuentas de inversión en bancos internacionales para llevar tu capital a mercados fuera del país.",
     "beneficios": [
       [
-        "Custodia de primer nivel",
-        "Pershing, con seguro FDIC de USD 250.000 y cobertura adicional."
-      ],
-      [
-        "Acceso global",
-        "Acciones, ETFs, fondos, bonos, opciones y futuros."
-      ],
-      [
-        "Fondos disponibles afuera",
-        "Tarjeta de débito asociada para operar y disponer de tus fondos."
+        "Tarjeta de débito",
+        "Para disponer de fondos afuera."
       ]
     ],
     "comoFunciona": [
-      "Reunimos la documentación de identidad, domicilio y origen de fondos.",
-      "Abrimos la cuenta a tu nombre o al de tu sociedad.",
-      "La fondeás con títulos o con una transferencia desde tu cuenta espejo (CCL).",
-      "Diseñamos con vos la estrategia de inversión."
+      "Requisitos para la apertura: identificación vigente de los titulares (pasaporte o DNI) y selfie con ese documento.",
+      "Verificación de domicilio de no más de 6 meses: factura de servicio, contrato de alquiler o impuesto inmobiliario.",
+      "Información de fondeo: institución desde la que se transfieren los fondos y fecha estimada.",
+      "Detalle del origen de los fondos y de la actividad laboral.",
+      "Cómo fondear: transferencia de títulos valores desde una entidad local o del exterior, o transferencia bancaria desde una cuenta espejo, vía contado con liquidación."
     ],
-    "enNeix": "Te acompañamos desde la apertura y diseñamos la estrategia junto a vos. Operamos con Interactive Brokers, J.P. Morgan, BNY Mellon y StoneX.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Según los activos",
-      "mercado": "Mercados globales vía Pershing",
+      "liquidez": "",
+      "mercado": "Activos globales",
       "minimo": "USD 100.000",
-      "moneda": "Dólares",
-      "plazo": "Según la estrategia",
-      "riesgo": "Según los activos elegidos"
+      "moneda": "",
+      "plazo": "",
+      "riesgo": ""
     },
-    "paraQuien": "Personas y empresas con al menos USD 100.000 para invertir que quieren diversificar fuera de Argentina y disponer de fondos en el exterior.",
-    "queEs": "Abrimos tu cuenta de inversión internacional con custodia en Pershing (BNY). Desde ahí podés invertir en acciones globales, ETFs, ADRs, fondos mutuos, bonos corporativos y soberanos, opciones y futuros, con el acompañamiento de tu asesor en Neix.",
-    "titular": "Tu patrimonio, custodiado por el custodio más grande del mundo"
+    "paraQuien": "Personas y empresas.",
+    "queEs": "",
+    "titular": "Bancos internacionales",
+    "lineas": [
+      [
+        "Acciones globales",
+        ""
+      ],
+      [
+        "ETFs y ADRs",
+        ""
+      ],
+      [
+        "Fondos mutuos",
+        ""
+      ],
+      [
+        "Bonos corporativos",
+        ""
+      ],
+      [
+        "Bonos soberanos",
+        ""
+      ],
+      [
+        "High yield",
+        ""
+      ],
+      [
+        "Opciones y futuros",
+        ""
+      ]
+    ],
+    "lineasTitulo": "Qué se puede operar"
   },
   "estado": "validado",
   "fuente": "Instructivo 3 · Apertura off shore + Inversoras (custodia Pershing)",

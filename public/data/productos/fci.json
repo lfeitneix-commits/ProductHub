@@ -2,41 +2,41 @@
   "categoria": "Liquidez y tesorería",
   "cliente": {
     "aTener": [
-      "El rendimiento no está garantizado y varía según el tipo de fondo.",
-      "El tratamiento impositivo depende de la composición del fondo."
+      "El plazo de liquidación difiere según cada fondo.",
+      "Rendimientos esperados: según el tipo de fondo y su estrategia."
     ],
-    "bajada": "Fondos de money market, renta fija, renta variable o mixtos, administrados por equipos profesionales y con rescate desde T+0.",
+    "bajada": "Vehículos que reúnen los aportes de inversores con un mismo perfil de riesgo y objetivo, gestionados por profesionales.",
     "beneficios": [
       [
         "Diversificación",
-        "Con un solo instrumento accedés a una cartera completa."
+        "Permiten diversificar."
       ],
       [
-        "Liquidez",
-        "Fondos con rescate en el día."
+        "Mayor liquidez",
+        ""
       ],
       [
         "Gestión profesional",
-        "Un equipo especializado administra la cartera."
+        "Acceso a gestión profesional con montos mínimos bajos."
+      ],
+      [
+        "Facilidad operativa",
+        "Ideales para quienes buscan facilidad operativa."
       ]
     ],
-    "comoFunciona": [
-      "Elegimos con vos el fondo según tu objetivo y plazo.",
-      "Suscribís desde tu cuenta.",
-      "Rescatás cuando lo necesites, según el plazo de liquidación de cada fondo."
-    ],
-    "enNeix": "Seleccionamos fondos de distintas sociedades gerentes y armamos la combinación adecuada para tu objetivo.",
+    "comoFunciona": [],
+    "enNeix": "Sociedades gerentes con las que trabajamos: Compass, Galileo, Delta, Fima, Schroders y MegaQM.",
     "ficha": {
-      "liquidez": "Desde T+0",
-      "mercado": "Vinci Compass, Galileo, Delta, Fima, Schroders, MegaQM",
-      "minimo": "Montos bajos",
-      "moneda": "Pesos o dólares",
-      "plazo": "Desde T+0 a largo plazo",
-      "riesgo": "Bajo a alto, según el fondo"
+      "liquidez": "Según fondo",
+      "mercado": "",
+      "minimo": "Montos mínimos bajos",
+      "moneda": "ARS / USD",
+      "plazo": "Desde T+0 hasta largo plazo",
+      "riesgo": "Bajo a alto, según tipo de fondo"
     },
-    "paraQuien": "Personas y empresas que buscan una alternativa simple, diversificada y líquida para invertir, con montos bajos.",
-    "queEs": "Un fondo común de inversión reúne el dinero de muchos inversores con un mismo objetivo y lo administra un equipo profesional. Comprás cuotapartes y el fondo invierte por vos. Hay fondos para cada necesidad: de liquidez inmediata (money market), de renta fija en pesos o dólares, de acciones o mixtos.",
-    "titular": "Gestión profesional para tu liquidez y tu cartera"
+    "paraQuien": "Inversores que buscan una alternativa simple, diversificada y líquida para colocar sus fondos.",
+    "queEs": "Los fondos son gestionados por profesionales que se encargan de administrar el capital de manera eficiente. Hay distintos tipos según su estrategia de inversión: money market, renta fija, renta variable y mixtos.",
+    "titular": "Gestión profesional"
   },
   "estado": "validado",
   "fuente": "One pager 5 · FCI",

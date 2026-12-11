@@ -1,42 +1,35 @@
 {
   "categoria": "Liquidez y tesorería",
   "cliente": {
-    "aTener": [
-      "Si tomás fondos, el monto máximo depende del aforo de cada título. Por ejemplo, un bono con aforo de 85% te permite tomar hasta 85% de su valor.",
-      "La tasa se fija al inicio y no cambia durante el plazo."
-    ],
-    "bajada": "Colocá tus excedentes a tasa de mercado por días, o conseguí liquidez usando tu cartera como garantía, sin venderla.",
+    "aTener": [],
+    "bajada": "Una operación de financiamiento de corto plazo, con valores negociables como garantía y el respaldo del mercado.",
     "beneficios": [
       [
-        "Rinde desde el primer día",
-        "Ideal para excedentes de días o semanas, con plazos que se renuevan."
+        "Para el tomador",
+        "Financiarse a una tasa de mercado de forma inmediata, por plazos de entre 1 y 30 días."
       ],
       [
-        "Garantía del mercado",
-        "El riesgo de contraparte lo cubre el mercado, con garantías en exceso (aforo)."
-      ],
-      [
-        "Liquidez sin vender",
-        "Si tomás, usás tu cartera como garantía y mantenés tus posiciones."
+        "Para el colocador",
+        "Generar intereses con mínimo riesgo, ya que la operación está garantizada por el mercado."
       ]
     ],
     "comoFunciona": [
-      "Definís si querés colocar o tomar fondos, el monto y el plazo (de 1 a 30 días).",
-      "Concertamos la operación en el mercado a la tasa del momento.",
-      "Al vencimiento recibís capital más intereses o devolvés lo tomado, y podés renovarla."
+      "Tomador: necesita activos para dejar en garantía. Cada uno tiene un aforo asignado por el mercado en el que se opera.",
+      "Colocador: necesita tener fondos líquidos disponibles.",
+      "Ejemplos de especies aceptadas como garantía (aforo asignado por el mercado): AL30 85%, Acciones de Galicia 80%, T-Bills 93%."
     ],
-    "enNeix": "Operamos cauciones en ByMA y A3 todos los días. Te ayudamos a escalonar plazos para que tu tesorería tenga liquidez cuando la necesita.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Al vencimiento de cada plazo",
+      "liquidez": "",
       "mercado": "ByMA y A3",
-      "minimo": "Sin mínimo relevante",
-      "moneda": "Pesos o dólares",
-      "plazo": "De 1 a 30 días",
-      "riesgo": "Bajo: garantizada por el mercado"
+      "minimo": "",
+      "moneda": "ARS / USD",
+      "plazo": "1 a 30 días. Mayor volumen a 1 día",
+      "riesgo": "Bajo"
     },
-    "paraQuien": "Tesorerías de empresas e inversores con pesos o dólares ociosos por pocos días. También para quien necesita liquidez puntual y tiene una cartera que no quiere vender.",
-    "queEs": "Una caución es un préstamo de corto plazo con garantía, que se hace dentro del mercado. Quien coloca presta su dinero y cobra una tasa. Quien toma recibe ese dinero y deja títulos (bonos o acciones) en garantía. El mercado actúa como garante de la operación.",
-    "titular": "Tu liquidez trabajando desde el primer día"
+    "paraQuien": "Inversores que buscan minimizar riesgos y asegurar intereses en el corto plazo; quienes necesitan financiarse y pueden tomar dinero del mercado de capitales; y quienes tienen un excedente de dinero y pueden colocarlo como contraparte.",
+    "queEs": "Es una operación financiera en la que un inversor (el colocador) presta dinero a otro (el tomador), y este último ofrece como garantía valores negociables como acciones y bonos. La caución está garantizada por el mercado.",
+    "titular": "Garantizada por el mercado"
   },
   "estado": "validado",
   "fuente": "One pager 2 · Cauciones bursátiles",
@@ -118,7 +111,7 @@
     "Los aforos de ejemplo (AL30 85%, Galicia 80%, T-Bills 93%) cambian: definir quién los actualiza y cada cuánto.",
     "No aparece el tratamiento impositivo del lado tomador."
   ],
-  "riesgoNivel": 1,
+  "riesgoNivel": 2,
   "simulador": "caucion",
   "ultimaRevision": "2026-11-13",
   "unidades": [
