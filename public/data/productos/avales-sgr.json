@@ -2,41 +2,45 @@
   "categoria": "Financiamiento",
   "cliente": {
     "aTener": [
-      "Necesitás certificado pyme vigente.",
-      "La calificación tiene un monto máximo, que conviene usar de forma estratégica."
+      "Costo aproximado: 4% TNA.",
+      "Requisito: ser PyME, con certificado vigente.",
+      "Verificá que la documentación para la calificación esté completa antes de iniciar el proceso."
     ],
-    "bajada": "El aval de una Sociedad de Garantía Recíproca mejora tu perfil de crédito y te da acceso a mejores tasas y plazos.",
+    "bajada": "Entidades que otorgan avales a las PyMEs para facilitar su acceso al crédito bancario y al mercado de capitales.",
     "beneficios": [
       [
-        "Mejor tasa",
-        "El aval reduce el riesgo percibido y baja el costo de financiarte."
-      ],
-      [
-        "Más plazo",
-        "Accedés a plazos que sin aval no serían posibles."
-      ],
-      [
-        "Usos múltiples",
-        "E-cheq propios, pagarés en pesos o dólares, descuento de e-cheq de terceros y también productos bancarios."
+        "El aval garantiza el cobro",
+        "Eso permite obtener plazos y tasas más convenientes."
       ]
     ],
     "comoFunciona": [
-      "Abrís cuenta en la SGR elegida con la documentación requerida.",
-      "Solicitás la calificación de tu empresa en forma online.",
-      "Con la calificación aprobada, emitís instrumentos avalados hasta el monto asignado."
+      "Abrir cuenta en la SGR seleccionada, con la documentación necesaria.",
+      "Solicitar online la calificación de la empresa.",
+      "Con la calificación obtenida, emitir instrumentos hasta el monto que habilite la SGR."
     ],
-    "enNeix": "Actuamos como nexo entre tu empresa y las SGR: te conectamos con las más adecuadas, te ayudamos a preparar la documentación y maximizamos el uso de tu calificación.",
+    "enNeix": "Actuamos como hub estratégico entre las empresas y las herramientas del sistema financiero. Te conectamos con SGRs de confianza, te asesoramos en todo el proceso de alta, te ayudamos a preparar la documentación y maximizamos el uso de la calificación para potenciar tu crecimiento.",
     "ficha": {
-      "liquidez": "No aplica",
-      "mercado": "Mercado de capitales y bancos",
-      "minimo": "Requiere certificado pyme",
-      "moneda": "Pesos o dólares",
-      "plazo": "Según el instrumento avalado",
-      "riesgo": "Bajo para el inversor: lo asume la SGR"
+      "liquidez": "",
+      "mercado": "Bancos y mercado",
+      "minimo": "",
+      "moneda": "",
+      "plazo": "",
+      "riesgo": ""
     },
-    "paraQuien": "Empresas registradas como pymes que quieren acceder al mercado de capitales o mejorar las condiciones de su financiamiento bancario.",
-    "queEs": "Las SGR son entidades que avalan a las pymes: garantizan que el instrumento que emitís se va a pagar. Con ese respaldo, el inversor asume el riesgo de la SGR y no el de tu empresa, y por eso conseguís tasas y plazos que de otra forma serían difíciles. El costo del aval ronda el 4% TNA.",
-    "titular": "Financiate con las condiciones de una empresa grande"
+    "paraQuien": "Empresas argentinas registradas como PyMEs que buscan acceder a mejores condiciones de financiamiento.",
+    "queEs": "",
+    "titular": "Avales con Sociedades de Garantía Recíproca",
+    "lineasTitulo": "Qué operaciones se pueden avalar",
+    "lineas": [
+      [
+        "En Neix",
+        "Emisión de e-cheq propio. Emisión de pagaré propio en pesos o dólares. Descuento de e-cheq de terceros."
+      ],
+      [
+        "En bancos",
+        "Acuerdo en descubierto. Préstamos y descuento de cheques propios y de terceros. Leasing."
+      ]
+    ]
   },
   "estado": "validado",
   "fuente": "One pager 6 · Avales con Sociedades de Garantía Recíproca (incluye checklist de documentación)",

@@ -1,42 +1,40 @@
 {
   "categoria": "Renta fija",
   "cliente": {
-    "aTener": [
-      "La liquidez en el mercado secundario puede ser limitada.",
-      "El rendimiento de los certificados de participación no está asegurado."
-    ],
-    "bajada": "Un fideicomiso financiero te permite invertir en la deuda de una empresa respaldada por activos o flujos separados de su balance.",
+    "aTener": [],
+    "bajada": "Financiamiento a través del mercado de capitales, con títulos respaldados por un patrimonio separado de la empresa fiduciante.",
     "beneficios": [
       [
-        "Respaldo en activos",
-        "Los pagos se apoyan en un patrimonio separado de la empresa."
-      ],
-      [
-        "Prioridad de cobro",
-        "Las clases senior (A) cobran primero; las siguientes asumen más riesgo a cambio de más rendimiento."
-      ],
-      [
-        "Diversificación",
-        "Exposición a sectores y flujos que no están en la renta fija tradicional."
+        "Una forma de invertir a una tasa mayor a la que ofrece el mercado",
+        "Con ciertos activos o flujos de la empresa emisora como garantía."
       ]
     ],
     "comoFunciona": [
-      "Analizamos la estructura, el activo subyacente y la clase.",
-      "Suscribís en la colocación o comprás en el mercado secundario.",
-      "Cobrás los pagos según el cronograma y la prioridad de tu clase."
+      "Sobre la base de los activos fideicomitidos, el fiduciario emite valores negociables, que se ofrecen a inversores en el mercado de capitales por oferta pública o privada."
     ],
-    "enNeix": "Analizamos cada emisión en detalle antes de recomendarla y te decimos qué clase encaja con tu perfil.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Mercado secundario, puede ser acotada",
-      "mercado": "ByMA / A3",
-      "minimo": "Según la emisión",
-      "moneda": "Pesos o dólares",
-      "plazo": "Según la serie",
-      "riesgo": "Bajo a medio, según clase y activo"
+      "liquidez": "",
+      "mercado": "Colocación pública o privada",
+      "minimo": "",
+      "moneda": "ARS / USD (pesos o dólares)",
+      "plazo": "Largo",
+      "riesgo": "Bajo"
     },
-    "paraQuien": "Inversores que buscan rendimientos por encima de la renta fija tradicional y entienden que el riesgo depende de la calidad de los activos que respaldan el fideicomiso.",
-    "queEs": "Una empresa (el fiduciante) separa activos o flujos futuros, por ejemplo una cartera de créditos o cobranzas, y los pone en un patrimonio aparte. Sobre esa base se emiten títulos que compran los inversores. Si invertís en un título de deuda, cobrás intereses y amortizaciones. Si invertís en un certificado de participación, cobrás según los resultados del fideicomiso.",
-    "titular": "Invertí en flujos concretos, con un patrimonio que los respalda"
+    "paraQuien": "Inversores moderados que buscan rendimientos competitivos con un riesgo potencialmente mitigado y la posibilidad de diversificar sus carteras.",
+    "queEs": "Los inversores, a cambio de su inversión, reciben un retorno con intereses o participan de las ganancias del proyecto. Generalmente se estructura en clases A, B y certificados de participación. La clase A tiene prioridad de cobro y luego, en orden, las demás.",
+    "titular": "Fideicomisos financieros",
+    "lineasTitulo": "Operación",
+    "lineas": [
+      [
+        "Valores representativos de deuda",
+        "El inversor recibe pagos periódicos de amortización e intereses sobre el capital original."
+      ],
+      [
+        "Certificados de participación",
+        "Otorgan al inversor una parte de las utilidades o resultados del fideicomiso."
+      ]
+    ]
   },
   "estado": "validado",
   "fuente": "One pager 5 · Fideicomisos financieros",
@@ -102,7 +100,7 @@
     "Riesgo 'Bajo' choca con 'invertir a una tasa mayor a la del mercado'. Revisar: el riesgo depende de la clase y del activo subyacente.",
     "El one pager está escrito para el inversor pero figura en Banca Corporativa. Definir si hay una versión para empresas que quieren financiarse con FF."
   ],
-  "riesgoNivel": 3,
+  "riesgoNivel": 2,
   "simulador": null,
   "ultimaRevision": "2026-11-13",
   "unidades": [

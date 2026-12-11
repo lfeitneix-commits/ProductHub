@@ -1,43 +1,42 @@
 {
   "categoria": "Financiamiento",
   "cliente": {
-    "aTener": [
-      "Solo aplica a facturas aceptadas por el deudor.",
-      "El costo depende de la calidad crediticia de tu cliente y del plazo."
-    ],
-    "bajada": "Si le vendés a una empresa grande, tus facturas de crédito electrónicas aceptadas se pueden negociar en el mercado y convertirse en liquidez.",
+    "aTener": [],
+    "bajada": "Las PyMEs anticipan el cobro de sus ventas y las convierten en financiamiento inmediato.",
     "beneficios": [
       [
-        "Te financiás con el crédito de tu cliente",
-        "La tasa refleja el riesgo de la empresa grande que paga, sin deuda contingente para vos."
+        "Anticipación de ingresos sin endeudamiento tradicional",
+        ""
       ],
       [
-        "Sin endeudamiento bancario",
-        "Anticipás ingresos sin sumar pasivos tradicionales a tu balance."
+        "Seguridad jurídica y operativa",
+        ""
       ],
       [
-        "Todo en una plataforma",
-        "Seguimiento de vencimientos, notificaciones y trazabilidad de cada factura."
+        "Optimiza el flujo de caja como complemento",
+        ""
+      ],
+      [
+        "En pesos o en moneda extranjera",
+        ""
       ]
     ],
     "comoFunciona": [
-      "Te registrás en la plataforma de factoring Neix-MAV y delegás el web service en ARCA.",
-      "Ves en un solo lugar todas tus facturas aceptadas y disponibles para negociar.",
-      "Elegís cuáles negociar y las ofrecemos en el mercado.",
-      "Recibís los fondos. Al vencimiento, tu cliente paga la factura y la operación se cierra."
+      "Registro: la persona o empresa se registra en la plataforma de MAV / Neix y delega el web service en ARCA, siguiendo el instructivo de alta.",
+      "Plataforma FCE: ingresa a la Plataforma FCE y configura su cuenta. Ahí se ven todas las facturas emitidas disponibles para negociar en el mercado."
     ],
-    "enNeix": "Desarrollamos nuestra propia plataforma de factoring de FCE con el MAV, con dominio personalizado e integración por API para empresas grandes.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Fondos al concertar",
-      "mercado": "MAV / A3 (a confirmar)",
-      "minimo": "A consultar",
-      "moneda": "Pesos, dólar linked o dólares",
-      "plazo": "Desde 7 días hábiles aprox.",
-      "riesgo": "Medio: depende de la empresa que paga"
+      "liquidez": "",
+      "mercado": "A3",
+      "minimo": "",
+      "moneda": "ARS / USD (pesos, dollar linked y hard dollar)",
+      "plazo": "Corto. Mínimo aprox. 7 días hábiles",
+      "riesgo": "Medio"
     },
-    "paraQuien": "Pymes proveedoras de grandes empresas que quieren adelantar cobros sin tomar deuda bancaria.",
-    "queEs": "Cuando una pyme le factura a una empresa grande, esa factura de crédito electrónica (FCE), una vez aceptada, se transforma en un título ejecutivo que se puede negociar en el mercado. Vos la vendés hoy por un monto algo menor, y el inversor cobra el total al vencimiento. Lo que definís es la tasa implícita.",
-    "titular": "Cobrá hoy lo que tu cliente te paga a 90 días"
+    "paraQuien": "Clientes sofisticados.",
+    "queEs": "Las Facturas de Crédito Electrónicas emitidas por PyMEs proveedoras y aceptadas por empresas grandes pueden negociarse en el MAV como títulos ejecutivos. La empresa ofrece la factura en el mercado por un monto menor al que cobraría al vencimiento. El comprador cobra la totalidad de la factura y obtiene así una tasa implícita.",
+    "titular": "Descuento de facturas electrónicas"
   },
   "estado": "validado",
   "fuente": "One pager 3 · Descuento de Facturas Electrónicas + Capacitación financiamiento (plataforma Neix-MAV)",

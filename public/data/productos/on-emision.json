@@ -2,42 +2,28 @@
   "categoria": "Financiamiento",
   "cliente": {
     "aTener": [
-      "La tasa depende de la calificación crediticia de la empresa y de las condiciones de mercado.",
-      "La emisión requiere documentación y cumplimiento de requisitos regulatorios."
+      "La calificación crediticia del emisor es un dato clave para evaluar cada ON."
     ],
-    "bajada": "Emití deuda propia para financiar inversiones o capital de trabajo, a mediano y largo plazo.",
+    "bajada": "Títulos de deuda que emiten las empresas para financiarse. Quien invierte recibe intereses durante el plazo del título.",
     "beneficios": [
       [
-        "Financiamiento en el mercado",
-        "Acceso a una base amplia de inversores, más allá del crédito bancario."
-      ],
-      [
-        "Plazos más largos",
-        "Financiamiento de mediano y largo plazo para proyectos de inversión."
-      ],
-      [
-        "Distintas monedas",
-        "Emisiones en pesos, dólar MEP, dólar cable o dollar linked."
+        "Las ONs permiten financiarse en el mercado",
+        "En general, el capital que se obtiene en la licitación se destina a infraestructura para el desarrollo del negocio o a capital de trabajo."
       ]
     ],
-    "comoFunciona": [
-      "Definimos con la empresa monto, moneda, plazo y estructura de la emisión.",
-      "Se prepara la documentación y, si corresponde, la calificación crediticia.",
-      "Neix coloca la ON entre inversores en la licitación.",
-      "La empresa recibe los fondos y paga intereses y capital según el cronograma."
-    ],
-    "enNeix": "Acompañamos a la empresa en el armado de la emisión y colocamos la ON en el mercado.",
+    "comoFunciona": [],
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Los fondos se acreditan al liquidar la licitación",
+      "liquidez": "",
       "mercado": "ByMA y A3",
-      "minimo": "A consultar",
-      "moneda": "Pesos, dólar MEP, dólar cable, dollar linked",
-      "plazo": "Mediano / largo plazo",
-      "riesgo": "Moderado / bajo (para el inversor, según la calificación)"
+      "minimo": "",
+      "moneda": "ARS / USD (pesos, dólar MEP, dólar cable y dollar linked)",
+      "plazo": "Mediano y largo",
+      "riesgo": "Moderado / bajo"
     },
-    "paraQuien": "Empresas que buscan financiamiento de mediano y largo plazo a través del mercado de capitales.",
-    "queEs": "Las obligaciones negociables (ON) son títulos de deuda que emiten las empresas para obtener financiamiento en el mercado de capitales. La empresa coloca la ON entre inversores y paga intereses y capital según las condiciones de emisión. Los fondos suelen destinarse a inversión en infraestructura para el desarrollo del negocio o a capital de trabajo. La calificación crediticia de la empresa es clave para definir la tasa.",
-    "titular": "Financiá el crecimiento de tu empresa en el mercado de capitales"
+    "paraQuien": "Empresas que pueden resignar liquidez con el objetivo de generar intereses en el mediano y largo plazo, asumiendo riesgo corporativo.",
+    "queEs": "",
+    "titular": "Obligaciones negociables"
   },
   "estado": "validado",
   "fuente": "One pager · Obligaciones negociables (Banca Corporativa)",

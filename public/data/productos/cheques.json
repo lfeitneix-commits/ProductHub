@@ -1,43 +1,60 @@
 {
   "categoria": "Financiamiento",
   "cliente": {
-    "aTener": [
-      "Existen tres tipos: no garantizado (depende solo de la solvencia de quien lo libra), garantizado (respaldado con títulos, bonos o dólares) y avalado (por una SGR o un banco).",
-      "La tasa depende del riesgo del librador y del plazo."
-    ],
-    "bajada": "Negociá en el mercado de capitales los cheques que emitís o recibís, y financiá tu capital de trabajo a tasa de mercado.",
+    "aTener": [],
+    "bajada": "Una de las modalidades más utilizadas por las PyMEs para financiar capital de trabajo.",
     "beneficios": [
       [
-        "Liquidez inmediata",
-        "Recibís los fondos en 24 horas, sin esperar el vencimiento."
+        "Liquidez en 24 hs",
+        ""
       ],
       [
-        "Mejor tasa con aval",
-        "Con el aval de una SGR o un banco accedés a tasas más bajas, porque el riesgo pasa a ser del avalista."
+        "Plazos de financiación de hasta 360 días",
+        ""
       ],
       [
-        "Trazabilidad total",
-        "Cada operación queda registrada en el mercado, con reglas claras para ambas partes."
+        "Menor riesgo con el aval de una SGR o un banco",
+        ""
+      ],
+      [
+        "Operatoria transparente y trazable",
+        ""
       ]
     ],
     "comoFunciona": [
-      "Abrís tu cuenta comitente en Neix y te damos de alta en el mercado.",
-      "Elegís qué cheques negociar: propios, de terceros, con o sin aval.",
-      "Los ofrecemos en el mercado y te acreditamos los fondos en 24 horas.",
-      "Al vencimiento, el cheque se cobra y la operación se cierra sola."
+      "Empresa",
+      "Neix",
+      "Depósito",
+      "Inversión",
+      "El cliente elige"
     ],
-    "enNeix": "Analizamos tu cartera de cheques, te decimos cuáles conviene negociar y en qué condiciones, y combinamos la operación con avales de SGR cuando mejoran tu tasa.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Fondos en 24 hs",
-      "mercado": "A3 / MAV (a confirmar)",
-      "minimo": "A consultar",
-      "moneda": "Pesos",
-      "plazo": "Hasta 360 días",
-      "riesgo": "Medio a alto, según librador y aval"
+      "liquidez": "Liquidez en 24 hs",
+      "mercado": "A3",
+      "minimo": "",
+      "moneda": "ARS (pesos)",
+      "plazo": "Corto y mediano. Mínimo 10 días hábiles",
+      "riesgo": "Medio / alto"
     },
-    "paraQuien": "Empresas y pymes que cobran o pagan con cheques y quieren adelantar fondos sin pasar por un préstamo bancario. Del otro lado, inversores que buscan una tasa en pesos con plazos cortos.",
-    "queEs": "El cheque de pago diferido es la forma más usada por las pymes para financiar capital de trabajo. En lugar de esperar al vencimiento, lo negociás en el mercado: un inversor te adelanta el dinero hoy y cobra el cheque cuando vence. La diferencia entre lo que recibís y el valor del cheque es tu costo de financiamiento.",
-    "titular": "Convertí tus cheques en liquidez en 24 horas"
+    "paraQuien": "Inversores sofisticados y calificados.",
+    "queEs": "Pueden negociarse con o sin el aval de una Sociedad de Garantía Recíproca (SGR) o un aval bancario, lo que permite acceder a condiciones más competitivas y mayor seguridad.",
+    "titular": "Cheques de pago diferido y avalados",
+    "lineasTitulo": "Tipos de cheque",
+    "lineas": [
+      [
+        "No garantizado",
+        "Respaldado únicamente por la solvencia del librador."
+      ],
+      [
+        "Garantizado",
+        "Con respaldo en activos financieros como títulos públicos, bonos o dólares."
+      ],
+      [
+        "Avalado",
+        "Con garantía de cumplimiento provista por una SGR o un banco."
+      ]
+    ]
   },
   "estado": "validado",
   "fuente": "One pager 1 · Cheques de pago diferidos y avalados + Capacitación financiamiento",
@@ -123,7 +140,7 @@
     "Plazo: el one pager dice 'mín. 10 días hábiles' y 'hasta 360 días'. Validar ambos con la Mesa.",
     "'Destinado a' habla del inversor (sofisticado y calificado) y no de la empresa que se financia. La ficha separa los dos lados."
   ],
-  "riesgoNivel": 3,
+  "riesgoNivel": 4,
   "simulador": "descuento",
   "ultimaRevision": "2026-11-13",
   "unidades": [

@@ -2,40 +2,46 @@
   "categoria": "Financiamiento",
   "cliente": {
     "aTener": [
-      "La tasa depende de tu perfil crediticio y de la garantía."
+      "Aval: SGR, opcional vía Neix."
     ],
-    "bajada": "Emití pagarés en el mercado de capitales y financiá a tu empresa a plazos de hasta 3 años, sin intermediación bancaria.",
+    "bajada": "Un instrumento con el que pequeñas o grandes empresas se financian a una determinada tasa y plazo.",
     "beneficios": [
       [
-        "Plazos más largos",
-        "Hasta 3 años, para financiar proyectos y no solo el día a día."
+        "Financiamiento simple y ágil",
+        ""
       ],
       [
-        "En la moneda que necesitás",
-        "Emisión en pesos o en dólares, útil si tu negocio genera divisas."
+        "Manejo de deuda intercompany",
+        ""
       ],
       [
-        "Con o sin aval",
-        "Garantizado, no garantizado o avalado por SGR."
+        "Eficiencia impositiva",
+        ""
+      ],
+      [
+        "Permite emitir sin dejar activos en garantía",
+        ""
       ]
     ],
     "comoFunciona": [
-      "Definimos con vos monto, moneda, plazo y garantía.",
-      "Se emite el pagaré y se negocia en el mercado.",
-      "Recibís los fondos y pagás al vencimiento."
+      "Emisión: el emisor se da de alta en ePyme y lo vincula a Interbanking. Allí carga las condiciones de emisión del pagaré para negociarlo en el mercado. Aval SGR opcional vía Neix.",
+      "Validación: con la carga en ePyme, Neix valida los datos y acepta.",
+      "Colocación: oferta primaria a través de una red de inversores, con tasa de corte. Generalmente se opera en T+1.",
+      "Liquidación: la empresa recibe los fondos netos (nominal menos descuento, aval y comisiones). Puede rescatar el pagaré en forma anticipada y evitar así el impuesto al débito y crédito.",
+      "Vencimiento: el inversor cobra el valor nominal pactado (capital)."
     ],
-    "enNeix": "Estructuramos la emisión y la combinamos con avales de SGR cuando mejoran tus condiciones.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Fondos al colocar",
-      "mercado": "MAV / A3 (a confirmar)",
-      "minimo": "A consultar",
-      "moneda": "Pesos o dólares",
-      "plazo": "Hasta 3 años",
-      "riesgo": "Medio, según emisor y garantía"
+      "liquidez": "",
+      "mercado": "",
+      "minimo": "",
+      "moneda": "ARS / USD (pesos, dollar linked y hard dollar)",
+      "plazo": "Corto y mediano. Mínimo 15 días",
+      "riesgo": "Alto"
     },
-    "paraQuien": "Empresas y pymes que buscan financiar capital de trabajo o proyectos con plazos más largos que los de un cheque.",
-    "queEs": "El pagaré bursátil es un instrumento con el que tu empresa emite deuda a corto, mediano o largo plazo, y la ofrece a inversores del mercado. Se puede emitir en pesos o en dólares, lo que lo hace muy útil para empresas vinculadas al comercio exterior.",
-    "titular": "Financiamiento a tu medida, en pesos o en dólares"
+    "paraQuien": "Emisor: pequeñas o grandes empresas que necesiten financiamiento. Comprador: personas humanas y empresas dispuestas a asumir riesgo privado a cambio de tasas más atractivas que las ONs o los instrumentos soberanos.",
+    "queEs": "Es un título valor mediante el cual una empresa (el emisor) se compromete a pagar a un inversor (el beneficiario o tenedor) una suma de dinero determinada en una fecha y lugar específicos. Este título posee carácter ejecutivo.",
+    "titular": "Pagarés bursátiles"
   },
   "estado": "validado",
   "fuente": "Capacitación financiamiento (no tiene one pager propio)",
@@ -101,7 +107,7 @@
   "observaciones": [
     "Producto sin one pager: ficha armada desde la capacitación de financiamiento. Validar con Banca Corporativa."
   ],
-  "riesgoNivel": 3,
+  "riesgoNivel": 4,
   "simulador": "descuento",
   "ultimaRevision": "2026-11-13",
   "unidades": [
