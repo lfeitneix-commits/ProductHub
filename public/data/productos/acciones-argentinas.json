@@ -2,41 +2,28 @@
   "categoria": "Renta variable",
   "cliente": {
     "aTener": [
-      "Los resultados son muy variables y pueden ser negativos en plazos cortos.",
-      "Para persona física, la venta está exenta de Ganancias y los dividendos tributan 7%."
+      "Rendimientos esperados: muy variables y potencialmente superiores al resto de los instrumentos, por apreciación de capital y distribución de dividendos."
     ],
-    "bajada": "Invertí en las empresas que cotizan en la Bolsa local, con potencial de apreciación y cobro de dividendos.",
+    "bajada": "",
     "beneficios": [
       [
-        "Potencial de retorno",
-        "Históricamente, el instrumento de mayor potencial y también de mayor volatilidad."
-      ],
-      [
-        "Dividendos",
-        "Algunas compañías distribuyen parte de sus ganancias."
-      ],
-      [
-        "Liquidez",
-        "Comprás y vendés todos los días hábiles."
+        "Oportunidades de alto rendimiento en el mercado local",
+        "Ideales para quienes buscan oportunidades de alto rendimiento en el mercado local, asumiendo un mayor nivel de volatilidad."
       ]
     ],
-    "comoFunciona": [
-      "Definimos qué parte de tu cartera tiene sentido en renta variable local.",
-      "Elegimos compañías según el análisis de nuestro equipo de Estrategia.",
-      "Operás desde tu cuenta comitente, en general en T+1."
-    ],
-    "enNeix": "Nuestro equipo de Estrategia sigue cada compañía y somos hacedores de mercado en acciones individuales en A3.",
+    "comoFunciona": [],
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Diaria",
-      "mercado": "ByMA",
-      "minimo": "1 acción",
-      "moneda": "Pesos, con dolarización vía CCL",
-      "plazo": "Largo; mínimo recomendado 3 años",
+      "liquidez": "Liquidación T+1, desde cualquier cuenta comitente",
+      "mercado": "Bolsa local",
+      "minimo": "",
+      "moneda": "ARS. Liquidación local, con posibilidad de dolarizar vía CCL",
+      "plazo": "Largo. Mínimo recomendado: 3 años",
       "riesgo": "Alto"
     },
-    "paraQuien": "Inversores con perfil agresivo o con visión de largo plazo, que toleran movimientos fuertes de precio a cambio de mayor potencial de retorno.",
-    "queEs": "Una acción es una participación en una empresa. Invertir en acciones argentinas te expone al crecimiento de compañías locales de energía, bancos, servicios e industria. Su precio se mueve con los resultados de cada empresa y con el contexto del país, por eso tiene más volatilidad.",
-    "titular": "Sé parte del crecimiento de las compañías líderes del país"
+    "paraQuien": "Inversores con perfil agresivo o visión de largo plazo, dispuestos a tolerar volatilidad.",
+    "queEs": "",
+    "titular": "Una participación en empresas que cotizan en la Bolsa local, para ser parte del crecimiento de compañías líderes del país"
   },
   "estado": "validado",
   "fuente": "One pager 10 · Acciones argentinas",
@@ -98,7 +85,7 @@
   "observaciones": [
     "Sumar el rol de Neix como Hacedor de Mercado Tier 1 en futuros del Índice ROFEX 20 y acciones individuales: es un diferencial concreto."
   ],
-  "riesgoNivel": 5,
+  "riesgoNivel": 4,
   "simulador": null,
   "ultimaRevision": "2026-11-13",
   "unidades": [

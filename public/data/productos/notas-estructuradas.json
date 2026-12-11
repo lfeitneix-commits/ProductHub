@@ -2,41 +2,52 @@
   "categoria": "Inversión a medida",
   "cliente": {
     "aTener": [
-      "Son instrumentos complejos y con menor liquidez.",
-      "En Ganancias, el tratamiento depende del subyacente. El capital está alcanzado por Bienes Personales."
+      "Son productos más complejos y con menor liquidez que los activos tradicionales.",
+      "Ganancias: el tratamiento depende del subyacente de la nota. Bienes Personales: el capital invertido en notas estructuradas está alcanzado por el impuesto."
     ],
-    "bajada": "Combinamos bonos, acciones y derivados en un solo instrumento, con el nivel de protección y exposición que buscás.",
+    "bajada": "",
     "beneficios": [
       [
-        "Protección de capital",
-        "Total o parcial, según cómo se diseñe."
+        "Protección parcial o total del capital",
+        ""
       ],
       [
-        "Acceso",
-        "A activos y mercados difíciles de alcanzar en forma directa."
+        "Acceso a activos complejos y mercados de difícil acceso",
+        ""
       ],
       [
-        "Hecha a medida",
-        "Para tu visión y tu perfil."
+        "Diversificación con estrategias no tradicionales",
+        ""
+      ],
+      [
+        "Personalización de la nota a medida del cliente",
+        ""
       ]
     ],
-    "comoFunciona": [
-      "Definimos con vos el objetivo, el plazo y el nivel de protección.",
-      "Diseñamos la nota o elegimos una en proceso de emisión.",
-      "Al vencimiento cobrás según la fórmula pactada."
-    ],
-    "enNeix": "Diseñamos notas a medida según el contexto y tu perfil, y te explicamos cada escenario de pago antes de invertir.",
+    "comoFunciona": [],
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Menor que activos tradicionales",
-      "mercado": "Emisores internacionales",
-      "minimo": "Sin mínimo en emisiones abiertas; a medida desde USD 100.000",
-      "moneda": "Dólares",
-      "plazo": "De 6 meses a 10 años; usual 12 a 24 meses",
-      "riesgo": "Según estructura y emisor"
+      "liquidez": "Menor que los activos tradicionales",
+      "mercado": "",
+      "minimo": "Sin monto mínimo en proceso de emisión; a medida, desde USD 100.000",
+      "moneda": "USD",
+      "plazo": "6 meses a 10 años. Suele emitirse a 12-24 meses",
+      "riesgo": "Según estructura y según emisor"
     },
-    "paraQuien": "Inversores calificados que tienen una visión concreta del mercado y quieren una estrategia que no se consigue con instrumentos tradicionales.",
-    "queEs": "Una nota estructurada combina un instrumento de renta fija con derivados para lograr un resultado específico: por ejemplo, participar de la suba de un índice con el capital protegido total o parcialmente, o cobrar un cupón alto mientras un activo se mantenga en un rango. El emisor es un banco internacional.",
-    "titular": "Una estrategia diseñada para tu visión de mercado"
+    "paraQuien": "Inversores calificados que buscan estrategias a medida.",
+    "queEs": "",
+    "titular": "Productos diseñados a medida que combinan bonos, acciones y derivados para ofrecer una estrategia de inversión específica",
+    "lineasTitulo": "Dos formas de invertir",
+    "lineas": [
+      [
+        "En proceso de emisión",
+        "Sin monto mínimo. Sumate a una nota estructurada que está en proceso de emisión."
+      ],
+      [
+        "A medida",
+        "Desde USD 100.000. Diseñamos una nota según el contexto y tu perfil de inversión."
+      ]
+    ]
   },
   "estado": "validado",
   "fuente": "One pager 7 · Notas estructuradas",

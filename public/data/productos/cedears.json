@@ -1,42 +1,47 @@
 {
   "categoria": "Renta variable",
   "cliente": {
-    "aTener": [
-      "Su valor depende de la acción y del tipo de cambio.",
-      "Los dividendos tributan en escala progresiva para persona física."
-    ],
-    "bajada": "Invertí en Apple, Microsoft o en un ETF del S&P 500 operando en pesos o en dólares, sin abrir una cuenta afuera.",
+    "aTener": [],
+    "bajada": "",
     "beneficios": [
       [
-        "Acceso global",
-        "Compañías y ETFs líderes sin cuenta en el exterior."
+        "Acceso a empresas globales",
+        "Compañías líderes internacionales desde la Bolsa argentina."
+      ],
+      [
+        "Diversificación de riesgo",
+        "Al estar vinculados a activos extranjeros, reducen la exposición al riesgo local."
       ],
       [
         "Cobertura cambiaria",
-        "Su precio sigue al dólar CCL."
+        "Siguen al contado con liquidación, una protección frente a devaluaciones del peso."
       ],
       [
-        "Eficiencia para persona física",
-        "La venta está exenta de Ganancias; las acciones compradas afuera tributan 15%."
+        "Operación en pesos",
+        "Se compran y venden en moneda local, sin conversiones de divisa."
+      ],
+      [
+        "Liquidez",
+        "Se operan en el mercado local con liquidación habitual en T+1."
+      ],
+      [
+        "Eficiencia impositiva",
+        "Para personas humanas, la venta está exenta de Ganancias; las acciones compradas en el exterior tributan 15%."
       ]
     ],
-    "comoFunciona": [
-      "Elegimos con vos compañías o ETFs según tu perfil.",
-      "Comprás en pesos o en dólares desde tu cuenta comitente.",
-      "Cobrás dividendos y podés vender cualquier día hábil."
-    ],
-    "enNeix": "Somos market makers de CEDEARs en ByMA, lo que se traduce en mejores puntas de precio para tus operaciones.",
+    "comoFunciona": [],
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Diaria, T+1",
-      "mercado": "ByMA",
+      "liquidez": "En general, T+1",
+      "mercado": "Bolsa local",
       "minimo": "1 CEDEAR",
-      "moneda": "Pesos (ajustado a CCL) o dólares",
+      "moneda": "ARS / USD. Pesos ajustados a CCL o dólar MEP",
       "plazo": "Mediano a largo",
       "riesgo": "Moderado a alto"
     },
-    "paraQuien": "Inversores que quieren acciones globales desde el mercado local, con montos bajos y operatoria simple.",
-    "queEs": "Un CEDEAR es un certificado que representa acciones o ETFs extranjeros y cotiza en la Bolsa local. Su precio sigue al activo de afuera, ajustado por el dólar contado con liquidación. Por eso, además de exposición global, te da una cobertura frente a la devaluación del peso.",
-    "titular": "Las compañías más grandes del mundo, desde la Bolsa argentina"
+    "paraQuien": "Inversores que quieren comprar acciones globales desde el mercado local.",
+    "queEs": "Instrumentos que representan acciones de empresas extranjeras. Su precio refleja el valor del activo subyacente ajustado por el tipo de cambio implícito (contado con liquidación). Rendimientos: dependen de la performance de la acción y del tipo de cambio.",
+    "titular": "Acciones de empresas globales que cotizan en la Bolsa local, en pesos o en dólares, sin necesidad de abrir una cuenta en el exterior"
   },
   "estado": "validado",
   "fuente": "One pager 4 · CEDEARs",

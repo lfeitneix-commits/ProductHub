@@ -2,41 +2,32 @@
   "categoria": "Cobertura",
   "cliente": {
     "aTener": [
-      "Requiere integrar márgenes de garantía que se ajustan a diario.",
-      "Si el dólar baja, la cobertura compensa en sentido contrario: el objetivo es fijar el precio."
+      "Listado de márgenes vigente: argentinaclearing.com.ar/docs/listado-de-margenes"
     ],
-    "bajada": "Cubrí a tu empresa o tu cartera de una devaluación con futuros de dólar en A3, al plazo que necesitás.",
+    "bajada": "",
     "beneficios": [
       [
-        "Previsibilidad",
-        "Sabés hoy cuánto te va a costar o rendir tu próximo flujo en dólares."
-      ],
-      [
-        "Sin mover dólares",
-        "La cobertura se liquida en pesos por diferencias."
-      ],
-      [
-        "Ejecución experta",
-        "Somos operadores frecuentes en futuros de dólar en A3."
+        "Cobertura frente a la volatilidad cambiaria",
+        "Permite planificar costos en moneda extranjera, asegurar márgenes y evitar impactos financieros negativos por subas del dólar."
       ]
     ],
     "comoFunciona": [
-      "Definimos el monto y el plazo que querés cubrir.",
-      "Tomamos la posición en A3 integrando la garantía.",
-      "Al vencimiento se compensa la diferencia en pesos contra el tipo de cambio de referencia."
+      "Se requiere integrar garantías, que varían según cada vencimiento.",
+      "También cambian si se realiza un pase: comprar un contrato corto y vender uno largo, o viceversa.",
+      "Ejemplo de integración de garantías: un cliente toma cobertura comprando 5 contratos de dólar futuro a 1 mes. Cada contrato equivale a USD 1.000 y requiere una garantía de $135.000: 5 × $135.000 = $675.000 en garantías."
     ],
-    "enNeix": "Nuestra Mesa es proveedora de liquidez en futuros de dólar en A3, con tecnología propia.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Diaria",
-      "mercado": "A3 Mercados",
-      "minimo": "Contratos estandarizados",
-      "moneda": "Pesos (liquidación por diferencias)",
-      "plazo": "Mensual, hasta varios meses",
-      "riesgo": "Medio: requiere márgenes de garantía"
+      "liquidez": "",
+      "mercado": "A3 (ex Rofex)",
+      "minimo": "",
+      "moneda": "Pesos. Mark to market diario por las diferencias del futuro",
+      "plazo": "1 a 12 meses. Vencimientos mensuales",
+      "riesgo": "Moderado / alto"
     },
-    "paraQuien": "Importadores, exportadores, empresas con deudas o costos en dólares, y carteras en pesos que quieren cubrirse de una devaluación.",
-    "queEs": "Un futuro de dólar es un contrato que fija hoy el precio al que vas a comprar o vender dólares en una fecha futura. Si sos importador y tenés que pagar en tres meses, te asegura el tipo de cambio de ese pago. Si exportás, protege el valor de tus cobros. Se liquida por diferencias en pesos, sin necesidad de mover los dólares.",
-    "titular": "Fijá hoy el tipo de cambio de tus próximos pagos o cobros"
+    "paraQuien": "Importadores, exportadores, agroindustria, PyMEs o individuos con obligaciones o ingresos futuros en dólares que buscan cobertura frente al tipo de cambio.",
+    "queEs": "",
+    "titular": "Un contrato estandarizado para fijar hoy el tipo de cambio al que vas a comprar o vender dólares en una fecha futura"
   },
   "estado": "validado",
   "fuente": "Relevamiento Mesa (nov 2026) · sin one pager",
@@ -109,7 +100,7 @@
     "Ficha nueva sin one pager: validar con la Mesa contratos, márgenes y montos mínimos.",
     "Destacar que Neix es Operador Frecuente en futuros de dólar en A3 desde octubre 2026."
   ],
-  "riesgoNivel": 3,
+  "riesgoNivel": 4,
   "simulador": null,
   "ultimaRevision": "2026-11-13",
   "unidades": [

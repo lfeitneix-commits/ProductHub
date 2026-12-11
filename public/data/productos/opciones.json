@@ -2,41 +2,39 @@
   "categoria": "Cobertura",
   "cliente": {
     "aTener": [
-      "Quien compra puede perder toda la prima; quien vende puede tener pérdidas mayores.",
-      "Requieren seguimiento activo."
+      "Rendimientos esperados: potencialmente elevados, con alto riesgo de pérdida."
     ],
-    "bajada": "Contratos que te dan el derecho, sin la obligación, de comprar o vender un activo a un precio fijado.",
+    "bajada": "",
     "beneficios": [
       [
-        "Cobertura",
-        "Ponés un piso a una posición sin venderla."
+        "Gestionar riesgos",
+        ""
       ],
       [
-        "Renta adicional",
-        "Lanzar opciones sobre acciones que tenés genera ingresos por primas."
+        "Tomar posición sobre movimientos futuros de precios",
+        ""
       ],
       [
-        "Capital acotado",
-        "Tomás exposición pagando solo la prima."
+        "Mejorar la eficiencia del portafolio",
+        ""
       ]
     ],
     "comoFunciona": [
-      "Definimos el objetivo: cubrir, generar renta o tomar una posición.",
-      "Elegimos subyacente, strike y vencimiento.",
-      "Pagás o cobrás la prima, y antes del vencimiento podés ejercer, vender o dejar expirar."
+      "El comprador paga la prima al operar.",
+      "Durante la vida de la opción puede ejercerla (si es americana), venderla en el mercado secundario o dejarla expirar."
     ],
-    "enNeix": "Diseñamos estrategias de cobertura con asesoramiento técnico especializado.",
+    "enNeix": "Cobertura sobre dólar, tasa o commodities, con asesoramiento técnico especializado.",
     "ficha": {
-      "liquidez": "Según la serie",
-      "mercado": "ByMA",
-      "minimo": "Según el contrato",
-      "moneda": "Pesos o dólares",
+      "liquidez": "",
+      "mercado": "",
+      "minimo": "",
+      "moneda": "ARS / USD",
       "plazo": "Corto a largo",
-      "riesgo": "Alto por apalancamiento"
+      "riesgo": "Alto, por apalancamiento"
     },
-    "paraQuien": "Inversores que quieren cubrir posiciones o implementar estrategias específicas, y que entienden el riesgo del apalancamiento.",
-    "queEs": "Una opción es un contrato que le da a quien la compra el derecho de comprar (call) o vender (put) un activo a un precio determinado (strike) hasta una fecha. Por ese derecho se paga una prima. Se usan para proteger una cartera de una caída, para generar renta extra sobre acciones que ya tenés o para tomar una posición con capital acotado.",
-    "titular": "Protegé tu cartera o expresá una visión con capital acotado"
+    "paraQuien": "Inversores que buscan cobertura frente a variaciones de precios o tipos de cambio, o ganancias a partir de cambios en el valor del activo subyacente.",
+    "queEs": "El activo subyacente puede ser una acción, un ETF o un índice, entre otros. El precio pactado se llama precio de ejercicio o strike, y según el tipo de opción puede ejercerse al vencimiento o antes. Para adquirir ese derecho, el comprador paga al vendedor una prima.",
+    "titular": "Contratos que dan al comprador el derecho, sin la obligación, de comprar o vender un activo a un precio fijado, en una fecha futura determinada"
   },
   "estado": "validado",
   "fuente": "One pager 6 · Opciones",
@@ -97,7 +95,7 @@
     "Mezcla cobertura y especulación en 'Destinado a'. Separado en dos usos.",
     "'Cobertura sobre dólar, tasa o commodities' son en general futuros: precisar."
   ],
-  "riesgoNivel": 5,
+  "riesgoNivel": 4,
   "simulador": null,
   "ultimaRevision": "2026-11-13",
   "unidades": [

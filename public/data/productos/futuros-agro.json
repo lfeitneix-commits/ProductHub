@@ -2,41 +2,51 @@
   "categoria": "Cobertura",
   "cliente": {
     "aTener": [
-      "Los contratos estándar de soja, maíz y trigo se liquidan con entrega física; los mini, por diferencias.",
-      "Operar futuros requiere integrar márgenes de garantía."
+      "Soja, maíz y trigo (100 tn) se liquidan con entrega (físico); soja, maíz y trigo mini (10 tn), de forma financiera (por diferencias)."
     ],
-    "bajada": "Gestioná el precio de tu producción y el tipo de cambio con futuros en A3, con contratos estándar y mini.",
+    "bajada": "Acompañamos a productores y empresas del agro en la gestión estratégica de precios y tipo de cambio.",
     "beneficios": [
       [
         "Cobertura",
-        "Eliminás la incertidumbre del precio de tu producción o de tus insumos."
+        "Asegurá hoy un precio para tu producción o tus insumos futuros, sin la incertidumbre de las fluctuaciones del mercado."
       ],
       [
-        "Para todos los tamaños",
-        "Contratos estándar de 100 tn y mini de 10 tn con liquidación financiera."
+        "Proyección",
+        "Aprovechá los movimientos de precios en el corto y mediano plazo."
       ],
       [
-        "A medida",
-        "Registro OTC para operaciones fuera de los estándares."
+        "Eficiencia",
+        "Operaciones seguras y transparentes, con productos estandarizados y liquidados a través de una cámara compensadora."
       ]
     ],
-    "comoFunciona": [
-      "Definimos con vos qué producto, volumen y plazo querés cubrir.",
-      "Tomamos la posición en futuros estándar, mini u OTC.",
-      "Al vencimiento, se liquida con entrega física o por diferencias, según el contrato."
-    ],
-    "enNeix": "Somos proveedores de liquidez en A3 y combinamos cobertura de granos con cobertura de tipo de cambio.",
+    "comoFunciona": [],
+    "enNeix": "Asesoramiento personalizado con especialistas. Soluciones integradas en tipo de cambio y commodities. Top 5 en ByMA y top 10 en A3. Seguridad operativa y altos estándares normativos.",
     "ficha": {
-      "liquidez": "Diaria",
-      "mercado": "A3 Mercados",
-      "minimo": "Contratos mini de 10 tn",
-      "moneda": "Dólares por tonelada",
-      "plazo": "Según la posición",
-      "riesgo": "Medio: requiere márgenes de garantía"
+      "liquidez": "Liquidación a través de cámara compensadora",
+      "mercado": "",
+      "minimo": "Contratos de 100 tn y mini de 10 tn",
+      "moneda": "USD / tn (cotización)",
+      "plazo": "",
+      "riesgo": ""
     },
-    "paraQuien": "Productores y empresas del agro, desde los más chicos (con contratos mini de 10 toneladas) hasta acopios y exportadores.",
-    "queEs": "Un futuro es un contrato para comprar o vender un producto a un precio fijado hoy, con entrega en una fecha futura. Si sos productor, te permite asegurar el precio de tu soja, maíz o trigo antes de cosecharlos. Los contratos se liquidan a través de una cámara compensadora, que garantiza su cumplimiento.",
-    "titular": "Asegurá hoy el precio de tu próxima cosecha"
+    "paraQuien": "Productores y empresas del agro.",
+    "queEs": "",
+    "titular": "Coberturas para el agro",
+    "lineasTitulo": "Productos disponibles",
+    "lineas": [
+      [
+        "Granos principales",
+        "Soja, maíz, trigo, sorgo, cebada y girasol."
+      ],
+      [
+        "Contratos mini",
+        "Soja, maíz y trigo mini, ideales para pequeños productores."
+      ],
+      [
+        "Registro OTC",
+        "OTC agro (over the counter) para operaciones a medida."
+      ]
+    ]
   },
   "estado": "validado",
   "fuente": "One pager 1 · Futuros Agro (Mesa)",
