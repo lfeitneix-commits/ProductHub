@@ -1,42 +1,37 @@
 {
   "categoria": "Renta fija",
   "cliente": {
-    "aTener": [
-      "El riesgo depende de la solvencia de cada empresa.",
-      "Algunas ON requieren montos mínimos."
-    ],
-    "bajada": "Prestale a compañías argentinas a través del mercado y cobrá intereses periódicos en pesos o en dólares.",
+    "aTener": [],
+    "bajada": "Títulos de deuda de empresas privadas o públicas, con pago de capital e intereses en plazos y condiciones establecidos de antemano.",
     "beneficios": [
       [
-        "Renta previsible",
-        "Sabés desde el inicio cuánto y cuándo cobrás."
+        "Ingresos periódicos como alternativa de inversión",
+        ""
       ],
       [
-        "Riesgo corporativo",
-        "Diversificás respecto de los bonos del Estado."
+        "Diversificación respecto de acciones y depósitos bancarios",
+        ""
       ],
       [
-        "Exentas para persona física",
-        "Intereses y venta exentos de Ganancias y Bienes Personales (persona física)."
+        "Empresas con distintos niveles de riesgo y rendimiento",
+        ""
       ]
     ],
     "comoFunciona": [
-      "Elegimos emisores, moneda y plazo según tu perfil.",
-      "Comprás en la colocación o en el mercado secundario.",
-      "Cobrás los cupones en tu cuenta y el capital al vencimiento."
+      "Se operan en ByMA y A3 como cualquier bono, por monto nominal. Algunas pueden requerir montos mínimos."
     ],
-    "enNeix": "Analizamos cada emisión y armamos una curva de ON a tu medida, combinando emisores y vencimientos.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Diaria en secundario",
+      "liquidez": "Diaria",
       "mercado": "ByMA y A3",
-      "minimo": "Algunas tienen mínimos de operación",
-      "moneda": "Pesos o dólares",
-      "plazo": "De 6 meses a 10 años",
-      "riesgo": "Moderado: depende del emisor"
+      "minimo": "Algunas pueden requerir montos mínimos",
+      "moneda": "ARS / USD",
+      "plazo": "6 meses a 10 años",
+      "riesgo": "Moderado, según la empresa emisora"
     },
-    "paraQuien": "Inversores conservadores o moderados que priorizan un flujo de renta previsible y diversificar respecto del riesgo soberano.",
-    "queEs": "Las obligaciones negociables (ON) son bonos que emiten las empresas para financiar sus actividades. Al comprarlas, le prestás a la compañía y cobrás intereses y capital según un cronograma fijo. Muchas pagan en dólares y son de empresas con muy buena calidad crediticia.",
-    "titular": "Renta en dólares con el respaldo de las empresas líderes"
+    "paraQuien": "Inversores con perfil conservador o moderado que priorizan la estabilidad y la renta fija.",
+    "queEs": "",
+    "titular": "Obligaciones negociables"
   },
   "estado": "validado",
   "fuente": "One pager 11 · ON's",
@@ -112,7 +107,7 @@
     "'Acceso a financiamiento para empresas' es un beneficio del emisor, no del inversor. Separado.",
     "Sumar ejemplos de ON en cartera de la Mesa (emisor, TIR, vencimiento) con fecha."
   ],
-  "riesgoNivel": 2,
+  "riesgoNivel": 3,
   "simulador": null,
   "ultimaRevision": "2026-11-13",
   "unidades": [

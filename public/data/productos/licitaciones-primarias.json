@@ -1,42 +1,31 @@
 {
   "categoria": "Renta fija",
   "cliente": {
-    "aTener": [
-      "La adjudicación depende del resultado de la licitación.",
-      "El riesgo depende de cada emisor."
-    ],
-    "bajada": "La Mesa licita por vos bonos y ON en colocaciones locales y del exterior, y te los vende en pesos, MEP o la moneda que prefieras.",
+    "aTener": [],
+    "bajada": "Licitaciones primarias de deuda pública y colocaciones corporativas relevantes, con asistencia operativa, estratégica y documental para participar con eficiencia.",
     "beneficios": [
       [
-        "Pagás en tu moneda",
-        "Entrás a emisiones del exterior con pesos o MEP."
-      ],
-      [
-        "Cuidás tu situación cambiaria",
-        "Una alternativa para importadores dentro de la normativa."
-      ],
-      [
-        "Acceso a emisiones nuevas",
-        "La Mesa te acerca colocaciones locales y del exterior."
+        "Optimiza la participación en licitaciones",
+        "Mejora el acceso a instrumentos primarios, con potencial beneficio en precio y asignación."
       ]
     ],
     "comoFunciona": [
-      "Te avisamos de las licitaciones relevantes para tu perfil.",
-      "Definís monto y moneda de pago.",
-      "La Mesa licita, compra el bono y te lo vende en tu cuenta."
+      "Análisis de condiciones",
+      "Armado de calculadoras",
+      "Ejecución eficiente"
     ],
-    "enNeix": "Participamos activamente en colocaciones primarias y resolvemos la operatoria para que solo decidas en qué invertir.",
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Según el bono",
-      "mercado": "Local y exterior",
-      "minimo": "Según la emisión",
-      "moneda": "Pesos, MEP o cable",
-      "plazo": "Según la emisión",
-      "riesgo": "Según el emisor"
+      "liquidez": "",
+      "mercado": "ByMA, MAE y MAV",
+      "minimo": "",
+      "moneda": "ARS / USD",
+      "plazo": "Según emisor",
+      "riesgo": "Según emisor: bajo, moderado o alto"
     },
-    "paraQuien": "Inversores y empresas que quieren entrar en emisiones nuevas sin tener cable o sin comprometer su situación cambiaria.",
-    "queEs": "En una licitación primaria, una empresa o un gobierno emite un bono nuevo. Muchas de las emisiones del exterior se licitan afuera y requieren dólar cable. Si tenés pesos o dólares MEP, la Mesa licita el bono, lo compra y te lo vende localmente en la moneda que tengas. En licitaciones locales, si tu empresa es importadora y necesita cuidar su acceso al MULC, la Mesa compra los bonos en dólares y te los vende en pesos dentro de la normativa.",
-    "titular": "Participá de las emisiones nuevas, en la moneda que tengas"
+    "paraQuien": "Depende del instrumento: desde clientes institucionales hasta inversores individuales.",
+    "queEs": "",
+    "titular": "Acceso al mercado primario"
   },
   "estado": "validado",
   "fuente": "Relevamiento Mesa (nov 2026) · sin one pager",

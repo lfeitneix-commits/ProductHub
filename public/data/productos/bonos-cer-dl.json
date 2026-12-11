@@ -2,41 +2,33 @@
   "categoria": "Cobertura",
   "cliente": {
     "aTener": [
-      "El rendimiento real depende del precio de compra.",
-      "Los dólar linked siguen al oficial, no al dólar financiero."
+      "Bonos CER: riesgo soberano argentino y de indexación.",
+      "Bonos dollar linked: riesgo soberano, y de que se administre el tipo de cambio oficial o se impongan restricciones."
     ],
-    "bajada": "Bonos en pesos que ajustan su capital por inflación (CER) o por el tipo de cambio oficial (dólar linked).",
+    "bajada": "Dos formas de cubrir tus pesos: contra la inflación o contra la devaluación del dólar oficial.",
     "beneficios": [
       [
-        "Protección del poder adquisitivo",
-        "El capital sigue a la inflación o al dólar oficial."
+        "Bonos CER",
+        "Protegen el poder adquisitivo en pesos frente a la inflación. Útiles para cobertura en contextos de alta nominalidad, con posibles ganancias adicionales si baja el riesgo país o cae la inflación esperada."
       ],
       [
-        "Cobertura sin dolarizar",
-        "Útil para empresas que tienen costos o deudas en pesos."
-      ],
-      [
-        "Exentos para persona física",
-        "Sin Ganancias ni Bienes Personales."
+        "Bonos dollar linked",
+        "Protegen contra una devaluación del peso frente al dólar oficial. Instrumento líquido dentro del mercado local, que permite cobertura cambiaria sin acceder directamente al dólar."
       ]
     ],
-    "comoFunciona": [
-      "Definimos de qué te querés cubrir: inflación o tipo de cambio.",
-      "Elegimos el bono y el plazo según tu horizonte.",
-      "Cobrás cupones y el capital ajustado al vencimiento."
-    ],
-    "enNeix": "Te ayudamos a elegir la cobertura según cuál es tu riesgo real: tus costos, tus deudas o tus ingresos.",
+    "comoFunciona": [],
+    "enNeix": "",
     "ficha": {
-      "liquidez": "Diaria",
-      "mercado": "ByMA y A3",
-      "minimo": "Nominal mínimo accesible",
-      "moneda": "Pesos ajustados",
-      "plazo": "CER 1 a 8 años; DL 1 a 5 años",
-      "riesgo": "Moderado a alto: riesgo soberano"
+      "liquidez": "",
+      "mercado": "",
+      "minimo": "",
+      "moneda": "ARS, ajustados por CER o al dólar oficial",
+      "plazo": "CER: 1 a 8 años en general; dollar linked: 1 a 5 años en general",
+      "riesgo": "CER: moderado a alto; dollar linked: medio a alto"
     },
-    "paraQuien": "Personas y empresas con pesos que quieren cubrirse de la inflación o de una devaluación del oficial, sin pasar a dólares.",
-    "queEs": "Los bonos CER ajustan su capital todos los días por el Coeficiente de Estabilización de Referencia, que sigue la inflación. Los dólar linked ajustan por el tipo de cambio oficial mayorista. Los dos pagan una tasa baja sobre ese capital ajustado y te sirven para proteger el poder de compra de tus pesos.",
-    "titular": "Cubrí tus pesos de la inflación o de la devaluación"
+    "paraQuien": "Bonos CER: inversores que buscan exposición en pesos ajustados por inflación, con visión local y dispuestos a asumir riesgo soberano argentino. Bonos dollar linked: inversores que buscan cobertura frente a devaluaciones del tipo de cambio oficial, pero que no pueden o no quieren posicionarse en dólares.",
+    "queEs": "Bonos CER: títulos del Estado nacional, provincias o municipios cuyo capital se ajusta a diario por el CER, que replica la inflación medida por el IPC. Pagan intereses periódicos, en general a una tasa fija baja, y devuelven el capital ajustado al vencimiento o en amortizaciones parciales. Bonos dollar linked: títulos en pesos cuyo capital se ajusta por la variación del tipo de cambio oficial mayorista (A3500). Pagan cupones periódicos, en general a tasas bajas, y devuelven el capital ajustado al vencimiento.",
+    "titular": "Bonos CER y dollar linked"
   },
   "estado": "validado",
   "fuente": "One pager · Bonos CER y Dólar Linked",
@@ -104,7 +96,7 @@
     "'Que se patee el tc oficial' es lenguaje coloquial para la vista cliente: reescrito."
   ],
   "padre": "bonos-soberanos",
-  "riesgoNivel": 3,
+  "riesgoNivel": 4,
   "simulador": null,
   "ultimaRevision": "2026-11-13",
   "unidades": [

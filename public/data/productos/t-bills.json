@@ -1,42 +1,33 @@
 {
   "categoria": "Renta fija",
   "cliente": {
-    "aTener": [
-      "El rendimiento depende de la tasa de interés de EE.UU. al momento de comprar.",
-      "Para persona física, la renta tributa en escala progresiva."
-    ],
-    "bajada": "Letras del Tesoro de Estados Unidos, de 1 a 12 meses, para preservar capital en dólares con un rendimiento previsible.",
+    "aTener": [],
+    "bajada": "Instrumentos de deuda de corto plazo del gobierno de los Estados Unidos. Sin cupón: se compran a descuento y amortizan a la par.",
     "beneficios": [
       [
-        "Seguridad",
-        "Respaldo del Tesoro de Estados Unidos."
+        "Alta seguridad",
+        ""
       ],
       [
         "Rendimiento en dólares",
-        "Previsible desde el día de la compra."
-      ],
-      [
-        "Plazos cortos",
-        "Para tener los fondos disponibles cuando los necesitás."
+        "La posibilidad de obtener un rendimiento en dólares sin poner en riesgo el capital."
       ]
     ],
     "comoFunciona": [
-      "Elegimos el plazo según cuándo vas a necesitar los fondos.",
-      "Comprás a descuento desde tu cuenta internacional o con custodia global.",
-      "Al vencimiento cobrás el valor nominal."
+      "Se operan en mercados internacionales, vía cuenta en el exterior o brokers locales con custodia global. En general, en T+1."
     ],
-    "enNeix": "Te damos acceso a T-Bills y te orientamos sobre la estructura más eficiente según tu caso.",
+    "enNeix": "Brindamos acceso a T-Bills y orientación fiscal según la estructura de cada cliente.",
     "ficha": {
-      "liquidez": "Alta, T+1",
+      "liquidez": "En general, T+1",
       "mercado": "Mercados internacionales",
-      "minimo": "A consultar",
-      "moneda": "Dólares",
-      "plazo": "De 1 a 12 meses",
+      "minimo": "",
+      "moneda": "USD",
+      "plazo": "1 a 12 meses",
       "riesgo": "Muy bajo"
     },
-    "paraQuien": "Inversores conservadores y tesorerías que quieren preservar capital en dólares con riesgo mínimo.",
-    "queEs": "Los T-Bills son letras de corto plazo que emite el gobierno de Estados Unidos. No pagan cupón: se compran a descuento y al vencimiento cobrás el valor nominal completo. La diferencia es tu rendimiento. Son considerados uno de los activos más seguros del mundo.",
-    "titular": "La forma más segura de que tus dólares rindan"
+    "paraQuien": "Inversores conservadores que buscan preservar capital en dólares.",
+    "queEs": "",
+    "titular": "T-Bills: Letras del Tesoro de EE.UU."
   },
   "estado": "validado",
   "fuente": "One pager · T-Bills",
