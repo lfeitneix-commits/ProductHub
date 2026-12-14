@@ -49,35 +49,19 @@
         "Gestión en el mercado de capitales y acceso al resto de las soluciones de Banca Corporativa."
       ]
     ],
-    "objeciones": [
-      [
-        "El banco me lo ofrece con 0% de comisión.",
-        "Mirá el rendimiento neto y el análisis de breakeven, no solo la comisión. El 0,8% de Neix incluye el criterio de inversión y el seguimiento, dentro del tope legal de 1%."
-      ]
-    ],
     "operativa": [
-      "Formulario de selección y conformidad digital vía Neix.",
-      "Confirmación en ARCA con el ID del fondo.",
-      "Acceso de visualización de Vinci Compass."
+      "Coordinamos una reunión para analizar Vinci Compass junto a las demás alternativas disponibles y dejar la operatoria encaminada antes de noviembre."
     ],
     "perfiles": [
-      "Empresas clientes de Banca Corporativa",
-      "Empresas clientes de FAs",
-      "Pymes con nómina relevante (aporte de 2,5%)"
+      "Empresas clientes que buscan un socio para administrar el FAL de la empresa"
     ],
-    "pitch": "Tu empresa ya va a aportar al FAL sí o sí. La decisión es quién lo administra y con qué criterio. Te mostramos en cuánto tiempo el fondo cubre tu costo indemnizatorio.",
-    "preguntas": [
-      "¿Cuántos empleados con más de 12 meses tenés y cuál es el salario promedio?",
-      "¿Ya elegiste dónde va a estar tu FAL?"
-    ],
+    "pitch": "Un socio internacional para administrar el FAL de tu empresa: Vinci Compass, con operación en Argentina desde 1997 y honorarios del FAL limitados por ley al 1% anual por todo concepto.",
     "relacionados": [
       "fondo-dedicado",
       "cauciones"
     ],
     "senales": [
-      "Empresa con empleados registrados que todavía no eligió administrador",
-      "Pregunta por la reforma laboral",
-      "Alta rotación o desvinculaciones previstas"
+      "La empresa está analizando alternativas para administrar su FAL y tiene que dejar la operatoria encaminada antes de noviembre"
     ],
     "video": "https://www.neix.com.ar/fal"
   },
@@ -119,5 +103,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

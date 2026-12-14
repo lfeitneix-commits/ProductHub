@@ -36,28 +36,22 @@
     "cedears"
   ],
   "interno": {
-    "objeciones": [],
     "operativa": [
-      "Solicitud a la Mesa con instrumento y monto.",
-      "Ejecución en bloque."
+      "Se coordina con la mesa de operaciones a través del canal de órdenes.",
+      "Se opera en ByMA, MAE, SENEBI (negociación bilateral), A3 si aplica, o mercado OTC."
     ],
     "perfiles": [
-      "Patrimonios grandes",
-      "Family offices",
-      "Tesorerías corporativas"
+      "Grandes tenedores que necesitan ejecutar operaciones relevantes",
+      "Inversores institucionales, fondos comunes y compañías de seguros"
     ],
-    "pitch": "Si tenés que mover una posición grande en acciones o CEDEARs, la Mesa la ejecuta en bloque a un precio único.",
-    "preguntas": [
-      "¿Qué monto querés operar y en cuánto tiempo?"
-    ],
+    "pitch": "Negociamos y coordinamos grandes transacciones de renta fija y variable, minimizando el impacto de mercado y con total confidencialidad.",
     "relacionados": [
       "cedears",
       "acciones-argentinas",
       "pricing-fx"
     ],
     "senales": [
-      "Quiere desarmar o armar una posición grande",
-      "Venta de una tenencia heredada"
+      "Necesita ejecutar una operación relevante sin distorsionar precios en el mercado secundario"
     ],
     "video": ""
   },
@@ -104,5 +98,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

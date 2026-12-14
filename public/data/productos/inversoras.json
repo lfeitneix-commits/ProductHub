@@ -63,20 +63,15 @@
   "fuente": "Deck Inversoras (presentación Canva)",
   "impuestos": [],
   "interno": {
-    "objeciones": [],
     "operativa": [
       "Diagnóstico con asesora/asesor asignado.",
-      "Apertura de cuenta local o internacional."
+      "Apertura de cuenta local (sin mínimo) o internacional (mínimo USD 100.000)."
     ],
     "perfiles": [
-      "Mujeres HNW",
-      "Viudas, divorciadas o herederas que quedan al frente de las decisiones",
-      "Empresarias"
+      "Mujeres que deciden su patrimonio.",
+      "Mujeres que, tras un divorcio, una viudez o una herencia, quedan al frente de las decisiones."
     ],
     "pitch": "Un programa para mujeres que deciden su patrimonio: diagnóstico, plan por etapa y un asesor senior al lado.",
-    "preguntas": [
-      "¿En qué momento patrimonial estás hoy?"
-    ],
     "relacionados": [
       "cuentas-offshore",
       "estructuras-societarias",
@@ -84,8 +79,7 @@
       "fci"
     ],
     "senales": [
-      "Evento de transformación: divorcio, viudez, herencia, venta de empresa",
-      "Clienta que delega hoy en un tercero las decisiones"
+      "Evento de transformación: divorcio, viudez, herencia, venta de empresa"
     ],
     "video": ""
   },
@@ -125,5 +119,6 @@
     "Banca Privada"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

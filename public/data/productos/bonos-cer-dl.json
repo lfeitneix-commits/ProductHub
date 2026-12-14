@@ -36,19 +36,12 @@
     "tp_arg"
   ],
   "interno": {
-    "objeciones": [],
-    "operativa": [
-      "Compra en ByMA o A3 desde la cuenta comitente."
-    ],
+    "operativa": [],
     "perfiles": [
-      "Empresas con costos en pesos",
-      "Importadores con deudas atadas al oficial",
-      "Personas con gastos futuros en pesos"
+      "Inversores que buscan exposición en pesos ajustados por inflación (CER)",
+      "Inversores que buscan cobertura frente a devaluaciones del tipo de cambio oficial, pero que no pueden o no quieren posicionarse en dólares (dollar linked)"
     ],
-    "pitch": "Si tus pesos tienen que mantener el poder de compra, el CER te sigue a la inflación. Si te preocupa una devaluación, el dólar linked.",
-    "preguntas": [
-      "¿Tus próximos gastos son en pesos o en dólares?"
-    ],
+    "pitch": "Dos formas de cubrir tus pesos: con bonos CER, contra la inflación; con bonos dollar linked, contra la devaluación del dólar oficial.",
     "relacionados": [
       "bonos-soberanos",
       "fci",
@@ -56,8 +49,8 @@
       "cauciones"
     ],
     "senales": [
-      "Pesos inmovilizados que pierden contra la inflación",
-      "Importador con pagos atados al oficial"
+      "Quiere proteger el poder adquisitivo de sus pesos frente a la inflación",
+      "Quiere cubrirse de una devaluación del dólar oficial sin acceder directamente al dólar"
     ],
     "video": ""
   },
@@ -108,5 +101,6 @@
   "vence": "2027-02-11",
   "oculto": true,
   "fusionadoEn": "bonos-soberanos",
-  "revisionRepo": "2026-12-04T15:00:00Z"
+  "revisionRepo": "2026-12-04T15:00:00Z",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

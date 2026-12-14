@@ -54,33 +54,19 @@
     "futuros"
   ],
   "interno": {
-    "objeciones": [
-      [
-        "Los futuros son especulación.",
-        "Usados para cubrir tu producción hacen lo opuesto: te sacan riesgo de precio."
-      ]
-    ],
-    "operativa": [
-      "Cuenta habilitada para derivados en A3.",
-      "Integración de márgenes de garantía."
-    ],
+    "operativa": [],
     "perfiles": [
       "Productores agropecuarios",
-      "Acopios y exportadores",
-      "Empresas con insumos agrícolas"
+      "Empresas del agro"
     ],
-    "pitch": "Fijá hoy el precio de tu soja o tu maíz. Con los contratos mini, cualquier productor puede cubrirse desde 10 toneladas.",
-    "preguntas": [
-      "¿Qué producís y cuántas toneladas esperás?",
-      "¿Hoy cómo te cubrís del precio?"
-    ],
+    "pitch": "Asegurá hoy un precio para tu producción o tus insumos futuros; con los contratos mini de 10 tn de soja, maíz y trigo, ideales para pequeños productores.",
     "relacionados": [
       "opciones",
       "avales-sgr",
       "cheques"
     ],
     "senales": [
-      "Cliente del agro (aparece en la documentación SGR: SISA)",
+      "Cliente del agro",
       "Menciona volatilidad de precios o del dólar"
     ],
     "video": ""
@@ -125,5 +111,6 @@
     "Banca Corporativa"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

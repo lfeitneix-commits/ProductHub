@@ -34,20 +34,13 @@
     "on_arg"
   ],
   "interno": {
-    "objeciones": [],
     "operativa": [
-      "Licitación y compra por la Mesa; venta al cliente vía CENEBI.",
-      "Cobro al cliente: opción 1, solo el arancel como cualquier compraventa. Opción 2, arancel más el fee de colocación que la Mesa negocia con la emisora o con otros brokers."
+      "Soporte en cada licitación: análisis de condiciones, armado de calculadoras y ejecución eficiente, en ByMA, MAE y MAV."
     ],
     "perfiles": [
-      "Inversores de renta fija",
-      "Empresas importadoras con excedentes",
-      "FAs con clientes que quieren primarias"
+      "Depende del instrumento: desde clientes institucionales hasta inversores individuales"
     ],
-    "pitch": "Si querés entrar en una emisión del exterior y tenés pesos o MEP, la Mesa licita, compra y te lo vende en tu moneda. Y si sos importador, lo resolvemos sin que comprometas el MULC.",
-    "preguntas": [
-      "¿En qué moneda tenés disponible para invertir?"
-    ],
+    "pitch": "Te acompañamos en licitaciones primarias de deuda pública y colocaciones corporativas relevantes, con análisis de condiciones, armado de calculadoras y ejecución eficiente.",
     "relacionados": [
       "obligaciones-negociables",
       "bonos-soberanos",
@@ -55,8 +48,7 @@
       "bonos-iliquidos"
     ],
     "senales": [
-      "Pregunta por una emisión nueva",
-      "Tiene pesos o MEP y quiere bonos del exterior"
+      "Pregunta por una licitación de deuda pública o una colocación corporativa"
     ],
     "video": ""
   },
@@ -103,5 +95,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

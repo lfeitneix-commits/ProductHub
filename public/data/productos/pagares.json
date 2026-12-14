@@ -55,27 +55,20 @@
         "Sin dejar activos en garantía, con rescate anticipado y tasa de mercado."
       ]
     ],
-    "objeciones": [],
     "operativa": [
-      "Se opera por EPYME (ver anexo de alta)."
+      "El emisor se da de alta en ePyme, lo vincula a Interbanking y carga allí las condiciones de emisión; Neix valida los datos y acepta."
     ],
     "perfiles": [
-      "Pymes exportadoras o importadoras",
-      "Empresas con proyectos de inversión"
+      "Pequeñas o grandes empresas que necesiten financiamiento."
     ],
-    "pitch": "Cuando el cheque queda corto de plazo, el pagaré te da hasta 3 años, en pesos o en dólares.",
-    "preguntas": [
-      "¿Para qué es el financiamiento y en qué plazo lo repagás?",
-      "¿Tu empresa genera dólares?"
-    ],
+    "pitch": "El pagaré bursátil es un financiamiento simple y ágil, en pesos, dollar linked o hard dollar, que permite emitir sin dejar activos en garantía, con aval SGR opcional vía Neix.",
     "relacionados": [
       "avales-sgr",
       "cheques",
       "facturas-fce"
     ],
     "senales": [
-      "Necesita financiamiento a más de un año",
-      "Tiene ingresos en dólares"
+      "Necesita financiamiento simple y ágil, a corto o mediano plazo, sin dejar activos en garantía."
     ],
     "video": ""
   },
@@ -114,5 +107,6 @@
     "Banca Corporativa"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

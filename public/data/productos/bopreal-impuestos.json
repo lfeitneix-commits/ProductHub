@@ -40,27 +40,22 @@
     "tp_arg"
   ],
   "interno": {
-    "objeciones": [],
     "operativa": [
-      "Compra de BPOB7 en la cuenta comitente.",
-      "Aplicación al pago según la normativa de ARCA."
+      "Se computa a su valor técnico, convertido al tipo de cambio fijado por la RG 5469/2023; el BCRA informa periódicamente a ARCA el valor técnico aplicable."
     ],
     "perfiles": [
-      "Empresas importadoras",
-      "Empresas con saldos de Ganancias o IVA relevantes"
+      "Empresas con obligaciones aduaneras",
+      "Empresas que tienen que pagar impuestos nacionales"
     ],
-    "pitch": "Si tu empresa va a pagar impuestos nacionales o aduaneros, puede comprar hoy un bono que rinde y aplicarlo a su valor técnico.",
-    "preguntas": [
-      "¿Cuál es tu calendario de vencimientos fiscales?"
-    ],
+    "pitch": "Si tu empresa va a pagar impuestos nacionales u obligaciones aduaneras, desde abril de 2026 puede usar el BPOB7: se computa a su valor técnico y genera rendimiento mientras anticipa obligaciones futuras.",
     "relacionados": [
       "bonos-soberanos",
       "bonos-soberanos",
       "cauciones"
     ],
     "senales": [
-      "Importa y paga obligaciones aduaneras",
-      "Tiene un vencimiento fiscal grande en los próximos meses"
+      "Paga obligaciones aduaneras",
+      "Quiere planificar con anticipación sus compromisos fiscales"
     ],
     "video": ""
   },
@@ -102,5 +97,6 @@
     "Banca Corporativa"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

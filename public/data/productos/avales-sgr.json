@@ -53,38 +53,22 @@
         "Neix arma la carpeta y maximiza el uso de la calificación en varios instrumentos."
       ]
     ],
-    "objeciones": [
-      [
-        "El aval encarece la operación.",
-        "Sumá el costo del aval a la tasa avalada y comparalo con la tasa sin aval. En general el total es menor, y además conseguís más plazo."
-      ],
-      [
-        "El trámite es largo.",
-        "Te damos el checklist completo y armamos la carpeta con vos."
-      ]
-    ],
     "operativa": [
-      "Checklist PJ: último balance, estatuto, ventas posteriores al balance, deuda vigente, DDJJ de Bienes Personales de socios, participación accionaria, DNI de socios, certificado pyme, F.1272, F.931, mail en EPYME.",
-      "Checklist PF: DDJJ Bienes Personales y Ganancias, manifestación de bienes, ventas 12 meses, deuda vigente, DNI titular y cónyuge o fiador, certificado pyme, F.1272, mail en EPYME.",
-      "Documentación extra según actividad: SISA (agro), SIGLEA (tambo), obras en curso (construcción), acta de vacunación (ganadería)."
+      "Checklist persona jurídica: último balance, copia del estatuto o contrato social, ventas posteriores al balance, detalle de deuda vigente, DDJJ de Bienes Personales de los socios con acuse y/o manifestación de bienes firmada por contador, detalle de participación accionaria (socio, % y CUIT), breve descripción de la actividad, copia de DNI de los socios, certificado PyME vigente, último Formulario 1272, formularios F.931 y mail registrado en ePyme.",
+      "Checklist persona humana: última DDJJ de Bienes Personales y Ganancias con papeles de trabajo y acuse, manifestación de bienes del titular y/o fiador, ventas de los últimos 12 meses, detalle de deuda vigente, breve descripción de la actividad, copia de DNI del titular y cónyuge o tercero fiador, certificado PyME vigente, último Formulario 1272 y mail registrado en ePyme.",
+      "Según actividad, para ambos casos: agrícolas, IP1 e IP2 SISA; tamberos, SIGLEA últimos 24 meses; constructoras, obras en curso; ganaderos, última acta de vacunación."
     ],
     "perfiles": [
-      "Pymes con certificado vigente",
-      "Cadenas de valor de grandes empresas"
+      "Empresas argentinas registradas como PyMEs, con certificado PyME vigente, que buscan acceder a mejores condiciones de financiamiento."
     ],
-    "pitch": "El aval de SGR hace que tu empresa se financie con el riesgo de la SGR y no con el tuyo. Nosotros hacemos todo el proceso de alta.",
-    "preguntas": [
-      "¿Tenés certificado pyme vigente?",
-      "¿Ya estás calificado en alguna SGR? ¿Por qué monto?"
-    ],
+    "pitch": "El aval de una SGR garantiza el cobro y eso permite obtener plazos y tasas más convenientes; en Neix te conectamos con SGRs de confianza y te asesoramos en todo el proceso de alta.",
     "relacionados": [
       "cheques",
       "pagares",
       "facturas-fce"
     ],
     "senales": [
-      "Pyme que se financia caro o con plazos cortos",
-      "No tiene calificación en ninguna SGR"
+      "PyME que busca acceder a mejores condiciones de financiamiento: plazos y tasas más convenientes."
     ],
     "video": ""
   },
@@ -123,5 +107,6 @@
     "Banca Corporativa"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

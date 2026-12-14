@@ -55,24 +55,13 @@
         "Se opera en pesos o MEP sin abrir cuenta afuera; persona física exenta de Ganancias por venta."
       ]
     ],
-    "objeciones": [
-      [
-        "Prefiero comprar afuera.",
-        "Si no llegás al mínimo o no querés una cuenta afuera, el CEDEAR te da la misma exposición con ventaja impositiva en la venta."
-      ]
-    ],
     "operativa": [
-      "Compra mínima 1 CEDEAR, liquidación T+1."
+      "Compra mínima 1 CEDEAR; liquidación habitual en T+1."
     ],
     "perfiles": [
-      "Moderados y agresivos",
-      "Inversores jóvenes o que recién empiezan a dolarizar",
-      "Clientes que no llegan al mínimo de off shore"
+      "Inversores que quieren comprar acciones globales desde el mercado local, sin abrir una cuenta en el exterior"
     ],
-    "pitch": "La forma más simple de tener Apple o el S&P 500 en tu cartera, con cobertura de dólar y venta exenta de Ganancias.",
-    "preguntas": [
-      "¿Qué compañías del mundo conocés y seguís?"
-    ],
+    "pitch": "Acciones de empresas globales desde la Bolsa local, en pesos o en dólares, sin abrir una cuenta en el exterior, con cobertura cambiaria y, para personas humanas, venta exenta de Ganancias.",
     "relacionados": [
       "operatoria-internacional",
       "cuentas-offshore",
@@ -80,8 +69,8 @@
       "opciones"
     ],
     "senales": [
-      "Pesos sin invertir con preocupación por el dólar",
-      "Pregunta por acciones de EE.UU."
+      "Tiene pesos y busca protección frente a devaluaciones del peso",
+      "Pregunta por acciones de empresas globales"
     ],
     "video": ""
   },
@@ -122,5 +111,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

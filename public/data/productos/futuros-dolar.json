@@ -35,26 +35,15 @@
     "futuros"
   ],
   "interno": {
-    "objeciones": [
-      [
-        "Los futuros son para especular.",
-        "Usados contra un flujo real hacen lo contrario: te sacan el riesgo de tipo de cambio."
-      ]
-    ],
     "operativa": [
-      "Cuenta habilitada para derivados en A3.",
-      "Integración y seguimiento diario de márgenes."
+      "Se opera en A3 (ex Rofex), con vencimientos mensuales de 1 a 12 meses.",
+      "Se requiere integrar garantías, que varían según cada vencimiento y si se hace un pase; mark to market diario por las diferencias del futuro."
     ],
     "perfiles": [
       "Importadores y exportadores",
-      "Empresas con deuda en dólares",
-      "Carteras en pesos que buscan cobertura"
+      "Agroindustria, PyMEs o individuos con obligaciones o ingresos futuros en dólares que buscan cobertura frente al tipo de cambio"
     ],
-    "pitch": "Si pagás o cobrás en dólares dentro de unos meses, te fijamos hoy el tipo de cambio. Somos operadores frecuentes de futuros de dólar en A3.",
-    "preguntas": [
-      "¿Qué flujos en dólares tenés en los próximos meses?",
-      "¿Hoy cómo te cubrís del tipo de cambio?"
-    ],
+    "pitch": "Si vas a comprar o vender dólares en una fecha futura, con un futuro de dólar fijás hoy el tipo de cambio.",
     "relacionados": [
       "bonos-cer-dl",
       "cable-importadores",
@@ -63,9 +52,8 @@
       "sinteticos"
     ],
     "senales": [
-      "Tiene pagos al exterior programados",
-      "Le preocupa el tipo de cambio de su próximo cobro",
-      "Tiene pesos y teme una devaluación"
+      "Tiene obligaciones o ingresos futuros en dólares",
+      "Busca cobertura frente a la volatilidad cambiaria"
     ],
     "video": ""
   },
@@ -108,5 +96,6 @@
     "Banca Corporativa"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

@@ -77,28 +77,17 @@
         "Asesor local y mirada integral del patrimonio local y del exterior."
       ]
     ],
-    "objeciones": [
-      [
-        "Ya tengo cuenta en un banco de afuera.",
-        "Podés mantenerla. Lo que sumamos es el asesoramiento cercano y la mirada integral con tu patrimonio local."
-      ]
-    ],
     "operativa": [
-      "Documentación: ID vigente (pasaporte o DNI), selfie con el ID, verificación de domicilio de menos de 6 meses.",
-      "Origen de fondos: DDJJ Bienes Personales, DDJJ Ganancias, certificación contable, certificación de herencia, boleto de compraventa, acta de retiro de dividendos, entre otros.",
+      "Documentación: identificación vigente (pasaporte o DNI), selfie con ese documento, verificación de domicilio de no más de 6 meses (factura de servicio, contrato de alquiler o impuesto inmobiliario).",
+      "Origen de fondos: detalle del origen de los fondos y de la actividad laboral; DDJJ de Bienes Personales, DDJJ de Ganancias, certificación contable, certificación de herencia, boleto de compraventa o acta de retiro de dividendos.",
       "Información de fondeo: institución de origen y fecha estimada.",
       "Fondeo: transferencia de títulos o transferencia desde cuenta espejo (CCL)."
     ],
     "perfiles": [
-      "HNW con dólares afuera o en el banco",
-      "Familias que buscan diversificar jurisdicción",
+      "Personas que quieren llevar su capital a mercados fuera del país (mínimo USD 100.000)",
       "Empresas que quieren disponer de fondos en el exterior"
     ],
-    "pitch": "Una cuenta afuera, en Pershing, con tu asesor de Neix al lado. Desde USD 100.000.",
-    "preguntas": [
-      "¿Dónde tenés hoy tus dólares?",
-      "¿Necesitás disponer de fondos afuera?"
-    ],
+    "pitch": "Cuentas de inversión en bancos internacionales para llevar tu capital a mercados fuera del país, desde USD 100.000 y con tarjeta de débito para disponer de fondos afuera.",
     "relacionados": [
       "estructuras-societarias",
       "notas-estructuradas",
@@ -109,9 +98,7 @@
       "fondos-offshore"
     ],
     "senales": [
-      "Más de USD 100.000 líquidos",
-      "Tiene cuenta afuera con otro banco y quiere asesoramiento",
-      "Venta de una propiedad o de la empresa"
+      "Tiene USD 100.000 o más para llevar a mercados fuera del país"
     ],
     "video": ""
   },
@@ -156,5 +143,6 @@
     "Banca Privada"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

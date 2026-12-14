@@ -43,27 +43,16 @@
         "Plazos desde 1 día, garantía del mercado y tasa de mercado."
       ]
     ],
-    "objeciones": [
-      [
-        "El plazo fijo me paga parecido.",
-        "La caución se puede armar por un día y renovar, te da liquidez diaria y la garantía del mercado. Comparemos tasa neta y flexibilidad."
-      ]
-    ],
     "operativa": [
-      "Se opera desde la cuenta comitente.",
       "Colocadora: requiere fondos líquidos disponibles.",
       "Tomadora: requiere títulos en garantía con el aforo que fija el mercado."
     ],
     "perfiles": [
-      "Tesorerías corporativas con excedentes transitorios",
-      "Clientes de Banca Privada con saldo líquido",
-      "Clientes con cartera que necesitan liquidez puntual (tomador)"
+      "Quienes tienen un excedente de dinero y pueden colocarlo como contraparte (colocador).",
+      "Inversores que buscan minimizar riesgos y asegurar intereses en el corto plazo.",
+      "Quienes necesitan financiarse y tienen valores negociables, como acciones y bonos, para dejar en garantía (tomador)."
     ],
-    "pitch": "Es la forma más simple y segura de que la plata de la tesorería rinda por días. Y si el cliente necesita liquidez, puede tomarla dejando su cartera en garantía, sin vender.",
-    "preguntas": [
-      "¿Cuántos días vas a tener esta plata disponible?",
-      "¿Necesitás liquidez y preferís no vender tu cartera?"
-    ],
+    "pitch": "Con la caución, el colocador genera intereses con mínimo riesgo porque la operación está garantizada por el mercado, y el tomador se financia a tasa de mercado de forma inmediata, por 1 a 30 días, dejando valores negociables en garantía.",
     "relacionados": [
       "fci",
       "fondo-dedicado",
@@ -71,9 +60,8 @@
       "bonos-soberanos"
     ],
     "senales": [
-      "Saldo en pesos o dólares sin invertir en la cuenta",
-      "Cobro próximo de un pago grande",
-      "Necesita liquidez para una operación puntual y tiene bonos o acciones"
+      "Tiene un excedente de dinero en pesos o dólares para colocar en el corto plazo.",
+      "Necesita financiarse por plazos de entre 1 y 30 días y tiene acciones o bonos para dejar en garantía."
     ],
     "video": ""
   },
@@ -120,5 +108,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

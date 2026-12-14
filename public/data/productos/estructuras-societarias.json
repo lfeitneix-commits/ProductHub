@@ -54,31 +54,14 @@
   "fuente": "One pager 8 · Estructuras societarias + Deck BP Planificación Patrimonial Eficiente + Inversoras",
   "impuestos": [],
   "interno": {
-    "objeciones": [
-      [
-        "Es para gente que esconde plata.",
-        "Al contrario: la estructura se declara y cumple CRS. El objetivo es el orden y la sucesión."
-      ],
-      [
-        "Es caro.",
-        "Desde USD 1.600 entre constitución y anualidad, frente a un posible 40% de impuesto a la herencia."
-      ]
-    ],
     "operativa": [
-      "Diagnóstico patrimonial con el asesor.",
-      "Derivación a estudios jurídicos y contables aliados.",
-      "Apertura de cuentas a nombre de la sociedad."
+      "Análisis de la situación patrimonial, familiar y fiscal del cliente y diseño de la estrategia de tenencia.",
+      "Acompañamiento de la implementación con abogados y asesores fiscales internacionales, cumpliendo la normativa local e internacional (ARCA, CRS)."
     ],
     "perfiles": [
-      "Familias con patrimonio en el exterior",
-      "Empresarios con sucesión por delante",
-      "Clientes de Inversoras en etapa Ordenar o Transferir"
+      "Personas con activos en el exterior que buscan proteger su patrimonio, evitar cargas fiscales innecesarias y asegurar una sucesión ordenada."
     ],
-    "pitch": "Si tenés acciones o una cuenta en EE.UU. a tu nombre, tus herederos pueden pagar hasta 40% de impuesto a la herencia. Una sociedad lo evita y ordena la sucesión.",
-    "preguntas": [
-      "¿Tus inversiones en el exterior están a tu nombre?",
-      "¿Quién accede hoy a tus cuentas si te pasa algo?"
-    ],
+    "pitch": "Si tenés activos en EE.UU. a tu nombre, el impuesto a la herencia puede llegar al 40%; con una estructura societaria evitás la tenencia directa, porque las personas jurídicas no están sujetas a ese impuesto, y la sucesión se resuelve con un cambio de titularidad accionaria.",
     "relacionados": [
       "cuentas-offshore",
       "inversoras",
@@ -86,9 +69,7 @@
       "t-bills"
     ],
     "senales": [
-      "Tiene activos en EE.UU. a nombre personal",
-      "Herencia, divorcio, venta de empresa",
-      "Hijos que se incorporan al patrimonio"
+      "Tiene activos en EE.UU. a su nombre (acciones, ETFs, cuentas, fondos, inmuebles)."
     ],
     "video": ""
   },
@@ -131,5 +112,6 @@
     "Banca Privada"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

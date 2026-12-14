@@ -39,38 +39,16 @@
     "tp_arg"
   ],
   "interno": {
-    "objeciones": [
-      [
-        "Argentina ya defaulteó.",
-        "Por eso dimensionamos la posición y la combinamos con riesgo corporativo e internacional."
-      ],
-      [
-        "Prefiero el plazo fijo en dólares.",
-        "Una ON de primera línea paga más, es exenta para persona física y se puede vender cualquier día."
-      ]
-    ],
     "operativa": [
-      "Compra en ByMA o A3, T+1 en general.",
-      "Compra en ByMA o A3 por valor nominal.",
-      "Suscripción en colocaciones primarias.",
-      "Compra en ByMA o A3 desde la cuenta comitente."
+      "Compra y venta en el mercado secundario, con liquidación T0 y T+1.",
+      "Participación en las licitaciones del Tesoro y en colocaciones primarias de ON."
     ],
     "perfiles": [
-      "Clientes con visión positiva de Argentina",
-      "Conservadores y moderados",
-      "Clientes que buscan renta en USD",
-      "Jubilados o rentistas",
-      "Empresas con costos en pesos",
-      "Importadores con deudas atadas al oficial",
-      "Personas con gastos futuros en pesos"
+      "Inversores con apetito por riesgo argentino que buscan rentabilidad en pesos o en dólares",
+      "Inversores que buscan exposición en pesos ajustados por inflación (CER), dispuestos a asumir riesgo soberano argentino",
+      "Inversores que buscan cobertura frente a devaluaciones del dólar oficial pero no pueden o no quieren posicionarse en dólares (dollar linked)"
     ],
-    "pitch": "Renta en dólares exenta de Ganancias y Bienes Personales, con potencial de apreciación si sigue bajando el riesgo país.",
-    "preguntas": [
-      "¿Cuánto riesgo argentino querés tener en tu cartera?",
-      "¿Buscás que la cartera te pague una renta periódica?",
-      "¿En qué moneda gastás?",
-      "¿Tus próximos gastos son en pesos o en dólares?"
-    ],
+    "pitch": "Ingresos previsibles con el pago periódico de cupones, condiciones claras desde la emisión y oportunidades de apreciación si mejora el riesgo país.",
     "relacionados": [
       "t-bills",
       "cauciones",
@@ -79,12 +57,10 @@
       "futuros-agro"
     ],
     "senales": [
-      "Pregunta por el riesgo país",
-      "Dólares en cuenta o en el colchón sin invertir",
-      "Busca renta mensual o trimestral",
-      "Cartera concentrada en soberanos",
-      "Pesos inmovilizados que pierden contra la inflación",
-      "Importador con pagos atados al oficial"
+      "Pregunta por el riesgo país: los bonos dan oportunidades de apreciación si mejora",
+      "Busca ingresos previsibles con el pago periódico de cupones",
+      "Quiere proteger el poder adquisitivo de sus pesos frente a la inflación",
+      "Busca cobertura contra una devaluación del dólar oficial sin acceder directamente al dólar"
     ],
     "video": "",
     "curvas": {
@@ -251,5 +227,6 @@
     }
   ],
   "revisionRepo": "2026-12-04T21:30:00Z",
-  "recomendaciones": true
+  "recomendaciones": true,
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

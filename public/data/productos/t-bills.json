@@ -41,20 +41,14 @@
         "Riesgo del Tesoro de EE.UU. en lugar de riesgo bancario local."
       ]
     ],
-    "objeciones": [],
     "operativa": [
-      "Cuenta internacional o broker local con custodia global.",
-      "Liquidación T+1."
+      "Se operan en mercados internacionales, vía cuenta en el exterior o brokers locales con custodia global.",
+      "En general, liquidación en T+1."
     ],
     "perfiles": [
-      "Conservadores",
-      "Clientes que acaban de vender algo y esperan otra oportunidad",
-      "Tesorerías en USD"
+      "Inversores conservadores que buscan preservar capital en dólares"
     ],
-    "pitch": "El 'plazo fijo' en dólares del mundo: riesgo Estados Unidos, plazo corto y rendimiento conocido.",
-    "preguntas": [
-      "¿Cuándo vas a necesitar estos dólares?"
-    ],
+    "pitch": "Deuda de corto plazo del gobierno de los Estados Unidos: alta seguridad y rendimiento en dólares sin poner en riesgo el capital.",
     "relacionados": [
       "cuentas-offshore",
       "operatoria-internacional",
@@ -62,8 +56,8 @@
       "notas-estructuradas"
     ],
     "senales": [
-      "Dólares afuera sin invertir",
-      "Busca riesgo mínimo"
+      "Busca rendimiento en dólares sin poner en riesgo el capital",
+      "Busca alta seguridad y riesgo muy bajo"
     ],
     "video": ""
   },
@@ -108,5 +102,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

@@ -50,20 +50,13 @@
         "Selección multigestora y combinación con el resto de la cartera."
       ]
     ],
-    "objeciones": [],
     "operativa": [
-      "Suscripción y rescate desde la cuenta comitente.",
       "Plazo de liquidación según cada fondo."
     ],
     "perfiles": [
-      "Todos los perfiles",
-      "Tesorerías",
-      "Clientes nuevos"
+      "Inversores que buscan una alternativa simple, diversificada y líquida para colocar sus fondos"
     ],
-    "pitch": "El primer paso para que la liquidez trabaje: un money market rinde desde el primer día y lo rescatás cuando quieras.",
-    "preguntas": [
-      "¿Cuándo vas a necesitar esta plata?"
-    ],
+    "pitch": "Fondos gestionados por profesionales que te permiten diversificar, obtener mayor liquidez y acceder a gestión profesional con montos mínimos bajos.",
     "relacionados": [
       "cauciones",
       "fondo-dedicado",
@@ -71,8 +64,7 @@
       "fondos-offshore"
     ],
     "senales": [
-      "Saldo líquido en cuenta",
-      "Cliente que empieza a invertir"
+      "Tiene fondos para colocar y busca una alternativa simple y líquida"
     ],
     "video": ""
   },
@@ -120,5 +112,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

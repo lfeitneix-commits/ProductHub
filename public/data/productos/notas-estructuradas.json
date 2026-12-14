@@ -55,25 +55,14 @@
     "tp_ext"
   ],
   "interno": {
-    "objeciones": [
-      [
-        "No entiendo cómo funciona.",
-        "Te mostramos el gráfico de pago con tres escenarios. Si no queda claro, no es para vos todavía."
-      ]
-    ],
     "operativa": [
-      "Suscripción desde cuenta internacional.",
+      "Sumarse a una nota en proceso de emisión, sin monto mínimo.",
       "Notas a medida desde USD 100.000."
     ],
     "perfiles": [
-      "Inversores calificados con cuenta internacional",
-      "Clientes con visión de mercado definida"
+      "Inversores calificados que buscan estrategias a medida"
     ],
-    "pitch": "Si tenés una visión sobre un activo pero no querés arriesgar todo el capital, una nota te permite participar con protección.",
-    "preguntas": [
-      "¿Qué esperás que pase con el mercado en los próximos 12 a 24 meses?",
-      "¿Cuánto capital estás dispuesto a arriesgar?"
-    ],
+    "pitch": "Una nota estructurada combina bonos, acciones y derivados en una estrategia a medida, con posibilidad de protección parcial o total del capital.",
     "relacionados": [
       "cuentas-offshore",
       "operatoria-internacional",
@@ -81,8 +70,8 @@
       "opciones"
     ],
     "senales": [
-      "Pregunta por protección de capital",
-      "Tiene liquidez en USD afuera y busca algo distinto"
+      "Busca protección parcial o total del capital",
+      "Busca diversificar con estrategias no tradicionales"
     ],
     "video": ""
   },
@@ -122,5 +111,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

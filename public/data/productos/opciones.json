@@ -42,19 +42,13 @@
     "opciones"
   ],
   "interno": {
-    "objeciones": [],
     "operativa": [
-      "Cuenta habilitada para derivados.",
-      "Integración de garantías para lanzadores."
+      "El comprador paga la prima al operar; durante la vida de la opción puede ejercerla (si es americana), venderla en el mercado secundario o dejarla expirar."
     ],
     "perfiles": [
-      "Agresivos con experiencia",
-      "Carteras de acciones grandes que buscan cobertura"
+      "Inversores que buscan cobertura frente a variaciones de precios o tipos de cambio, o ganancias a partir de cambios en el valor del activo subyacente"
     ],
-    "pitch": "Si tenés una cartera de acciones, podés ponerle un seguro (put) o cobrarle una renta extra (lanzamiento cubierto).",
-    "preguntas": [
-      "¿Querés proteger lo que ya ganaste o buscar más rendimiento?"
-    ],
+    "pitch": "Con opciones podés gestionar riesgos, cubrirte frente a variaciones de precios o tipos de cambio, o tomar posición sobre movimientos futuros de precios.",
     "relacionados": [
       "acciones-argentinas",
       "cedears",
@@ -62,8 +56,7 @@
       "notas-estructuradas"
     ],
     "senales": [
-      "Ganancia acumulada importante en una acción",
-      "Preocupación por una caída puntual"
+      "Busca cubrirse frente a variaciones de precios o del tipo de cambio"
     ],
     "video": ""
   },
@@ -104,5 +97,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

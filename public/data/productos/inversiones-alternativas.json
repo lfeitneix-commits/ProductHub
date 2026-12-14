@@ -35,27 +35,21 @@
   "fuente": "One pager 9 · Inversiones alternativas",
   "impuestos": [],
   "interno": {
-    "objeciones": [],
     "operativa": [
-      "Due diligence por oportunidad.",
-      "Contratos privados o plataformas específicas."
+      "Requiere due diligence.",
+      "Plataformas específicas, contratos privados o exchanges."
     ],
     "perfiles": [
-      "Patrimonios grandes y diversificados",
-      "Family offices",
-      "Empresarios que vendieron su empresa"
+      "Inversores sofisticados con tolerancia al riesgo y capital paciente"
     ],
-    "pitch": "Para la parte de la cartera que no vas a tocar en años, hay activos que rinden con una lógica distinta a la del mercado.",
-    "preguntas": [
-      "¿Qué parte de tu patrimonio no necesitás en los próximos 5 años?"
-    ],
+    "pitch": "Activos o estrategias distintos de acciones, bonos o efectivo, que ofrecen descorrelación con activos financieros clásicos y posibilidad de altos retornos, para capital paciente con horizonte de medio a largo plazo.",
     "relacionados": [
       "notas-estructuradas",
       "cuentas-offshore",
       "estructuras-societarias"
     ],
     "senales": [
-      "Cartera ya diversificada en activos tradicionales",
+      "Busca descorrelación con activos financieros clásicos (acciones, bonos o efectivo)",
       "Pregunta por real estate o private equity"
     ],
     "video": ""
@@ -92,5 +86,6 @@
     "Banca Privada"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

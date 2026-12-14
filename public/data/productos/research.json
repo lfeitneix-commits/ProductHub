@@ -46,12 +46,6 @@
   "fuente": "One pager Estrategia (nov 2026)",
   "impuestos": [],
   "interno": {
-    "objeciones": [
-      [
-        "Ya leo informes de otros lados.",
-        "La diferencia es que acá tenés ideas concretas, con precio y momento de entrada, y acceso directo al equipo que las arma."
-      ]
-    ],
     "operativa": [
       "Alta en los envíos semanales de precios e ideas.",
       "Invitación a Neix Talks y Neix Advisory Meeting.",
@@ -63,10 +57,6 @@
       "Asesores financieros independientes"
     ],
     "pitch": "Te sumamos a lo que arma nuestro equipo de Estrategia: precios, ideas concretas y un espacio para charlar el contexto con ellos.",
-    "preguntas": [
-      "¿Con qué frecuencia seguís el mercado?",
-      "¿Te sirve recibir ideas concretas de entrada y salida?"
-    ],
     "relacionados": [
       "trade-ideas",
       "swaps",
@@ -74,7 +64,7 @@
     ],
     "senales": [
       "Opera seguido",
-      "Pide opinión sobre el mercado",
+      "Busca ideas de trading o contexto macroeconómico para sus decisiones",
       "Es institucional o asesor independiente"
     ],
     "video": ""
@@ -112,5 +102,6 @@
     "Banca Corporativa"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

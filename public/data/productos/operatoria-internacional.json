@@ -43,26 +43,15 @@
         "Acceso desde la cuenta local, con fondos desde USD 1.000 y sin capital mínimo de cuenta."
       ]
     ],
-    "objeciones": [
-      [
-        "Prefiero esperar a tener mi cuenta afuera.",
-        "Podés empezar hoy desde la local y migrar después. No perdés tiempo de mercado."
-      ]
-    ],
     "operativa": [
       "Fondeo con dólares cable: transferencia del exterior o CCL.",
-      "Operación de acciones, ETFs y T-Bills desde la cuenta comitente local."
+      "Operación de índices globales, fondos mutuos, acciones y bonos desde la cuenta comitente local."
     ],
     "perfiles": [
-      "Clientes en proceso de apertura de cuenta afuera",
-      "Clientes con menos de USD 100.000 para el exterior",
-      "Clientes que prefieren no abrir cuenta afuera"
+      "Inversores que quieren diversificar globalmente con montos de entrada bajos (fondos desde USD 1.000, sin capital mínimo para abrir la cuenta)",
+      "Quienes quieren invertir afuera sin abrir una cuenta de inversión en el exterior"
     ],
-    "pitch": "Si todavía no tenés cuenta afuera, no te la abren o no querés abrirla, invertís en acciones, ETFs y T-Bills de EE.UU. desde tu comitente en Neix. Muchas ALyCs ni siquiera te dejan operar T-Bills.",
-    "preguntas": [
-      "¿Tenés o estás abriendo una cuenta en el exterior?",
-      "¿Cuánto querés destinar a activos internacionales?"
-    ],
+    "pitch": "Desde tu cuenta comitente en Neix accedés a índices globales, fondos mutuos, acciones y bonos de los principales mercados, sin abrir una cuenta de inversión en el exterior y sin capital mínimo para abrir la cuenta.",
     "relacionados": [
       "cuentas-offshore",
       "cedears",
@@ -72,9 +61,7 @@
       "canje"
     ],
     "senales": [
-      "Pregunta por invertir afuera sin el mínimo de una cuenta internacional",
-      "Tiene CEDEARs y quiere el activo directo",
-      "La apertura de su cuenta afuera está demorada"
+      "Quiere invertir en mercados internacionales sin abrir una cuenta en el exterior"
     ],
     "video": ""
   },
@@ -118,5 +105,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

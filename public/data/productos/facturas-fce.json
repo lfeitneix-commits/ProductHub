@@ -50,27 +50,15 @@
         "La tasa la define la oferta de inversores y no es endeudamiento tradicional."
       ]
     ],
-    "objeciones": [
-      [
-        "Mi cliente no va a querer.",
-        "La FCE es un régimen obligatorio para grandes empresas y la aceptación es parte del proceso habitual. Tu cliente no tiene que hacer nada distinto."
-      ]
-    ],
     "operativa": [
-      "Registro en la plataforma Neix-MAV.",
+      "Registro en la plataforma de MAV / Neix, siguiendo el instructivo de alta.",
       "Delegación del web service en ARCA.",
       "Configuración de la cuenta en la plataforma FCE."
     ],
     "perfiles": [
-      "Pymes proveedoras de grandes empresas",
-      "Empresas grandes que quieren ordenar el pago a proveedores (lado deudor)",
-      "Back offices y productores con muchas FCE"
+      "Pymes proveedoras de grandes empresas"
     ],
-    "pitch": "Si le vendés a YPF, a una cadena de supermercados o a cualquier empresa grande, podés cobrar esas facturas hoy, a la tasa de tu cliente y no a la tuya.",
-    "preguntas": [
-      "¿Quiénes son tus principales clientes y a cuántos días te pagan?",
-      "¿Emitís facturas de crédito electrónicas?"
-    ],
+    "pitch": "Si sos PyME y le vendés a empresas grandes, podés anticipar el cobro de tus facturas electrónicas y convertirlas en financiamiento inmediato, sin endeudamiento.",
     "relacionados": [
       "cheques",
       "avales-sgr",
@@ -78,9 +66,8 @@
       "cauciones"
     ],
     "senales": [
-      "Factura a empresas grandes con plazos largos de pago",
-      "Usa factoring bancario",
-      "Menciona descalce entre cobros y pagos"
+      "Emite facturas de crédito electrónicas a empresas grandes",
+      "Quiere anticipar el cobro de sus ventas u optimizar su flujo de caja"
     ],
     "video": ""
   },
@@ -120,5 +107,6 @@
     "Banca Corporativa"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }

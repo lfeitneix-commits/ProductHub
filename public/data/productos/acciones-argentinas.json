@@ -31,24 +31,14 @@
     "acciones"
   ],
   "interno": {
-    "objeciones": [
-      [
-        "Es muy volátil.",
-        "Por eso es una parte de la cartera y con horizonte largo. El resto puede estar en instrumentos que te den estabilidad."
-      ]
-    ],
     "operativa": [
       "Desde cualquier cuenta comitente, liquidación T+1."
     ],
     "perfiles": [
       "Perfil agresivo",
-      "Inversores con visión de largo plazo sobre Argentina"
+      "Inversores con visión de largo plazo, dispuestos a tolerar volatilidad"
     ],
-    "pitch": "Si creés en el ciclo argentino, las acciones son la forma más directa de capturarlo. Con horizonte de 3 años o más.",
-    "preguntas": [
-      "¿Cuánto tiempo podés dejar esta inversión sin tocarla?",
-      "¿Cómo reaccionarías si cae 30% en un mes?"
-    ],
+    "pitch": "Una participación en empresas que cotizan en la Bolsa local, para ser parte del crecimiento de compañías líderes del país, con un plazo mínimo recomendado de 3 años.",
     "relacionados": [
       "cedears",
       "opciones",
@@ -56,8 +46,7 @@
       "bonos-soberanos"
     ],
     "senales": [
-      "Pregunta por el 'rally' o el riesgo país",
-      "Cartera 100% renta fija con perfil que admite más riesgo"
+      "Busca oportunidades de alto rendimiento en el mercado local, asumiendo mayor volatilidad"
     ],
     "video": ""
   },
@@ -93,5 +82,6 @@
     "Financial Advisors"
   ],
   "validador": "lfeit@neix.com.ar",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "revisionAsesor": "2026-12-14T20:00:00Z"
 }
