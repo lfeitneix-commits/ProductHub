@@ -1553,7 +1553,7 @@ function playbook(p){
   const i = p.interno, f = p.cliente.ficha, li = a => a && a.length ? `<ul class="clean small">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small muted">Sin cargar.</p>`;
   return `<div class="pb">
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent${soloTit ? " solo-tit" : ""}">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1] && !soloTit ?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
-    <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].filter(([k,v]) => v).map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)}</span></div></div>
+    <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].filter(([k,v]) => v).map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}${risk(p.riesgoNivel) ? `<span><b>Riesgo</b> ${risk(p.riesgoNivel)}</span>` : ""}</div></div>
    ${comparativaHTML(Object.assign({_id: p.id}, i))}
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div>${atenerHTML((p.cliente.aTener || []).filter(Boolean))}</div>
    ${impProductoHTML(p)}
