@@ -1529,12 +1529,12 @@ function comparativaHTML(i){
   const notas = t => esc(t).replace(/ \((\d+)\)/g, "<sup>($1)</sup>");
   const celda = t => { const m = String(t || "").match(/^(\d+)%((?: \(\d+\))?)$/); return !t ? `<span class="muted">—</span>` : m ? `<span class="cmp-bar"><b>${m[1]}%${notas(m[2])}</b><i style="--w:${Math.min(100, +m[1])}%"></i></span>` : notas(t); };
   const col = (c.columnas || []).map(x => String(x).match(/^(.*?)(?: \((.*)\))?$/));
-  const nDif = c.grupos.reduce((n, g) => n + g[1].filter(f => f[1] !== f[2]).length, 0);
-  return `<div class="panel cmp"><div class="cmp-h"><div><h3>${esc(c.titulo || "Comparativa")}</h3>${c.bajada ? `<p class="small muted">${esc(c.bajada)}</p>` : ""}</div>
-    <div class="seg"><button data-act="cmpDif" data-v="" aria-pressed="true">Todo</button><button data-act="cmpDif" data-v="1" aria-pressed="false">Solo diferencias · ${nDif}</button></div></div>
+  const nDif = c.grupos.reduce((n, g) => n + g[1].filter(f => f[1] !== f[2]).length, 0), nTot = c.grupos.reduce((n, g) => n + g[1].length, 0);
+  return `<div class="panel cmp solo-dif"><div class="cmp-h"><div><h3>${esc(c.titulo || "Comparativa")}</h3>${c.bajada ? `<p class="small muted">${esc(c.bajada)}</p>` : ""}</div>
+    <div class="seg"><button data-act="cmpDif" data-v="1" aria-pressed="true">Lo que cambia · ${nDif}</button><button data-act="cmpDif" data-v="" aria-pressed="false">Todo · ${nTot}</button></div></div>
    <div class="cmp-tw"><table class="cmp-t"><thead><tr><th><small>Concepto</small></th>${col.map((m, k) => `<th${k ? ' class="cal"' : ""}>${m[2] ? `<small>${esc(m[2])}</small>` : ""}${esc(m[1])}</th>`).join("")}</tr></thead>
    <tbody>${c.grupos.map(g => `<tr class="g${g[1].some(f => f[1] !== f[2]) ? "" : " sin-dif"}"><th colspan="3">${esc(g[0])}</th></tr>${g[1].map(f => `<tr${f[1] !== f[2] ? ' class="dif"' : ""}><td>${notas(f[0])}</td><td data-l="${esc((c.cortas || [])[0] || (col[0] ? col[0][1] : ""))}">${celda(f[1])}</td><td class="cal" data-l="${esc((c.cortas || [])[1] || (col[1] ? col[1][1] : ""))}">${celda(f[2])}</td></tr>`).join("")}`).join("")}</tbody></table></div>
-   <p class="tiny muted cmp-ley">Cambia entre un fondo y otro</p>
+   <p class="tiny muted cmp-ley">Cambia entre un fondo y otro. Lo que es igual en los dos se ve en "Todo".</p>
    ${(c.notas || []).length ? `<details class="fold"><summary>Notas</summary><div class="in"><ul>${c.notas.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div></details>` : ""}</div>`;
 }
 function playbook(p){
