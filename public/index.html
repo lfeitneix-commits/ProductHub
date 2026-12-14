@@ -1679,7 +1679,7 @@ async function opVer(id){
   if (esCelular()) { const w = window.open("", "_blank"); const propio = await opPersonalizado(p); const u = propio ? URL.createObjectURL(propio) : original; if (w) w.location.href = u; else location.href = u; return; }
   const propio = await opPersonalizado(p), url = propio ? URL.createObjectURL(propio) : original;
   const div = document.createElement("div"); div.className = "shm"; div.id = "shm"; div.dataset.act = "shBg";
-  div.innerHTML = `<div class="op-pop" role="dialog" aria-modal="true" aria-label="${esc(p.onePager.archivo||"One pager")}"><div class="op-pop-h"><b>${esc(p.onePager.archivo||"One pager")}</b><span class="btn-row"><a class="btn" href="${esc(url)}" download="${esc(p.onePager.archivo||"one-pager.pdf")}">${ico("_dl")}Descargar</a><button class="btn ghost" data-act="shClose">Cerrar</button></span></div><iframe src="${esc(url)}#view=FitH" title="One pager"></iframe></div>`;
+  div.innerHTML = `<div class="op-pop" role="dialog" aria-modal="true" aria-label="${esc(p.onePager.archivo||"One pager")}"><div class="op-pop-h"><b>${esc(p.onePager.archivo||"One pager")}</b><span class="btn-row"><a class="btn" href="${esc(url)}" download="${esc(p.onePager.archivo||"one-pager.pdf")}">${ico("_dl")}Descargar</a><button class="btn ghost" data-act="shClose">Cerrar</button></span></div><iframe src="${esc(url)}#toolbar=0&navpanes=0&view=FitH" title="One pager"></iframe></div>`;
   document.body.appendChild(div); S.envio = {ver:true};
 }
 /* Confirmación con el diseño del Hub (en lugar del cuadro del navegador). Devuelve una promesa: true si confirma. */
@@ -3694,7 +3694,7 @@ function verArchivo(url, titulo){
     div.innerHTML = `<div class="op-pop vid-pop" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="op-pop-h"><b>${esc(titulo)}</b><span class="btn-row"><a class="btn" href="${esc(url)}" download="${esc(titulo)}.mp4">${ico("_dl")}Descargar</a><button class="btn ghost" data-act="shClose">Cerrar</button></span></div><video src="${esc(url)}" controls autoplay playsinline preload="metadata"></video></div>`;
     document.body.appendChild(div); S.envio = {ver:true}; return;
   }
-  div.innerHTML = `<div class="op-pop" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="op-pop-h"><b>${esc(titulo)}</b><span class="btn-row"><a class="btn" href="${esc(url)}" download="${esc(titulo)}.pdf">${ico("_dl")}Descargar</a><button class="btn ghost" data-act="shClose">Cerrar</button></span></div><iframe src="${esc(url)}#view=FitH" title="${esc(titulo)}"></iframe></div>`;
+  div.innerHTML = `<div class="op-pop" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="op-pop-h"><b>${esc(titulo)}</b><span class="btn-row"><a class="btn" href="${esc(url)}" download="${esc(titulo)}.pdf">${ico("_dl")}Descargar</a><button class="btn ghost" data-act="shClose">Cerrar</button></span></div><iframe src="${esc(url)}#toolbar=0&navpanes=0&view=FitH" title="${esc(titulo)}"></iframe></div>`;
   document.body.appendChild(div); S.envio = {ver:true};
 }
 /* Editor de Gestión */
