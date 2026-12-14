@@ -573,7 +573,7 @@ main{max-width:1180px;padding-block:0 0}
 .p-tit .fav{display:inline-flex;vertical-align:middle;margin:0 0 .12em 12px;position:relative;top:-.05em}
 .envdd{position:relative}.envdd>summary{list-style:none;cursor:pointer}.envdd>summary::-webkit-details-marker{display:none}
 .envdd-m{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;display:grid;min-width:190px}
-.page-head .envdd-m{top:auto;bottom:calc(100% + 6px);left:0;right:auto}   /* la cabecera oscura recorta lo que sobresale abajo: el menú se abre hacia arriba */
+.envdd-m.flot{position:fixed;z-index:200}   /* en la cabecera oscura (que recorta lo que sobresale) el menú se dibuja afuera, sobre todo */
 .envdd-m button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}.envdd-m button:hover{background:var(--line)}
 .linkbtn{background:none;border:0;padding:4px 0;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit;justify-self:start}.linkbtn:hover{color:var(--ink)}.linkbtn .ico{width:14px;height:14px}
 .tus-datos>summary{display:flex;gap:10px;align-items:baseline;white-space:nowrap;min-width:0}.tus-datos>summary .tiny{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
@@ -1087,6 +1087,7 @@ window.addEventListener("hashchange", () => {
 
 /* ── Render ── */
 function render(anim){
+  document.querySelectorAll("body > .envdd-m.flot").forEach(x => x.remove());   // menú Enviar flotante de la pantalla anterior
   const r = route(), app = $("#app");
   setTimeout(avisoInicio, 0);   // pop up al entrar: Outlook y WhatsApp de escritorio (una vez por sesión)
   if (["propuesta","presentaciones","cliente"].includes(r)) setTimeout(pedirOutlook, 0);
@@ -3851,6 +3852,18 @@ function historialHTML(abierto){
 
 /* ── Eventos ── */
 document.addEventListener("toggle", e => { if (e.target && e.target.id === "simProd") S.simAbierto = e.target.open; }, true);   // el simulador de la ficha sigue abierto al recalcular
+/* Menú Enviar dentro de la cabecera oscura: la cabecera recorta lo que sobresale, así que el menú se muestra flotando debajo del botón. */
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.classList.contains("envdd") || !d.closest(".page-head,.p-hero")) return;
+  if (d.open) {
+    const m = d.querySelector(".envdd-m"); if (!m) return;
+    const r = d.querySelector("summary").getBoundingClientRect();
+    m.classList.add("flot"); m.style.top = (r.bottom + 6) + "px"; m.style.right = Math.max(8, innerWidth - r.right) + "px"; m.style.left = "auto";
+    document.body.appendChild(m); d._menu = m;
+  } else if (d._menu) { const m = d._menu; d._menu = null; m.classList.remove("flot"); m.removeAttribute("style"); if (d.isConnected) d.appendChild(m); else m.remove(); }
+}, true);
+const cerrarFlot = () => document.querySelectorAll("details.envdd[open]").forEach(d => { if (d._menu) d.open = false; });
+addEventListener("scroll", cerrarFlot, {passive: true}); addEventListener("resize", cerrarFlot);
 document.addEventListener("click", e => {
   document.querySelectorAll("details.envdd[open]").forEach(d => { if (!d.contains(e.target) || e.target.closest(".envdd-m [data-act]")) d.open = false; });
   const fila = e.target.closest(".ges-tabla tr[data-href]"); if (fila && !e.target.closest("a,button")) { location.hash = fila.dataset.href; return; }
