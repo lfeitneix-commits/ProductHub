@@ -110,6 +110,13 @@
           } else {
             // Datos que solo vienen del repo (no se editan en Gestión): si la ficha guardada no los tiene, se toman del repo.
             if (d && repo && repo.interno && repo.interno.comparativa && !(d.interno && d.interno.comparativa)) d = Object.assign({}, d, { interno: Object.assign({}, d.interno, { comparativa: repo.interno.comparativa }) });
+            // "Para el asesor" revisado contra el one pager (revisionAsesor): si lo de Gestión es anterior, esas listas vienen del repo y el resto de lo editado se mantiene.
+            if (d && repo && repo.revisionAsesor && !(d.editadoEl && d.editadoEl > repo.revisionAsesor)) {
+              const it = Object.assign({}, d.interno || {});
+              ["perfiles", "senales", "pitch", "operativa", "operacion"].forEach((k) => { if (repo.interno && k in repo.interno) it[k] = repo.interno[k]; else delete it[k]; });
+              delete it.objeciones; delete it.preguntas;
+              d = Object.assign({}, d, { interno: it });
+            }
             store.productos[id] = d;
           }
         });
