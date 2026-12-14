@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   const url = new URL(req.url, "https://x");
   let destino = url.searchParams.get("next") || "/";
   if (!destino.startsWith("/") || destino.startsWith("//")) destino = "/"; // solo rutas del propio Hub
-  const state = azar(), nonce = azar(), mail = !!url.searchParams.get("mail");   // mail=1: además, permiso para enviar mails desde Outlook
+  const state = azar(), nonce = azar(), mail = !!url.searchParams.get("mail"), auto = mail && !!url.searchParams.get("auto");   // auto: pedido apenas entra (si no lo acepta, sigue al Hub sin carteles)   // mail=1: además, permiso para enviar mails desde Outlook
   if (url.searchParams.get("prov") === "google") {
     if (!hayGoogle()) { res.writeHead(302, { Location: "/api/auth/ingresar" }); return res.end(); }
     const g = new URLSearchParams({ client_id: GOOGLE.id, response_type: "code", redirect_uri: origen(req) + "/api/auth/callback", scope: "openid email profile", state, nonce, prompt: "select_account" });
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   });
   if (!url.searchParams.get("fa") && CFG.loginTenant === CFG.tenantId) params.set("domain_hint", CFG.dominio);   // con FAs habilitados por Microsoft, sin atajo a Neix
   if (url.searchParams.get("cuenta")) params.set("prompt", "select_account"); // elegir otra cuenta
-  res.setHeader("Set-Cookie", cookie(ESTADO, await firmar({ state, nonce, destino, mail, exp: Date.now() / 1000 + 600 }), 600));
+  res.setHeader("Set-Cookie", cookie(ESTADO, await firmar({ state, nonce, destino, mail, auto, exp: Date.now() / 1000 + 600 }), 600));
   res.setHeader("Cache-Control", "no-store");
   res.writeHead(302, { Location: `https://login.microsoftonline.com/${CFG.loginTenant}/oauth2/v2.0/authorize?${params}` });
   res.end();

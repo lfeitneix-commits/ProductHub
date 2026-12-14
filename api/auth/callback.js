@@ -1,9 +1,10 @@
 // GET /api/auth/callback  <-  vuelta de Microsoft o de Google: valida la cuenta y deja la sesión abierta hasta las 4 de la mañana.
 // Entran las cuentas de Neix habilitadas y los FAs de la lista de Gestión (con su Gmail, Hotmail o mail de empresa).
 import { enviarPagina } from "../../lib/pagina.js";
-import { buscarFA, guardarPermisoMail } from "../../lib/datos.js";
+import { buscarFA, guardarPermisoMail, leerPermisoMail, hayBase } from "../../lib/datos.js";
 import { CFG, GOOGLE, SESION, ESTADO, MAIL, SCOPE_MAIL, DIAS_SESION, segundosHastaFinDelDia, azar, firmar, verificar, leerCookie, decodificarJWT, cookie, origen, habilitado, cifrar, cookieMail } from "../../lib/auth.js";
 
+const SIN_PERMISO = "neix-hub-sin-outlook";   // no aceptó el permiso de Outlook al entrar: no se vuelve a pedir al entrar por un tiempo
 const pagina = (res, status, titulo, texto) => enviarPagina(res, status, {
   titulo, texto,
   boton: { href: "/api/auth/ingresar", texto: "Volver a intentar" },
@@ -15,6 +16,10 @@ export default async function handler(req, res) {
   const url = new URL(req.url, "https://x");
   const estado = await verificar(leerCookie(req.headers.cookie, ESTADO));
   if (url.searchParams.get("error")) {
+    if (estado && estado.auto) {   // el pedido automático al entrar no se aceptó: sigue al Hub y no se vuelve a pedir al entrar por 30 días
+      res.setHeader("Set-Cookie", [cookie(ESTADO, "", 0), cookie(SIN_PERMISO, "1", 30 * 86400)]);
+      res.writeHead(302, { Location: estado.destino || "/" }); return res.end();
+    }
     if (estado && estado.mail) return pagina(res, 400, "No se habilitó el envío por mail", "Microsoft no dio el permiso para enviar mails desde tu casilla (puede que lo tenga que aprobar Sistemas). El Hub sigue funcionando y el mail se manda como antes, desde Outlook.");
     return pagina(res, 400, "No pudimos iniciar sesión", "Microsoft no confirmó el ingreso. Probá de nuevo.");
   }
@@ -59,6 +64,13 @@ export default async function handler(req, res) {
     cookies.push(await cookieMail(email, tok.refresh_token));
     await guardarPermisoMail(email, await cifrar({ rt: tok.refresh_token, email })).catch((e) => console.error("guardar permiso mail", e));
   }
+  // Apenas entra, si todavía no dio el permiso de envío por Outlook, se lo pide una sola vez (Microsoft ya tiene la sesión: solo muestra el permiso).
+  if (rol === "neix" && hayBase() && !estado.mail && !leerCookie(req.headers.cookie, SIN_PERMISO) && !(await leerPermisoMail(email).catch(() => "?"))) {
+    res.setHeader("Set-Cookie", cookies);
+    res.writeHead(302, { Location: "/api/auth/login?mail=1&auto=1&next=" + encodeURIComponent(estado.destino || "/") });
+    return res.end();
+  }
+  if (estado.mail) cookies.push(cookie(SIN_PERMISO, "", 0));
   res.setHeader("Set-Cookie", cookies);
   res.writeHead(302, { Location: estado.destino || "/" });
   res.end();
