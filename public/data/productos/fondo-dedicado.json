@@ -141,7 +141,325 @@
       "Si la compañía necesita liquidez, puede caucionar las cuotapartes en vez de rescatarlas.",
       "En la contabilidad toda la cartera queda en una sola línea (la cuotaparte).",
       "El fondo puede prestar títulos de su cartera a los accionistas y cobrarles un interés."
-    ]
+    ],
+    "comparativa": {
+      "titulo": "Fondo Común vs Fondo Calificado",
+      "bajada": "Comparativa FCIs argentinos (ley 24.083): límites y tratamiento de cada tipo de fondo.",
+      "columnas": [
+        "FCI Común (no Money Market)",
+        "FCI Calificado en pesos"
+      ],
+      "cortas": [
+        "Común",
+        "Calificado"
+      ],
+      "grupos": [
+        [
+          "Tipo de fondo",
+          [
+            [
+              "Tipo de inversor",
+              "Público general",
+              "Sólo Calificado (RG 955)"
+            ],
+            [
+              "Reglamento de Gestión",
+              "Tipo",
+              "Tipo adaptado"
+            ]
+          ]
+        ],
+        [
+          "Disponibilidades",
+          [
+            [
+              "Pesos",
+              "100%",
+              "100% (9)"
+            ],
+            [
+              "Divisas",
+              "25%",
+              "25%"
+            ],
+            [
+              "Plazo fijo",
+              "20%",
+              "100%"
+            ],
+            [
+              "Pase y caución colocadora",
+              "20%",
+              "100%"
+            ]
+          ]
+        ],
+        [
+          "Renta variable local",
+          [
+            [
+              "Activos con OP en Argentina y MERCOSUR (ex Arg)",
+              "Sí, mínimo 75%",
+              "Sí, mínimo 75% en pesos"
+            ],
+            [
+              "Activos sin OP",
+              "No (5)",
+              "No (5)"
+            ],
+            [
+              "Acciones argentinas",
+              "100%",
+              "100%"
+            ],
+            [
+              "Certificados de participación",
+              "100%",
+              "100%"
+            ],
+            [
+              "CEVA",
+              "100%",
+              "100%"
+            ]
+          ]
+        ],
+        [
+          "Renta variable extranjera",
+          [
+            [
+              "Acciones MERCOSUR (ex Arg)",
+              "100%",
+              "100%"
+            ],
+            [
+              "Acciones extra MERCOSUR (ex Arg)",
+              "25%",
+              "25%"
+            ],
+            [
+              "CEDEAR Mercosur (ex Arg) (8)",
+              "100%",
+              "100%"
+            ],
+            [
+              "CEDEAR Extra Mercosur",
+              "25%",
+              "25%"
+            ]
+          ]
+        ],
+        [
+          "Renta fija local",
+          [
+            [
+              "Deuda pública argentina / BCRA",
+              "100%",
+              "100%"
+            ],
+            [
+              "Renta fija corporativa argentina",
+              "100%",
+              "100%"
+            ],
+            [
+              "CPDs, pagarés, facturas",
+              "100%",
+              "100%"
+            ]
+          ]
+        ],
+        [
+          "Exterior",
+          [
+            [
+              "Activos con OP en el exterior",
+              "Mercosur 100%\nNo Mercosur 25%",
+              "Mercosur 100%\nNo Mercosur 25%"
+            ]
+          ]
+        ],
+        [
+          "Renta fija extranjera",
+          [
+            [
+              "Deuda pública MERCOSUR (ex Arg)",
+              "100%",
+              "100%"
+            ],
+            [
+              "Deuda pública extra MERCOSUR",
+              "25%",
+              "25%"
+            ],
+            [
+              "Renta fija corporativa MERCOSUR (ex Arg)",
+              "100%",
+              "100%"
+            ],
+            [
+              "Renta fija corporativa extra MERCOSUR (ex Arg)",
+              "25%",
+              "25%"
+            ]
+          ]
+        ],
+        [
+          "Fondos",
+          [
+            [
+              "FCIs locales (fondo de fondos) (2)",
+              "5% sólo MM (FCI Rta Fija)",
+              "100%"
+            ],
+            [
+              "ETF de índices pasivos",
+              "25%",
+              "25%"
+            ],
+            [
+              "Fondos y vehículos de inversión del extranjero (no MERCOSUR) (ej., otros ETFs, fondos de Ninety One, Blackstone, etc.)",
+              "25%",
+              "25%"
+            ],
+            [
+              "ETF Extra Mercosur",
+              "25%",
+              "25%"
+            ],
+            [
+              "FCI Cerrados (2)",
+              "5% (10% PYME)",
+              "25%"
+            ]
+          ]
+        ],
+        [
+          "Otros activos",
+          [
+            [
+              "Warrants",
+              "20%",
+              ""
+            ]
+          ]
+        ],
+        [
+          "Límites",
+          [
+            [
+              "Límites por emisor",
+              "20% NAV (excepto fondos)",
+              "100%\n(40% para emisores del exterior)"
+            ],
+            [
+              "Límites por pasivo del emisor",
+              "10%",
+              "100% (20% emisores del exterior)"
+            ],
+            [
+              "Límites por títulos públicos Argentina",
+              "30% NAV por emisión",
+              "100%"
+            ],
+            [
+              "Límites por títulos públicos MERCOSUR",
+              "30% NAV por emisión",
+              "100%"
+            ],
+            [
+              "Límites por emisor renta variable",
+              "10% del capital del emisor",
+              "100%"
+            ],
+            [
+              "Títulos a devengamiento",
+              "25%",
+              "100%"
+            ],
+            [
+              "Inversiones en pesos",
+              "100%",
+              "100%"
+            ],
+            [
+              "Inversiones en ME",
+              "25% (fondos en pesos)",
+              "25%"
+            ],
+            [
+              "Derecho a voto",
+              "5% máximo",
+              "100%"
+            ],
+            [
+              "Endeudamiento",
+              "100% NAV",
+              "100% NAV"
+            ]
+          ]
+        ],
+        [
+          "Suscripciones y rescates",
+          [
+            [
+              "Limitación a suscripciones (3)",
+              "Establecer inversión mínima",
+              "A medida por RG"
+            ],
+            [
+              "Limitación a rescates",
+              "Excepcional (4)",
+              "A medida por RG"
+            ],
+            [
+              "Período mínimo de permanencia",
+              "No",
+              "Sí, por RG"
+            ],
+            [
+              "Suscripción en pesos",
+              "Sí (solo si el fondo es pesos)",
+              "Sí"
+            ],
+            [
+              "Suscripción en dólares",
+              "Sí (solo fondo en dólar)",
+              "No"
+            ],
+            [
+              "Suscripción en especie",
+              "Sí (solo si el fondo es pesos)",
+              "Sí"
+            ],
+            [
+              "Rescate en especie",
+              "Excepcional (4)",
+              "Excepcional (4)"
+            ]
+          ]
+        ],
+        [
+          "Otros",
+          [
+            [
+              "Tratamiento impositivo",
+              "Exento IG",
+              "Exento IG"
+            ]
+          ]
+        ]
+      ],
+      "notas": [
+        "Nota: MERCOSUR incluye Chile",
+        "(2) administrados por otra SG",
+        "(3) salvo en fondos cerrados, en ningún caso se pueden establecer compromisos de suscripción a futuro",
+        "(4) 3 días o más de preaviso (>15% AUM), ii) suspensión excepcional de 3 días, y más con autorización de CNV",
+        "(5) indirectamente a través de otros vehículos (ej., fondos cerrados)",
+        "(8) El subyacente debe estar listado en Mercosur (no ADR)",
+        "(9) Si las condiciones de mercado lo justifican"
+      ]
+    }
   },
   "match": {
     "eventos": [

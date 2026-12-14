@@ -325,6 +325,24 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .inst-sec+.inst-sec{margin-top:36px}.inst-sec-h{margin-bottom:14px}.inst-sec-h h2{margin:0;font-size:22px;font-weight:400}.inst-sec-h p{margin:4px 0 0;max-width:70ch}
 .ie-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.ie-in .ie-sec{min-height:30px;padding:3px 8px;font-size:12px;width:auto}
 .op-ia{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2)}.op-ia>div{display:grid;gap:3px;flex:1;min-width:220px}.op-ia b{font-size:14px}
+.cmp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}.cmp-h h3{margin:0 0 4px}.cmp-h p{margin:0}
+.cmp-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.cmp-t{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.cmp-t thead th{position:sticky;top:0;background:var(--surface);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line-2);font-weight:600;font-size:13px;vertical-align:bottom}
+.cmp-t thead th small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:2px}
+.cmp-t thead th:first-child{width:38%}.cmp-t thead th.cal{background:var(--surface-2)}
+.cmp-t tr.g th{background:var(--surface-2);text-align:left;padding:8px 14px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.cmp-t td{padding:9px 14px;border-top:1px solid var(--line);vertical-align:top;line-height:1.45;white-space:pre-line}
+.cmp-t td:first-child{color:var(--ink-2)}.cmp-t td.cal{background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.cmp-t tr.dif td:first-child{color:var(--ink);font-weight:500}.cmp-t tr.dif td:first-child::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin:0 8px 2px -14px;vertical-align:middle}
+.cmp-t tr.dif td.cal{color:var(--ink);font-weight:600}
+.cmp-t sup{font-size:9.5px;color:var(--ink-3);margin-left:2px}
+.cmp-bar{display:flex;align-items:center;gap:8px}.cmp-bar b{font-weight:inherit;min-width:38px}.cmp-bar i{flex:1;max-width:90px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.cmp-bar i::after{content:"";display:block;height:100%;width:var(--w);background:var(--arena);border-radius:3px}
+.cmp-t tr.dif td.cal .cmp-bar i::after{background:var(--ink)}
+.cmp.solo-dif tbody tr:not(.dif):not(.g){display:none}.cmp.solo-dif tbody tr.g.sin-dif{display:none}
+.cmp-ley{display:flex;align-items:center;gap:6px;margin-top:10px}.cmp-ley::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warn)}
+@media(max-width:640px){.cmp-tw{overflow:visible}.cmp-t{min-width:0}.cmp-t thead{display:none}.cmp-t,.cmp-t tbody{display:block}.cmp-t tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.cmp-t tr.g{display:block;border-top:0}.cmp-t tr.g th{display:block}.cmp-t td{border-top:0;padding:2px 12px 10px}.cmp-t td:first-child{grid-column:1/-1;padding:10px 12px 4px 24px}.cmp-t tr.dif td:first-child::before{margin-left:-12px}.cmp-t td[data-l]::before{content:attr(data-l);display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:2px}.cmp.solo-dif tbody tr:not(.dif):not(.g){display:none}}
+.cmp .fold{margin-top:12px}.cmp .fold ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
 .cau-g{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:14px}.cau-t{width:100%;border-collapse:collapse;font-size:13px}.cau-t td,.cau-t th{padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}.cau-t td.r,.cau-t th.r{text-align:right}
 .cau-q{margin:6px 0 10px}.cau-r{max-height:420px;overflow:auto}
 @media (max-width:700px){.cau-g{grid-template-columns:1fr}}
@@ -1505,6 +1523,20 @@ function teoriaHTML(i){
       ${ej.nota ? `<p class="tiny muted" style="margin-top:6px">${esc(ej.nota)}</p>` : ""}</div>` : ""}
     ${te.length ? `<div class="teo-g">${te.map(t => `<div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join("")}</div>` : ""}</div>`;
 }
+/* Comparativa de dos columnas (opcional, por ficha: interno.comparativa). Ej.: Fondo dedicado, Común vs Calificado. */
+function comparativaHTML(i){
+  const c = i.comparativa; if (!c || !(c.grupos || []).length) return "";
+  const notas = t => esc(t).replace(/ \((\d+)\)/g, "<sup>($1)</sup>");
+  const celda = t => { const m = String(t || "").match(/^(\d+)%((?: \(\d+\))?)$/); return !t ? `<span class="muted">—</span>` : m ? `<span class="cmp-bar"><b>${m[1]}%${notas(m[2])}</b><i style="--w:${Math.min(100, +m[1])}%"></i></span>` : notas(t); };
+  const col = (c.columnas || []).map(x => String(x).match(/^(.*?)(?: \((.*)\))?$/));
+  const nDif = c.grupos.reduce((n, g) => n + g[1].filter(f => f[1] !== f[2]).length, 0);
+  return `<div class="panel cmp"><div class="cmp-h"><div><h3>${esc(c.titulo || "Comparativa")}</h3>${c.bajada ? `<p class="small muted">${esc(c.bajada)}</p>` : ""}</div>
+    <div class="seg"><button data-act="cmpDif" data-v="" aria-pressed="true">Todo</button><button data-act="cmpDif" data-v="1" aria-pressed="false">Solo diferencias · ${nDif}</button></div></div>
+   <div class="cmp-tw"><table class="cmp-t"><thead><tr><th><small>Concepto</small></th>${col.map((m, k) => `<th${k ? ' class="cal"' : ""}>${m[2] ? `<small>${esc(m[2])}</small>` : ""}${esc(m[1])}</th>`).join("")}</tr></thead>
+   <tbody>${c.grupos.map(g => `<tr class="g${g[1].some(f => f[1] !== f[2]) ? "" : " sin-dif"}"><th colspan="3">${esc(g[0])}</th></tr>${g[1].map(f => `<tr${f[1] !== f[2] ? ' class="dif"' : ""}><td>${notas(f[0])}</td><td data-l="${esc((c.cortas || [])[0] || (col[0] ? col[0][1] : ""))}">${celda(f[1])}</td><td class="cal" data-l="${esc((c.cortas || [])[1] || (col[1] ? col[1][1] : ""))}">${celda(f[2])}</td></tr>`).join("")}`).join("")}</tbody></table></div>
+   <p class="tiny muted cmp-ley">Cambia entre un fondo y otro</p>
+   ${(c.notas || []).length ? `<details class="fold"><summary>Notas</summary><div class="in"><ul>${c.notas.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div></details>` : ""}</div>`;
+}
 function playbook(p){
   const i = p.interno, f = p.cliente.ficha, li = a => a && a.length ? `<ul class="clean small">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small muted">Sin cargar.</p>`;
   return `<div class="pb">
@@ -1512,7 +1544,7 @@ function playbook(p){
     <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].filter(([k,v]) => v).map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)}</span></div></div>
    <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div>${(p.cliente.aTener || []).filter(Boolean).length ? `<div class="panel"><h3>A tener en cuenta</h3>${li(p.cliente.aTener.filter(Boolean))}</div>` : ""}</div>
    ${impProductoHTML(p)}
-   ${curvasHTML(i)}${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}
+   ${curvasHTML(i)}${teoriaHTML(i)}${comparativaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}
    ${simProdHTML(p)}
    ${(i.operacion || []).filter(Boolean).length ? `<div class="panel"><h3>Cómo es la operación</h3><ul class="clean oper">${i.operacion.filter(Boolean).map(x => { const m = String(x).match(/^([^:]{2,40}):\s+(.*)$/); return `<li>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(x)}</li>`; }).join("")}</ul></div>` : ""}
    ${i.ingreso?`<div class="cobro"><span class="eyebrow">Cómo cobramos</span><p style="margin-top:4px">${esc(i.ingreso)}</p></div>`:""}
@@ -3815,6 +3847,7 @@ document.addEventListener("click", e => {
   else if (a==="fNeed") { const i = S.fNeeds.indexOf(v); i>=0 ? S.fNeeds.splice(i,1) : S.fNeeds.push(v); render(); }
   else if (a==="goCat") { S.fCat = v; S.fNeeds = []; S.q = ""; }
   else if (a==="qClear") { S.q = ""; render(); }
+  else if (a==="cmpDif") { const box = b.closest(".cmp"); box.classList.toggle("solo-dif", !!v); box.querySelectorAll('[data-act="cmpDif"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v))); }
   else if (a==="fdOrden") { S.fdAsc = (S.fdOrden || "n") === v ? !S.fdAsc : false; S.fdOrden = v;
     const ab = [...document.querySelectorAll(".fds-g[open]")].map(g => g.dataset.tipo);
     S.fdAbiertos = ab.length ? ab : [...document.querySelectorAll(".fds-g:not([hidden])")].slice(0, 1).map(g => g.dataset.tipo);   // si no había ninguno abierto, abre el primero para que se vea el orden
