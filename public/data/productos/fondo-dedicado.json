@@ -153,6 +153,14 @@
         "Común",
         "Calificado"
       ],
+      "clave": [
+        "Tipo de inversor",
+        "Plazo fijo",
+        "Límites por emisor",
+        "FCIs locales (fondo de fondos) (2)",
+        "Período mínimo de permanencia",
+        "Suscripción en dólares"
+      ],
       "grupos": [
         [
           "Tipo de fondo",
