@@ -107,7 +107,11 @@
           if (repo && repo.revisionRepo && !(d && d.editadoEl && d.editadoEl > repo.revisionRepo)) {
             const propio = {}; ["oculto", "onePager", "onePagerQuitado"].forEach((k) => { if (d && k in d) propio[k] = d[k]; });
             store.productos[id] = Object.assign({}, repo, propio);
-          } else store.productos[id] = d;
+          } else {
+            // Datos que solo vienen del repo (no se editan en Gestión): si la ficha guardada no los tiene, se toman del repo.
+            if (d && repo && repo.interno && repo.interno.comparativa && !(d.interno && d.interno.comparativa)) d = Object.assign({}, d, { interno: Object.assign({}, d.interno, { comparativa: repo.interno.comparativa }) });
+            store.productos[id] = d;
+          }
         });
       }
       return store.productos;
