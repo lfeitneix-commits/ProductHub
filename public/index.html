@@ -191,7 +191,7 @@ tr:last-child td{border-bottom:0} td.r,th.r{text-align:right}
 .vent.solo-tit{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}.vent.solo-tit b{font-size:14px}
 .keyfacts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2);padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
 .keyfacts b{color:var(--ink);font-weight:600}
-.pb3 .panel h3{font-size:14.5px;margin-bottom:8px}.pb3{align-items:start}
+.pb3 .panel h3{font-size:14.5px;margin-bottom:8px}.aten .aten-mas{display:none}.aten.abierto .aten-mas{display:inline}.aten .linkbtn{margin-top:8px}.pb3{align-items:start}
 .p-sub{color:var(--dark-2);font-size:15px;line-height:1.5;margin-top:10px;max-width:46ch}.ops-k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--arena)}.card-sub{margin:-2px 0 6px}
 .ope{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:12px}.ope-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.ope-h b{font-weight:500}
 .ops-h{margin-bottom:16px}.ops-h h2{font-size:20px;font-weight:500;margin-bottom:4px}
@@ -1542,6 +1542,12 @@ async function dlComparativa(b, p){
   catch(e) { toast("No pudimos armar el PDF. Probá de nuevo."); }
   b.disabled = false; b.innerHTML = txt;
 }
+/* A tener en cuenta (Para el asesor): se ve la primera oración de cada punto; el resto, con "Ver el detalle". El texto es el del one pager, sin cambios. */
+function atenerHTML(l){
+  if (!l.length) return "";
+  const partes = l.map(x => { const m = String(x).match(/^(.+?[.!?])\s+(\S.*)$/s); return m ? [m[1], m[2]] : [String(x), ""]; }), hayMas = partes.some(x => x[1]);
+  return `<div class="panel aten"><h3>A tener en cuenta</h3><ul class="clean small">${partes.map(([a, b]) => `<li>${esc(a)}${b ? `<span class="aten-mas"> ${esc(b)}</span>` : ""}</li>`).join("")}</ul>${hayMas ? `<button class="linkbtn small" data-act="atenMas">Ver el detalle</button>` : ""}</div>`;
+}
 function playbook(p){
   const soloTit = !(p.interno.ventajas && p.interno.ventajas.length);   // si repiten las del cliente, acá van solo los títulos (el detalle está en Para el cliente)
   const i = p.interno, f = p.cliente.ficha, li = a => a && a.length ? `<ul class="clean small">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small muted">Sin cargar.</p>`;
@@ -1549,7 +1555,7 @@ function playbook(p){
    <div class="panel"><h3>Por qué ofrecerlo</h3><div class="vent${soloTit ? " solo-tit" : ""}">${ventajas(p).map(b=>`<div><b>${esc(b[0])}</b>${b[1] && !soloTit ?`<span>${esc(b[1])}</span>`:""}</div>`).join("")}</div>
     <div class="keyfacts">${[["Moneda",f.moneda],["Plazo",f.plazo],["Monto",f.minimo],["Liquidez",f.liquidez],["Opera en",f.mercado]].filter(([k,v]) => v).map(([k,v])=>`<span><b>${k}</b> ${esc(v)}</span>`).join("")}<span><b>Riesgo</b> ${risk(p.riesgoNivel)}</span></div></div>
    ${comparativaHTML(Object.assign({_id: p.id}, i))}
-   <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div>${(p.cliente.aTener || []).filter(Boolean).length ? `<div class="panel"><h3>A tener en cuenta</h3>${li(p.cliente.aTener.filter(Boolean))}</div>` : ""}</div>
+   <div class="pb3"><div class="panel"><h3>A quién</h3>${li(i.perfiles)}</div><div class="panel"><h3>Cuándo aparece</h3>${li(i.senales)}</div>${atenerHTML((p.cliente.aTener || []).filter(Boolean))}</div>
    ${impProductoHTML(p)}
    ${curvasHTML(i)}${teoriaHTML(i)}${p.id === "fci" ? fondosLinkHTML() : ""}${p.id === "cauciones" ? caucionCostosHTML() : ""}
    ${simProdHTML(p)}
@@ -3870,6 +3876,7 @@ document.addEventListener("click", e => {
   else if (a==="copyText") copy(b.dataset.t);
   else if (a==="dlPdf") { uso(id, "o"); dlPdf(id); }
   else if (a==="upOP") upOP(id);
+  else if (a==="atenMas") { const box = b.closest(".aten"), abierto = box.classList.toggle("abierto"); b.textContent = abierto ? "Ver menos" : "Ver el detalle"; }
   else if (a==="dlComp") { dlComparativa(b, S.byId[id]); }
   else if (a==="dlOnePager") { uso(id, "o"); dlOnePagerPDF(b, S.byId[id]); }
   else if (a==="copyPropWA") copy(waProp());
