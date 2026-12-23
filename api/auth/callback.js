@@ -2,7 +2,7 @@
 // Entran las cuentas de Neix habilitadas y los FAs de la lista de Gestión (con su Gmail, Hotmail o mail de empresa).
 import { enviarPagina } from "../../lib/pagina.js";
 import { buscarFA, guardarPermisoMail } from "../../lib/datos.js";
-import { CFG, GOOGLE, SESION, ESTADO, CUENTA, DIAS_CUENTA, MAIL, SCOPE_MAIL, DIAS_SESION, segundosHastaFinDelDia, azar, firmar, verificar, leerCookie, decodificarJWT, cookie, origen, habilitado, cifrar, cookieMail } from "../../lib/auth.js";
+import { CFG, GOOGLE, SESION, ESTADO, CUENTA, MAIL, SCOPE_MAIL, DIAS_SESION, segundosHastaFinDelDia, azar, firmar, verificar, leerCookie, decodificarJWT, cookie, origen, habilitado, cifrar, cookieMail, cookieCuenta } from "../../lib/auth.js";
 
 const pagina = (res, status, titulo, texto) => enviarPagina(res, status, {
   titulo, texto,
@@ -10,22 +10,11 @@ const pagina = (res, status, titulo, texto) => enviarPagina(res, status, {
   links: [{ href: "/api/auth/login?cuenta=1", texto: "Entrar con otra cuenta" }],
 });
 
-// Ingreso desde el recuadro invisible de la pantalla de entrada: en vez de cambiar de página, le avisa a la pantalla cómo salió.
-const avisar = (res, cookies, r) => {
-  if (cookies) res.setHeader("Set-Cookie", cookies);
-  res.statusCode = 200; res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "no-store");
-  res.end(`<!doctype html><script>parent.postMessage(${JSON.stringify({ neix: r }).replace(/</g, "\\u003c")}, location.origin)</script>`);
-};
-
 export default async function handler(req, res) {
   if (!CFG.clientSecret || !CFG.sessionSecret) { res.statusCode = 503; res.setHeader("Content-Type", "text/plain; charset=utf-8"); return res.end("Falta configurar el acceso (AZURE_CLIENT_SECRET y SESSION_SECRET en Vercel)."); }
   const url = new URL(req.url, "https://x");
   const estado = await verificar(leerCookie(req.headers.cookie, ESTADO));
   if (url.searchParams.get("error")) {
-    if (estado && estado.marco) return avisar(res, cookie(ESTADO, "", 0), "ver");   // Microsoft necesita mostrar su pantalla: la abre la pantalla de entrada
-    if (estado && estado.silencio && estado.state === url.searchParams.get("state")) {   // Microsoft necesita que la persona confirme: ahora sí, con su pantalla
-      res.setHeader("Set-Cookie", cookie(ESTADO, "", 0)); res.writeHead(302, { Location: "/api/auth/login?ver=1&next=" + encodeURIComponent(estado.destino || "/") }); return res.end();
-    }
     if (estado && estado.mail) return pagina(res, 400, "No se habilitó el envío por mail", "Microsoft no dio el permiso para enviar mails desde tu casilla (puede que lo tenga que aprobar Sistemas). El Hub sigue funcionando y el mail se manda como antes, desde Outlook.");
     return pagina(res, 400, "No pudimos iniciar sesión", "Microsoft no confirmó el ingreso. Probá de nuevo.");
   }
@@ -58,7 +47,6 @@ export default async function handler(req, res) {
   let rol = "";
   if (deNeix && habilitado(email)) rol = "neix";
   else { const fa = await buscarFA(email).catch((e) => { console.error("buscarFA", e); return null; }); if (fa) { rol = "fa"; nombre = fa.nombre || nombre; } }
-  if (!rol && estado.marco) return avisar(res, [cookie(CUENTA, "", 0), cookie(ESTADO, "", 0)], "ver");
   if (!rol) { res.setHeader("Set-Cookie", cookie(CUENTA, "", 0)); return pagina(res, 403, "Tu cuenta no tiene acceso", `Ingresaste como ${(email || "una cuenta sin mail").replace(/[<>&"]/g, "")}. Si sos FA de Neix, pedile a tu contacto en Neix que te sume con este mail. Si sos de Neix, entrá con tu cuenta @neix.com.ar.`); }   // sin acceso: no se recuerda esa cuenta
 
   const dura = segundosHastaFinDelDia();
@@ -66,12 +54,11 @@ export default async function handler(req, res) {
   const previa = estado.mail ? await verificar(leerCookie(req.headers.cookie, SESION)).catch(() => null) : null;
   const sid = previa && previa.email === email && previa.sid ? previa.sid : azar().slice(0, 12);
   const sesion = await firmar({ email, nombre, rol, sid, exp: Math.floor(ahora + dura) });   // sid: cada ingreso es una sesión nueva (el navegador borra los borradores de la anterior)
-  const cookies = [cookie(SESION, sesion, dura), cookie(ESTADO, "", 0), cookie(CUENTA, JSON.stringify({ email, prov: estado.prov === "google" ? "google" : "ms" }), DIAS_CUENTA * 86400)];
+  const cookies = [cookie(SESION, sesion, dura), cookie(ESTADO, "", 0), await cookieCuenta(email, estado.prov === "google" ? "google" : "ms")];
   if (rol === "neix" && estado.mail && tok.refresh_token) {   // para enviar mails desde su casilla: queda guardado en el servidor (se habilita una sola vez)
     cookies.push(await cookieMail(email, tok.refresh_token));
     await guardarPermisoMail(email, await cifrar({ rt: tok.refresh_token, email })).catch((e) => console.error("guardar permiso mail", e));
   }
-  if (estado.marco) return avisar(res, cookies, "ok");
   res.setHeader("Set-Cookie", cookies);
   res.writeHead(302, { Location: estado.destino || "/" });
   res.end();
