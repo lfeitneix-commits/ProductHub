@@ -2,7 +2,7 @@
 // Entran las cuentas de Neix habilitadas y los FAs de la lista de Gestión (con su Gmail, Hotmail o mail de empresa).
 import { enviarPagina } from "../../lib/pagina.js";
 import { buscarFA, guardarPermisoMail } from "../../lib/datos.js";
-import { CFG, GOOGLE, SESION, ESTADO, MAIL, SCOPE_MAIL, DIAS_SESION, segundosHastaFinDelDia, azar, firmar, verificar, leerCookie, decodificarJWT, cookie, origen, habilitado, cifrar, cookieMail } from "../../lib/auth.js";
+import { CFG, GOOGLE, SESION, ESTADO, CUENTA, DIAS_CUENTA, MAIL, SCOPE_MAIL, DIAS_SESION, segundosHastaFinDelDia, azar, firmar, verificar, leerCookie, decodificarJWT, cookie, origen, habilitado, cifrar, cookieMail } from "../../lib/auth.js";
 
 const pagina = (res, status, titulo, texto) => enviarPagina(res, status, {
   titulo, texto,
@@ -47,14 +47,14 @@ export default async function handler(req, res) {
   let rol = "";
   if (deNeix && habilitado(email)) rol = "neix";
   else { const fa = await buscarFA(email).catch((e) => { console.error("buscarFA", e); return null; }); if (fa) { rol = "fa"; nombre = fa.nombre || nombre; } }
-  if (!rol) return pagina(res, 403, "Tu cuenta no tiene acceso", `Ingresaste como ${(email || "una cuenta sin mail").replace(/[<>&"]/g, "")}. Si sos FA de Neix, pedile a tu contacto en Neix que te sume con este mail. Si sos de Neix, entrá con tu cuenta @neix.com.ar.`);
+  if (!rol) { res.setHeader("Set-Cookie", cookie(CUENTA, "", 0)); return pagina(res, 403, "Tu cuenta no tiene acceso", `Ingresaste como ${(email || "una cuenta sin mail").replace(/[<>&"]/g, "")}. Si sos FA de Neix, pedile a tu contacto en Neix que te sume con este mail. Si sos de Neix, entrá con tu cuenta @neix.com.ar.`); }   // sin acceso: no se recuerda esa cuenta
 
   const dura = segundosHastaFinDelDia();
   // Habilitar el envío por Outlook no es un ingreso nuevo: conserva la sesión (sid) para que el navegador no borre la propuesta en curso.
   const previa = estado.mail ? await verificar(leerCookie(req.headers.cookie, SESION)).catch(() => null) : null;
   const sid = previa && previa.email === email && previa.sid ? previa.sid : azar().slice(0, 12);
   const sesion = await firmar({ email, nombre, rol, sid, exp: Math.floor(ahora + dura) });   // sid: cada ingreso es una sesión nueva (el navegador borra los borradores de la anterior)
-  const cookies = [cookie(SESION, sesion, dura), cookie(ESTADO, "", 0)];
+  const cookies = [cookie(SESION, sesion, dura), cookie(ESTADO, "", 0), cookie(CUENTA, JSON.stringify({ email, prov: estado.prov === "google" ? "google" : "ms" }), DIAS_CUENTA * 86400)];
   if (rol === "neix" && estado.mail && tok.refresh_token) {   // para enviar mails desde su casilla: queda guardado en el servidor (se habilita una sola vez)
     cookies.push(await cookieMail(email, tok.refresh_token));
     await guardarPermisoMail(email, await cifrar({ rt: tok.refresh_token, email })).catch((e) => console.error("guardar permiso mail", e));
