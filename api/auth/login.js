@@ -27,7 +27,10 @@ export default async function handler(req, res) {
   if (!url.searchParams.get("fa") && CFG.loginTenant === CFG.tenantId) params.set("domain_hint", CFG.dominio);   // con FAs habilitados por Microsoft, sin atajo a Neix
   if (otra) params.set("prompt", "select_account"); // elegir otra cuenta
   else if (yo && yo.prov === "ms") params.set("login_hint", yo.email);   // entra directo con su cuenta, sin elegirla
-  res.setHeader("Set-Cookie", cookie(ESTADO, await firmar({ state, nonce, destino, mail, exp: Date.now() / 1000 + 600 }), 600));
+  // Con la cuenta recordada, Microsoft responde sin mostrar su pantalla (prompt=none). Si necesita algo (contraseña, permiso), el callback vuelve a pedirlo de la forma normal.
+  const silencio = !!(yo && yo.prov === "ms" && !mail && !url.searchParams.get("ver"));
+  if (silencio) params.set("prompt", "none");
+  res.setHeader("Set-Cookie", cookie(ESTADO, await firmar({ state, nonce, destino, mail, silencio, exp: Date.now() / 1000 + 600 }), 600));
   res.setHeader("Cache-Control", "no-store");
   res.writeHead(302, { Location: `https://login.microsoftonline.com/${CFG.loginTenant}/oauth2/v2.0/authorize?${params}` });
   res.end();

@@ -15,6 +15,9 @@ export default async function handler(req, res) {
   const url = new URL(req.url, "https://x");
   const estado = await verificar(leerCookie(req.headers.cookie, ESTADO));
   if (url.searchParams.get("error")) {
+    if (estado && estado.silencio && estado.state === url.searchParams.get("state")) {   // Microsoft necesita que la persona confirme: ahora sí, con su pantalla
+      res.setHeader("Set-Cookie", cookie(ESTADO, "", 0)); res.writeHead(302, { Location: "/api/auth/login?ver=1&next=" + encodeURIComponent(estado.destino || "/") }); return res.end();
+    }
     if (estado && estado.mail) return pagina(res, 400, "No se habilitó el envío por mail", "Microsoft no dio el permiso para enviar mails desde tu casilla (puede que lo tenga que aprobar Sistemas). El Hub sigue funcionando y el mail se manda como antes, desde Outlook.");
     return pagina(res, 400, "No pudimos iniciar sesión", "Microsoft no confirmó el ingreso. Probá de nuevo.");
   }
