@@ -30,7 +30,8 @@ export default async function handler(req, res) {
   // Con la cuenta recordada, Microsoft responde sin mostrar su pantalla (prompt=none). Si necesita algo (contraseña, permiso), el callback vuelve a pedirlo de la forma normal.
   const silencio = !!(yo && yo.prov === "ms" && !mail && !url.searchParams.get("ver"));
   if (silencio) params.set("prompt", "none");
-  res.setHeader("Set-Cookie", cookie(ESTADO, await firmar({ state, nonce, destino, mail, silencio, exp: Date.now() / 1000 + 600 }), 600));
+  const marco = silencio && !!url.searchParams.get("marco");   // marco=1: lo pide la pantalla de entrada desde un recuadro invisible, sin cambiar de página
+  res.setHeader("Set-Cookie", cookie(ESTADO, await firmar({ state, nonce, destino, mail, silencio, marco, exp: Date.now() / 1000 + 600 }), 600));
   res.setHeader("Cache-Control", "no-store");
   res.writeHead(302, { Location: `https://login.microsoftonline.com/${CFG.loginTenant}/oauth2/v2.0/authorize?${params}` });
   res.end();

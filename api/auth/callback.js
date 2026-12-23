@@ -10,11 +10,19 @@ const pagina = (res, status, titulo, texto) => enviarPagina(res, status, {
   links: [{ href: "/api/auth/login?cuenta=1", texto: "Entrar con otra cuenta" }],
 });
 
+// Ingreso desde el recuadro invisible de la pantalla de entrada: en vez de cambiar de página, le avisa a la pantalla cómo salió.
+const avisar = (res, cookies, r) => {
+  if (cookies) res.setHeader("Set-Cookie", cookies);
+  res.statusCode = 200; res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "no-store");
+  res.end(`<!doctype html><script>parent.postMessage(${JSON.stringify({ neix: r }).replace(/</g, "\\u003c")}, location.origin)</script>`);
+};
+
 export default async function handler(req, res) {
   if (!CFG.clientSecret || !CFG.sessionSecret) { res.statusCode = 503; res.setHeader("Content-Type", "text/plain; charset=utf-8"); return res.end("Falta configurar el acceso (AZURE_CLIENT_SECRET y SESSION_SECRET en Vercel)."); }
   const url = new URL(req.url, "https://x");
   const estado = await verificar(leerCookie(req.headers.cookie, ESTADO));
   if (url.searchParams.get("error")) {
+    if (estado && estado.marco) return avisar(res, cookie(ESTADO, "", 0), "ver");   // Microsoft necesita mostrar su pantalla: la abre la pantalla de entrada
     if (estado && estado.silencio && estado.state === url.searchParams.get("state")) {   // Microsoft necesita que la persona confirme: ahora sí, con su pantalla
       res.setHeader("Set-Cookie", cookie(ESTADO, "", 0)); res.writeHead(302, { Location: "/api/auth/login?ver=1&next=" + encodeURIComponent(estado.destino || "/") }); return res.end();
     }
@@ -50,6 +58,7 @@ export default async function handler(req, res) {
   let rol = "";
   if (deNeix && habilitado(email)) rol = "neix";
   else { const fa = await buscarFA(email).catch((e) => { console.error("buscarFA", e); return null; }); if (fa) { rol = "fa"; nombre = fa.nombre || nombre; } }
+  if (!rol && estado.marco) return avisar(res, [cookie(CUENTA, "", 0), cookie(ESTADO, "", 0)], "ver");
   if (!rol) { res.setHeader("Set-Cookie", cookie(CUENTA, "", 0)); return pagina(res, 403, "Tu cuenta no tiene acceso", `Ingresaste como ${(email || "una cuenta sin mail").replace(/[<>&"]/g, "")}. Si sos FA de Neix, pedile a tu contacto en Neix que te sume con este mail. Si sos de Neix, entrá con tu cuenta @neix.com.ar.`); }   // sin acceso: no se recuerda esa cuenta
 
   const dura = segundosHastaFinDelDia();
@@ -62,6 +71,7 @@ export default async function handler(req, res) {
     cookies.push(await cookieMail(email, tok.refresh_token));
     await guardarPermisoMail(email, await cifrar({ rt: tok.refresh_token, email })).catch((e) => console.error("guardar permiso mail", e));
   }
+  if (estado.marco) return avisar(res, cookies, "ok");
   res.setHeader("Set-Cookie", cookies);
   res.writeHead(302, { Location: estado.destino || "/" });
   res.end();
